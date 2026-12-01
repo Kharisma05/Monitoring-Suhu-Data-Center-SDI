@@ -758,6 +758,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <span class="map-edit-info">Klik atau seret rack/kotak untuk memilih · tambah rack atau kotak baru · perluas latar dengan tombol ◀ ▶ ▲ ▼</span>
   <div class="map-edit-acts">
    <button type="button" class="btn-mini" id="mapGridBtn" aria-pressed="true" title="Tampilkan atau sembunyikan garis grid"><i class="fa-solid fa-border-all"></i> GRID</button>
+   <button type="button" class="btn-mini" id="mapSnapBtn" aria-pressed="false" title="Kotak menempel ke garis grid saat digeser (mati = bebas diatur)"><i class="fa-solid fa-magnet"></i> SNAP</button>
    <button type="button" class="btn-mini" data-bact="addrack"><i class="fa-solid fa-plus"></i> RACK BARU</button>
    <button type="button" class="btn-mini" data-bact="addnr"><i class="fa-solid fa-plus"></i> KOTAK BARU</button>
    <button type="button" class="btn-mini" data-bact="copy" disabled><i class="fa-solid fa-copy"></i> SALIN</button>
@@ -2738,7 +2739,7 @@ function selectLogTab(rack) {
     var w=svgEl.getBoundingClientRect().width;
     if(!w) return;
     var ppu=w/svgEl.viewBox.baseVal.width;                                   /* piksel per satuan SVG */
-    var cs=Math.max(1,Math.min(1.9,15/(50*ppu)));     /* angka suhu minimal ~15px */
+    var cs=Math.max(1,Math.min(1.5,15/(50*ppu)));     /* angka suhu minimal ~15px */
     calloutBoxes.forEach(function(g){ g.style.setProperty('--cs',cs.toFixed(3)); });
   }
   window.addEventListener('resize',fitMap);
@@ -2788,7 +2789,7 @@ function selectLogTab(rack) {
   var groups={}, texts={};
   function cs(){
     var w=svg.getBoundingClientRect().width; if(!w) return 1;
-    return Math.max(1,Math.min(1.9,15/(50*(w/svg.viewBox.baseVal.width))));
+    return Math.max(1,Math.min(1.5,15/(50*(w/svg.viewBox.baseVal.width))));
   }
   function fitText(k){
     var t=texts[k]; if(!t || t.getAttribute('class').indexOf('bx-in')<0) return;
@@ -3327,6 +3328,16 @@ function selectLogTab(rack) {
   try{ setMapGrid(localStorage.getItem(GRID_KEY)!=='0'); }catch(e){ setMapGrid(true); }
   var gridBtn=document.getElementById('mapGridBtn');
   if(gridBtn) gridBtn.addEventListener('click', function(){ setMapGrid(!panel.classList.contains('grid-on')); });
+  /* SNAP mati secara default: kotak bisa ditempatkan bebas (misal jarak 1.5 kotak). Pilihan dipisah untuk desktop dan HP */
+  var SNAP_KEY='dcsdi-grid-snap-'+PROF;
+  function setSnap(on){
+    panel.classList.toggle('snap-on', !!on);
+    var sb=document.getElementById('mapSnapBtn'); if(sb) sb.setAttribute('aria-pressed', on?'true':'false');
+    try{ localStorage.setItem(SNAP_KEY, on?'1':'0'); }catch(e){}
+  }
+  try{ setSnap(localStorage.getItem(SNAP_KEY)==='1'); }catch(e){ setSnap(false); }
+  var snapBtn=document.getElementById('mapSnapBtn');
+  if(snapBtn) snapBtn.addEventListener('click', function(){ setSnap(!panel.classList.contains('snap-on')); });
   svg.appendChild(vhg);
 
   function f(v){ return String(Math.round(v*100)/100); }
@@ -3479,7 +3490,7 @@ function selectLogTab(rack) {
     /* kotak berhenti di tepi kotak lain; kalau salah satu sumbu masih bebas, kotak tetap bergeser di sumbu itu */
     var nx=p.x-drag.ox, ny=p.y-drag.oy;
     /* saat MODIFY MAP dengan grid menyala, kotak coba menempel ke garis grid dulu; kalau menabrak, pakai posisi asli agar kotak tetap bisa digeser */
-    if(isEditing() && panel.classList.contains('grid-on')){
+    if(isEditing() && panel.classList.contains('snap-on')){
       var sx=gridSnap(nx), sy=gridSnap(ny), cands=[[sx,sy],[sx,ny],[nx,sy]];
       for(var ci=0; ci<cands.length; ci++){
         if(!hits(drag.id,cands[ci][0],cands[ci][1],b.w,b.h)){ b.x=cands[ci][0]; b.y=cands[ci][1]; renderBoxes(); return; }
