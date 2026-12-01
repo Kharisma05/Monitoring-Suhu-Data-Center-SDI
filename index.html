@@ -370,7 +370,7 @@ button{font-family:inherit}
 .map-svg .frame{fill:#FFFFFF;stroke:#0B1B2B;stroke-width:9}
 .map-svg #mapGrid{opacity:0;transition:opacity .25s}
 .map-svg #mapGridPat path{stroke:rgba(11,27,43,.2);stroke-width:4;fill:none}
-@media (max-width:640px){.map-svg #mapGridPat path{stroke-width:6}}
+@media (max-width:640px){.map-svg #mapGridPat path{stroke-width:1}}
 .map-panel.grid-on .map-svg #mapGrid{opacity:1}
 #mapGridBtn[aria-pressed="true"]{color:var(--accent-blue);border-color:var(--accent-blue)}
 .map-panel.map-editing .map-svg #mapGridPat path{stroke:rgba(11,27,43,.26)}
@@ -3303,7 +3303,8 @@ function selectLogTab(rack) {
   g.setAttribute('id','mapBoxes');
   svg.insertBefore(g, frameEl.nextSibling);
   /* grid latar: garis tipis di belakang kotak; tampil saat GRID dinyalakan atau saat MODIFY MAP */
-  var GRID_STEP=(PROF==='mob')?1080:30, GRID_KEY='dcsdi-grid-on';
+  /* pengaturan grid dipisah untuk desktop dan HP; nilai lama (kunci tanpa akhiran) diabaikan agar grid selalu tampil dulu */
+  var GRID_STEP=30, GRID_KEY='dcsdi-grid-on-'+PROF;
   var defsEl=document.createElementNS(NS,'defs'), patEl=document.createElementNS(NS,'pattern'), lnEl=document.createElementNS(NS,'path');
   patEl.setAttribute('id','mapGridPat'); patEl.setAttribute('width',GRID_STEP); patEl.setAttribute('height',GRID_STEP); patEl.setAttribute('patternUnits','userSpaceOnUse');
   lnEl.setAttribute('d','M '+GRID_STEP+' 0 L 0 0 0 '+GRID_STEP); lnEl.setAttribute('vector-effect','non-scaling-stroke');
