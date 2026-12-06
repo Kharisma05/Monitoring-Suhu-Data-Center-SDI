@@ -590,8 +590,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 .head-logo .logo-led{animation-name:lgLedContrast;animation-duration:1.8s}
 @keyframes lgLedContrast{0%,100%{opacity:.45}50%{opacity:1}}
 
-/* Desktop: cincin orbit, logo "mengambang", sapuan cahaya, reaksi hover */
-@media (min-width:1101px){
+/* Semua ukuran layar: cincin orbit, logo "mengambang", sapuan cahaya, reaksi hover */
   .head-logo::after{
     content:'';position:absolute;inset:-9px;border-radius:50%;pointer-events:none;
     border:1.5px solid transparent;border-top-color:var(--lg1);border-right-color:var(--lg3);
@@ -603,8 +602,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   .head-logo:hover::after{animation-duration:2.2s}
   .head-logo .lg-scan{display:block;animation:lgScan 4.2s ease-in-out infinite}
   @keyframes lgScan{0%,18%{transform:translateY(0);opacity:0}30%{opacity:.9}70%{opacity:.9}82%,100%{transform:translateY(20px);opacity:0}}
-}
-@media (max-width:1100px){.head-logo{--logo:104px}.head-logo .lg-scan{display:none}}
+@media (max-width:1100px){.head-logo{--logo:104px}}
 @media (max-width:640px){.head-logo{--logo:88px}.head-logo::before{inset:-12px}}
 /* Animasi logo tetap jalan walau OS/browser memakai "reduce motion" (aturan global .001ms ditimpa khusus logo) */
 @media (prefers-reduced-motion:reduce){
@@ -613,12 +611,10 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   .head-logo .lg-ring{animation-duration:1.9s!important;animation-iteration-count:infinite!important}
   .head-logo .lg-merc{animation-duration:2.5s!important;animation-iteration-count:infinite!important}
   .head-logo .logo-led{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
-  @media (min-width:1101px){
     .head-logo::after{animation-duration:6s!important;animation-iteration-count:infinite!important}
     .head-logo:hover::after{animation-duration:2.2s!important}
     .head-logo-svg{animation-duration:5.5s!important;animation-iteration-count:infinite!important;transition-duration:.35s!important}
     .head-logo .lg-scan{animation-duration:4.2s!important;animation-iteration-count:infinite!important}
-  }
 }
 </style>
 
