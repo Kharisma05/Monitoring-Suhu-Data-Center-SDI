@@ -87,12 +87,6 @@ button{font-family:inherit}
 @keyframes lgRing{0%{transform:scale(.9);opacity:1}100%{transform:scale(2.7);opacity:0}}
 .head-logo .logo-led{animation-name:lgLed}
 @keyframes lgLed{0%,100%{opacity:1}50%{opacity:.12}}
-/* reduced-motion: gerak (naik-turun, membesar) dimatikan, tapi kedip LED & denyut pin yang sangat kecil tetap jalan pelan */
-@media (prefers-reduced-motion:reduce){
- .head-logo .lg-merc,.head-logo .lg-ring{animation:none!important}.head-logo .lg-ring{opacity:0}.head-logo .lg-merc{transform:scaleY(.8)}
- .head-logo .lg-pin{animation-duration:2.4s!important;animation-iteration-count:infinite!important}
- .head-logo .logo-led{animation-duration:2.6s!important;animation-iteration-count:infinite!important}
-}
 @keyframes fxSpin{to{transform:rotate(360deg)}}
 @keyframes fxDrift{0%{transform:translate3d(-2%,-1%,0) scale(1)}100%{transform:translate3d(3%,2%,0) scale(1.08)}}
 @keyframes fxScan{0%{transform:translateY(0)}100%{transform:translateY(calc(100vh + 320px))}}
@@ -579,61 +573,52 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 </style>
 
 <style id="logo-enhancement">
-/* Logo DC-SDI: ukuran diperbesar dan animasi dibuat lebih tegas */
+/* Logo DC-SDI: ukuran mengikuti teks judul, animasi tegas tapi kecil */
+.head-brand{column-gap:clamp(14px,1.6vw,22px)}
+.head-logo{--logo:clamp(80px,6.4vw,108px)}
 .head-logo-svg{
-  width:148px;
-  height:148px;
-  filter:
-    drop-shadow(0 0 9px color-mix(in srgb,var(--fx-accent) 55%,transparent))
-    drop-shadow(0 10px 26px color-mix(in srgb,var(--fx-accent) 48%,transparent));
+  width:var(--logo);height:var(--logo);
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--fx-accent) 50%,transparent)) drop-shadow(0 8px 20px color-mix(in srgb,var(--fx-accent) 42%,transparent));
 }
-.head-logo::before{
-  inset:-21px;
-  filter:blur(27px);
-  opacity:.62;
-}
-.head-logo .lg-pin{
-  animation-name:lgPinContrast;
-  animation-duration:2.1s;
-}
-@keyframes lgPinContrast{
-  0%,100%{opacity:.52;filter:drop-shadow(0 0 1px currentColor)}
-  50%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}
-}
-.head-logo .lg-ring{
-  animation-name:lgRingContrast;
-  animation-duration:1.9s;
-  stroke-width:2;
-}
-@keyframes lgRingContrast{
-  0%{transform:scale(.82);opacity:.95;filter:drop-shadow(0 0 3px var(--lg1))}
-  100%{transform:scale(2.8);opacity:0;filter:drop-shadow(0 0 7px var(--lg1))}
-}
-.head-logo .lg-merc{
-  animation-duration:2.5s;
-  filter:drop-shadow(0 0 3px var(--lg1));
-}
-.head-logo .logo-led{
-  animation-name:lgLedContrast;
-  animation-duration:1.8s;
-  filter:drop-shadow(0 0 3px var(--lg1));
-}
-@keyframes lgLedContrast{
-  0%,100%{opacity:.5}
-  50%{opacity:1;filter:drop-shadow(0 0 5px var(--lg1))}
-}
-@media (max-width:1100px){
-  .head-logo-svg{width:132px;height:132px}
-}
-@media (max-width:640px){
-  .head-logo-svg{width:116px;height:116px}
-  .head-logo::before{inset:-16px}
-}
-@media (prefers-reduced-motion:reduce){
-  .head-logo .lg-pin,.head-logo .lg-ring,.head-logo .lg-merc,.head-logo .logo-led{
-    animation:none!important;filter:none!important
+.head-logo::before{inset:-16px;filter:blur(22px);opacity:.55}
+.lg-scan{display:none;opacity:0;filter:drop-shadow(0 0 2px var(--lg1))}
+.head-logo .lg-pin{animation-name:lgPinContrast;animation-duration:2.1s}
+@keyframes lgPinContrast{0%,100%{opacity:.5;filter:drop-shadow(0 0 1px currentColor)}50%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}}
+.head-logo .lg-ring{animation-name:lgRingContrast;animation-duration:1.9s;stroke-width:2}
+@keyframes lgRingContrast{0%{transform:scale(.82);opacity:.95}100%{transform:scale(2.8);opacity:0}}
+.head-logo .lg-merc{animation-duration:2.5s;filter:drop-shadow(0 0 3px var(--lg1))}
+.head-logo .logo-led{animation-name:lgLedContrast;animation-duration:1.8s}
+@keyframes lgLedContrast{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* Desktop: cincin orbit, logo "mengambang", sapuan cahaya, reaksi hover */
+@media (min-width:1101px){
+  .head-logo::after{
+    content:'';position:absolute;inset:-9px;border-radius:50%;pointer-events:none;
+    border:1.5px solid transparent;border-top-color:var(--lg1);border-right-color:var(--lg3);
+    filter:drop-shadow(0 0 4px var(--lg1));opacity:.85;animation:fxSpin 6s linear infinite;
   }
-  .head-logo .lg-ring{opacity:0}
+  .head-logo-svg{animation:lgFloat 5.5s ease-in-out infinite;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  @keyframes lgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .head-logo:hover .head-logo-svg{animation-play-state:paused;transform:scale(1.07)}
+  .head-logo:hover::after{animation-duration:2.2s}
+  .head-logo .lg-scan{display:block;animation:lgScan 4.2s ease-in-out infinite}
+  @keyframes lgScan{0%,18%{transform:translateY(0);opacity:0}30%{opacity:.9}70%{opacity:.9}82%,100%{transform:translateY(20px);opacity:0}}
+}
+@media (max-width:1100px){.head-logo{--logo:104px}.head-logo .lg-scan{display:none}}
+@media (max-width:640px){.head-logo{--logo:88px}.head-logo::before{inset:-12px}}
+/* Animasi logo tetap jalan walau OS/browser memakai "reduce motion" (aturan global .001ms ditimpa khusus logo) */
+@media (prefers-reduced-motion:reduce){
+  .head-logo::before{animation-duration:9s!important;animation-iteration-count:infinite!important}
+  .head-logo .lg-pin{animation-duration:2.1s!important;animation-iteration-count:infinite!important}
+  .head-logo .lg-ring{animation-duration:1.9s!important;animation-iteration-count:infinite!important}
+  .head-logo .lg-merc{animation-duration:2.5s!important;animation-iteration-count:infinite!important}
+  .head-logo .logo-led{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
+  @media (min-width:1101px){
+    .head-logo::after{animation-duration:6s!important;animation-iteration-count:infinite!important}
+    .head-logo:hover::after{animation-duration:2.2s!important}
+    .head-logo-svg{animation-duration:5.5s!important;animation-iteration-count:infinite!important;transition-duration:.35s!important}
+    .head-logo .lg-scan{animation-duration:4.2s!important;animation-iteration-count:infinite!important}
+  }
 }
 </style>
 
@@ -665,7 +650,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 <main class="main" id="top">
  <header class="page-head head-center">
   <div class="head-brand">
-   <div class="head-logo"><svg class="head-logo-svg" width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DC-SDI chip, server and thermometer logo"><defs><linearGradient id="lgEH" gradientUnits="userSpaceOnUse" x1="6" y1="58" x2="58" y2="6"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset=".55" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="lgHH" gradientUnits="userSpaceOnUse" x1="19" y1="0" x2="34" y2="0"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="lgVH" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="22"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset=".55" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient></defs><path class="lg-pin" style="--d:0.00s;stroke:var(--lg1)" d="M6 23h8M50 23h8M23 6v8M23 50v8" stroke-width="2.4" stroke-linecap="round"/><path class="lg-pin" style="--d:0.35s;stroke:var(--lg2)" d="M6 32h8M50 32h8M32 6v8M32 50v8" stroke-width="2.4" stroke-linecap="round"/><path class="lg-pin" style="--d:0.70s;stroke:var(--lg3)" d="M6 41h8M50 41h8M41 6v8M41 50v8" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="14" width="36" height="36" rx="9" style="fill:var(--lg-body)" stroke="url(#lgEH)" stroke-width="2.4"/><rect x="19" y="21" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><circle class="logo-led" cx="23.4" cy="24" r="1.4" style="fill:var(--lg1)"/><rect x="19" y="29" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><circle class="logo-led" style="animation-delay:.5s;fill:var(--lg1)" cx="23.4" cy="32" r="1.4"/><rect x="19" y="37" width="15" height="6" rx="3" fill="url(#lgHH)"/><circle class="logo-led" style="animation-delay:1s;fill:var(--lg-ink)" cx="23.4" cy="40" r="1.4"/><path d="M40 22A2 2 0 0 1 44 22V36H40Z" style="fill:var(--lg-body)" stroke="url(#lgEH)" stroke-width="2" stroke-linejoin="round"/><rect class="lg-merc" x="40.9" y="24" width="2.2" height="13" rx="1.1" fill="url(#lgVH)"/><circle class="lg-ring" cx="42" cy="39" r="4" fill="none" style="stroke:var(--lg1)" stroke-width="1.4"/><circle cx="42" cy="39" r="4" style="fill:var(--lg1)" stroke="url(#lgEH)" stroke-width="2"/><circle cx="42" cy="39" r="1.5" style="fill:var(--lg-ink)"/></svg></div>
+   <div class="head-logo"><svg class="head-logo-svg" width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DC-SDI chip, server and thermometer logo"><defs><linearGradient id="lgEH" gradientUnits="userSpaceOnUse" x1="6" y1="58" x2="58" y2="6"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset=".55" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="lgHH" gradientUnits="userSpaceOnUse" x1="19" y1="0" x2="34" y2="0"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="lgVH" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="22"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset=".55" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient></defs><path class="lg-pin" style="--d:0.00s;stroke:var(--lg1)" d="M6 23h8M50 23h8M23 6v8M23 50v8" stroke-width="2.4" stroke-linecap="round"/><path class="lg-pin" style="--d:0.35s;stroke:var(--lg2)" d="M6 32h8M50 32h8M32 6v8M32 50v8" stroke-width="2.4" stroke-linecap="round"/><path class="lg-pin" style="--d:0.70s;stroke:var(--lg3)" d="M6 41h8M50 41h8M41 6v8M41 50v8" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="14" width="36" height="36" rx="9" style="fill:var(--lg-body)" stroke="url(#lgEH)" stroke-width="2.4"/><rect class="lg-scan" x="18" y="18" width="19" height="1.4" rx=".7" style="fill:var(--lg1)"/><rect x="19" y="21" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><circle class="logo-led" cx="23.4" cy="24" r="1.4" style="fill:var(--lg1)"/><rect x="19" y="29" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><circle class="logo-led" style="animation-delay:.5s;fill:var(--lg1)" cx="23.4" cy="32" r="1.4"/><rect x="19" y="37" width="15" height="6" rx="3" fill="url(#lgHH)"/><circle class="logo-led" style="animation-delay:1s;fill:var(--lg-ink)" cx="23.4" cy="40" r="1.4"/><path d="M40 22A2 2 0 0 1 44 22V36H40Z" style="fill:var(--lg-body)" stroke="url(#lgEH)" stroke-width="2" stroke-linejoin="round"/><rect class="lg-merc" x="40.9" y="24" width="2.2" height="13" rx="1.1" fill="url(#lgVH)"/><circle class="lg-ring" cx="42" cy="39" r="4" fill="none" style="stroke:var(--lg1)" stroke-width="1.4"/><circle cx="42" cy="39" r="4" style="fill:var(--lg1)" stroke="url(#lgEH)" stroke-width="2"/><circle cx="42" cy="39" r="1.5" style="fill:var(--lg-ink)"/></svg></div>
    <h1>DC-SDI <span>REAL-TIME</span></h1>
    <span class="sub-line">Thermal monitoring system &bull; Infrastructure</span>
   </div>
