@@ -636,6 +636,17 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 .hv-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .hv-add{height:42px;width:42px;border-radius:11px;border:1px dashed var(--fx-border-hi);background:transparent;color:var(--text-main);font-size:18px;cursor:pointer}
 .hv-add:hover{background:var(--fx-sunken-2)}
+.hv-round{display:grid;gap:7px;padding:10px 11px;border-radius:12px;border:1px solid var(--fx-border);background:var(--fx-sunken)}
+.hv-round[hidden]{display:none}
+.hv-round .hr-t{display:flex;justify-content:space-between;align-items:baseline;font:600 10px var(--fx-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim)}
+.hv-round .hr-t b{color:var(--text-main);font-size:11px;letter-spacing:.04em}
+.hv-round .hr-bar{height:5px;border-radius:5px;background:var(--fx-sunken-2);overflow:hidden}
+.hv-round .hr-bar i{display:block;height:100%;border-radius:5px;background:var(--lg3,#B15CF0);transition:width .35s}
+.hv-round .hr-c{display:flex;flex-wrap:wrap;gap:6px}
+.hv-round .hr-c button{min-height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--fx-border);background:transparent;color:var(--text-dim);font:700 11px var(--fx-mono);cursor:pointer}
+.hv-round .hr-c button.on{background:color-mix(in srgb,var(--lg3,#B15CF0) 20%,var(--fx-solid));border-color:var(--lg3,#B15CF0);color:var(--text-main)}
+.hv-round .hr-c button.cur{box-shadow:0 0 0 2px color-mix(in srgb,var(--lg3,#B15CF0) 55%,transparent);color:var(--text-main)}
+.hv-round .hr-n{font:500 10px var(--fx-mono);color:var(--text-faint,var(--text-dim))}
 .hv-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .hv-seg button{min-height:42px;border-radius:11px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-dim);font:700 13px var(--fx-mono);letter-spacing:.1em;cursor:pointer}
 .hv-seg button.on[data-v="on"]{background:color-mix(in srgb,var(--lg3,#B15CF0) 20%,var(--fx-solid));border-color:var(--lg3,#B15CF0);color:var(--text-main)}
@@ -1156,13 +1167,14 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <div class="hv-msg" id="delMsg"></div>
  </div>
 </div>
-<div id="hvacModal" class="modal-overlay" onclick="if(event.target===this) closeHvac()">
+<div id="hvacModal" class="modal-overlay" onclick="if(event.target===this) hvTryClose()">
  <div class="modal-content" role="dialog" aria-modal="true" aria-label="Catatan suhu HVAC">
-  <div class="hv-head"><h3><i class="fa-solid fa-fan"></i> Catatan HVAC</h3><button type="button" class="hv-x" onclick="closeHvac()" aria-label="Tutup">✕</button></div>
+  <div class="hv-head"><h3><i class="fa-solid fa-fan"></i> Catatan HVAC</h3><button type="button" class="hv-x" onclick="hvTryClose()" aria-label="Tutup">✕</button></div>
   <div class="hv-tabs"><button type="button" class="on" id="hvTabForm" onclick="hvTab('form')">CATAT</button><button type="button" id="hvTabList" onclick="hvTab('list')">RIWAYAT <span id="hvCount"></span></button></div>
   <div id="hvForm" class="hv-f">
    <div class="hv-edit" id="hvEditBar" hidden><span id="hvEditTxt"></span><button type="button" onclick="hvEditCancel()">BATAL EDIT</button></div>
    <div class="hv-row"><label>Unit HVAC<select id="hvUnit"></select></label><button type="button" class="hv-add" onclick="hvAddUnit()" title="Tambah unit HVAC">+</button></div>
+   <div class="hv-round" id="hvRound" hidden></div>
    <label>Kondisi<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label>
    <div class="hv-2"><label>Suhu (°C)<input class="hv-in" id="hvTemp" type="number" inputmode="decimal" step="0.1" min="-10" max="80" placeholder="mis. 22.5"></label><label>Set point (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80" placeholder="mis. 22"></label></div>
    <div class="hv-2"><label>Kelembaban (%)<input class="hv-in" id="hvHum" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="mis. 48"></label><label>Kompresor<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">K1 ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)">K2 ON</button></div></label></div>
@@ -4137,7 +4149,7 @@ document.addEventListener('click', function(e){
 <script id="hvac-log-js">
 (function(){
   var TZ='Asia/Jakarta', HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-  var $=function(i){return document.getElementById(i)}, units=[], logs={}, status='on', customTs=null, started=false, k1=true, k2=true, pendingUnit=null, editKey=null;
+  var $=function(i){return document.getElementById(i)}, units=[], logs={}, status='on', customTs=null, started=false, k1=true, k2=true, pendingUnit=null, editKey=null, round={}, roundList=null;
   function R(p){ try{ return db.ref(p); }catch(e){ return null; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
   function parts(ts){ var o={}; new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(new Date(ts)).forEach(function(p){o[p.type]=p.value}); if(o.hour==='24')o.hour='00'; return o; }
@@ -4160,11 +4172,24 @@ document.addEventListener('click', function(e){
     if(cur&&units.indexOf(cur)>-1) $('hvUnit').value=cur;
     $('hvFilter').innerHTML='<option value="">Semua unit</option>'+units.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');
     if(f&&units.indexOf(f)>-1) $('hvFilter').value=f;
-    applyPending();
+    applyPending(); paintRound();
   }
-  window.openHvac=function(){ start(); editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvacModal').style.display='flex'; hvTab('form'); };
+  function need(){ return roundList?units.filter(function(u){return roundList.indexOf(norm(u))>-1}):units.slice(); }
+  function doneCount(){ return need().filter(function(u){return round[u]}).length; }
+  function nextOpen(from){ var n=need(), i=n.indexOf(from); for(var k=1;k<=n.length;k++){ var u=n[(i+k)%n.length]; if(!round[u]) return u; } return null; }
+  function paintRound(){
+    var el=$('hvRound'); if(!el) return; var n=need(), show=n.length>1&&!editKey&&$('hvForm').style.display!=='none'; el.hidden=!show; if(!show) return;
+    var d=doneCount(), cur=$('hvUnit').value;
+    el.innerHTML='<div class="hr-t"><span>Putaran pengisian</span><b>'+d+' / '+n.length+' terisi</b></div><div class="hr-bar"><i style="width:'+(d/n.length*100)+'%"></i></div><div class="hr-c">'
+      +n.map(function(u){ return '<button type="button" data-u="'+esc(u)+'" class="'+(round[u]?'on':'')+(u===cur?' cur':'')+'" onclick="hvPick(this.dataset.u)">'+(round[u]?'✓ ':'')+esc(u)+'</button>'; }).join('')
+      +'</div><div class="hr-n">Popup menutup otomatis setelah semua '+n.length+' unit terisi.</div>';
+  }
+  function prefillFor(m){ var l=latestFor(m); $('hvSp').value=l&&l.sp!=null?l.sp:''; if(l){ hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; if(l.k2!=null) k2=!!l.k2; paintK(); } }
+  window.hvPick=function(u){ $('hvUnit').value=u; prefillFor(u); paintRound(); try{ $('hvTemp').focus(); }catch(e){} };
+  window.hvTryClose=function(){ var n=need().length, d=doneCount(); if(!editKey&&!roundList&&d>0&&d<n&&!confirm('Baru '+d+' dari '+n+' HVAC yang terisi.\n\nTutup tanpa melengkapi sisanya?')) return; closeHvac(); };
+  window.openHvac=function(){ start(); round={}; roundList=null; editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvacModal').style.display='flex'; hvTab('form'); if(units.length){ $('hvUnit').value=units[0]; prefillFor(units[0]); } paintRound(); };
   window.closeHvac=function(){ $('hvacModal').style.display='none'; editKey=null; uiEdit(); };
-  window.hvTab=function(t){ var f=t==='form'; $('hvForm').style.display=f?'grid':'none'; $('hvListWrap').style.display=f?'none':'block'; $('hvTabForm').classList.toggle('on',f); $('hvTabList').classList.toggle('on',!f); if(!f) hvRender(); };
+  window.hvTab=function(t){ var f=t==='form'; $('hvForm').style.display=f?'grid':'none'; $('hvListWrap').style.display=f?'none':'block'; $('hvTabForm').classList.toggle('on',f); $('hvTabList').classList.toggle('on',!f); if(!f) hvRender(); paintRound(); };
   window.hvStatus=function(v){ status=v; k1=k2=(v==='on'); paintK(); [].forEach.call(document.querySelectorAll('.hv-seg button'),function(b){ b.classList.toggle('on',b.dataset.v===v); });  };
   function toast(t){
     var e=$('hvToast'); if(!e){ e=document.createElement('div'); e.id='hvToast'; e.setAttribute('role','status'); document.body.appendChild(e); }
@@ -4183,6 +4208,7 @@ document.addEventListener('click', function(e){
     var on=!!editKey, o=on?logs[editKey]:null;
     $('hvEditBar').hidden=!on; $('hvSave').textContent=on?'SIMPAN PERUBAHAN':'SIMPAN CATATAN';
     if(on&&o) $('hvEditTxt').textContent='Mengedit: '+o.unit+' · '+fmt(o.ts);
+    paintRound();
   }
   window.hvEdit=function(k){
     var o=logs[k]; if(!o) return; editKey=k;
@@ -4208,8 +4234,12 @@ document.addEventListener('click', function(e){
     var job=wasEdit?r.update(Object.assign(rec,{edited:Date.now()})):r.push(Object.assign(rec,{created:Date.now()}));
     job.then(function(){
       var ok=(wasEdit?'Diperbarui: ':'Tersimpan: ')+unit+' · '+status.toUpperCase()+(temp!=null?' · '+temp.toFixed(1)+' °C':'')+(hum!=null?' · '+String(+hum.toFixed(1))+' %':'')+(sp!=null?' · SP '+sp+' °C':'')+' · K1 '+(k1?'ON':'OFF')+' · K2 '+(k2?'ON':'OFF')+' · '+fmt(nowTs());
-      msg.textContent=''; editKey=null; uiEdit(); closeHvac(); toast(ok);
+      msg.textContent=''; editKey=null;
       $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now());
+      if(wasEdit){ uiEdit(); closeHvac(); toast(ok); return; }
+      round[unit]=true; var nx=roundList?null:nextOpen(unit), n=need().length;
+      if(!nx){ uiEdit(); closeHvac(); toast(ok+(n>1?'  ✓ Semua '+n+' HVAC terisi':'')); return; }
+      toast('Tersimpan '+unit+' ('+doneCount()+'/'+n+') — lanjut '+nx); uiEdit(); hvPick(nx);
     }).catch(function(e){ msg.textContent='Gagal menyimpan: '+(e&&e.message||e); }).then(function(){ b.disabled=false; });
   };
   function rows(){ var f=$('hvFilter').value; return Object.keys(logs).map(function(k){var o=logs[k]; o._k=k; return o}).filter(function(o){return !f||o.unit===f}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}); }
@@ -4246,7 +4276,7 @@ document.addEventListener('click', function(e){
   var STALE=4*3600000;
   function applyPending(){
     if(!pendingUnit) return; var m=units.filter(function(u){return norm(u)===norm(pendingUnit)})[0]; if(!m) return;
-    $('hvUnit').value=m; pendingUnit=null; var l=latestFor(m);
+    $('hvUnit').value=m; pendingUnit=null; paintRound(); var l=latestFor(m);
     if(l){ $('hvSp').value=l.sp!=null?l.sp:''; hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; if(l.k2!=null) k2=!!l.k2; paintK(); }
   }
   window.hvacOpenFor=function(name){
@@ -4355,7 +4385,8 @@ document.addEventListener('click', function(e){
     var eb=document.getElementById('mapEditBtn'); if(eb) eb.addEventListener('click',restoreVB,true); }
   document.addEventListener('mapBoxesChanged',function(){ lastSig=''; mapRender(); });
   setInterval(mapRender,4000);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('hvacModal').style.display==='flex') closeHvac(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('hvacModal').style.display==='flex') hvTryClose(); });
+  $('hvUnit').addEventListener('change',paintRound);
   if(document.readyState!=='loading') setTimeout(start,800); else document.addEventListener('DOMContentLoaded',function(){ setTimeout(start,800); });
 })();
 </script>
