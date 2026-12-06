@@ -618,6 +618,151 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 }
 </style>
 
+<style id="hvac-log">
+/* Catatan HVAC manual: ON = ungu, OFF = abu (hijau/biru/kuning/merah dikhususkan untuk indikator suhu) */
+#hvacModal .modal-content{width:440px;padding:18px 18px 16px}
+.hv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hv-head h3{font:700 14px var(--fx-mono);letter-spacing:.08em;text-transform:uppercase;margin:0}
+.hv-x{border:0;background:var(--fx-sunken);color:var(--text-dim);width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:14px}
+.hv-x:hover{background:var(--fx-sunken-2);color:var(--text-main)}
+.hv-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--fx-sunken);margin-bottom:14px}
+.hv-tabs button{flex:1;border:0;cursor:pointer;min-height:34px;border-radius:9px;background:transparent;color:var(--text-dim);font:600 11px var(--fx-mono);letter-spacing:.06em}
+.hv-tabs button.on{background:var(--fx-solid);color:var(--text-main);box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.hv-f{display:grid;gap:12px}
+.hv-f label{display:grid;gap:5px;font:600 10px var(--fx-mono);letter-spacing:.12em;color:var(--text-dim);text-transform:uppercase}
+.hv-in,.hv-f select,.hv-f textarea{width:100%;box-sizing:border-box;min-height:42px;padding:0 12px;border-radius:11px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-main);font:600 14px var(--fx-mono);outline:none}
+.hv-f textarea{padding:10px 12px;min-height:60px;resize:vertical;font-weight:500;font-size:13px}
+.hv-in:focus,.hv-f select:focus,.hv-f textarea:focus{border-color:var(--lg3,#B15CF0);box-shadow:0 0 0 3px color-mix(in srgb,var(--lg3,#B15CF0) 22%,transparent)}
+.hv-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.hv-add{height:42px;width:42px;border-radius:11px;border:1px dashed var(--fx-border-hi);background:transparent;color:var(--text-main);font-size:18px;cursor:pointer}
+.hv-add:hover{background:var(--fx-sunken-2)}
+.hv-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hv-seg button{min-height:42px;border-radius:11px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-dim);font:700 13px var(--fx-mono);letter-spacing:.1em;cursor:pointer}
+.hv-seg button.on[data-v="on"]{background:color-mix(in srgb,var(--lg3,#B15CF0) 20%,var(--fx-solid));border-color:var(--lg3,#B15CF0);color:var(--text-main)}
+.hv-seg button.on[data-v="off"]{background:var(--fx-sunken-2);border-color:var(--text-faint);color:var(--text-main)}
+.hv-when{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 11px var(--fx-mono);color:var(--text-dim)}
+.hv-when b{color:var(--text-main);font-weight:600}
+.hv-when button{border:0;background:none;color:var(--lg3,#B15CF0);font:600 11px var(--fx-mono);cursor:pointer;text-decoration:underline}
+.hv-save{min-height:46px;border:0;border-radius:12px;cursor:pointer;font:700 12px var(--fx-mono);letter-spacing:.12em;color:#fff;background:linear-gradient(90deg,var(--lg2,#6D5BF6),var(--lg3,#B15CF0))}
+.hv-save:disabled{opacity:.5;cursor:default}
+.hv-msg{min-height:16px;font:500 11px var(--fx-mono);color:var(--text-dim)}
+.hv-tools{display:flex;gap:8px;margin-bottom:10px}
+.hv-tools select{flex:1;min-height:36px;font-size:12px;border-radius:10px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-main);padding:0 10px;font-family:var(--fx-mono)}
+.hv-tools button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-main);font:600 11px var(--fx-mono);cursor:pointer}
+.hv-list{display:grid;gap:8px;max-height:min(52vh,420px);overflow:auto}
+.hv-it{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--fx-border);background:var(--fx-sunken)}
+.hv-it .u{font:700 13px var(--fx-mono)}
+.hv-it .t{font:700 15px var(--fx-mono);text-align:right}
+.hv-it .w{font:500 11px var(--fx-mono);color:var(--text-dim)}
+.hv-it .n{grid-column:1/-1;font:500 12px var(--fx-mono);color:var(--text-dim);word-break:break-word}
+.hv-it .d{border:0;background:none;color:var(--text-faint);cursor:pointer;font-size:12px;padding:0 0 0 6px}
+.hv-pill{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font:700 10px var(--fx-mono);letter-spacing:.1em;vertical-align:1px}
+.hv-pill.on{color:var(--text-main);background:color-mix(in srgb,var(--lg3,#B15CF0) 24%,transparent);border:1px solid var(--lg3,#B15CF0)}
+.hv-pill.off{color:var(--text-dim);background:var(--fx-sunken-2);border:1px solid var(--fx-border)}
+.hv-empty{padding:26px 10px;text-align:center;color:var(--text-dim);font:500 12px var(--fx-mono)}
+</style>
+<style id="hvac-v4">
+#hvacModal .hv-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hv-it .t small{font-weight:600;font-size:11px;color:var(--text-dim)}
+.hv-badge{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--lg3,#B15CF0);color:#fff;font:700 10px var(--fx-mono)}
+.hv-badge[hidden]{display:none}
+.hv-spin{animation:fxSpin 3.2s linear infinite;color:var(--lg3,#B15CF0)}
+.nav-hvac i,.nav-storage i{color:var(--lg3,#B15CF0)}
+@media (max-width:400px){.side-nav a{width:35px!important}.theme-switch{width:38px!important;height:38px!important}}
+.del-zone{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 10px;border-radius:10px;border:1px dashed var(--fx-border);font:600 10px var(--fx-mono);color:var(--text-dim);flex-wrap:wrap}
+.del-zone span{flex:1 1 100%;letter-spacing:.06em;text-transform:uppercase}
+.del-sel{flex:1;min-width:0;min-height:32px;border-radius:8px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-main);font:600 11px var(--fx-mono);padding:0 8px}
+.del-btn{border-color:var(--text-dim)!important;color:var(--text-main)!important}
+.del-btn:hover:not(:disabled){background:var(--fx-sunken-2)}
+.dl-ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin:0 auto 10px;font-size:20px;background:var(--fx-sunken-2);color:var(--text-main)}
+.dl-t{margin:0 0 8px;text-align:center;font:700 15px var(--fx-mono);letter-spacing:.04em}
+.dl-p{margin:0 0 8px;text-align:center;font:500 12px/1.5 var(--fx-mono)}
+.dl-w{margin:0 0 12px;padding:9px 11px;border-radius:10px;background:var(--fx-sunken);font:500 11px/1.5 var(--fx-mono);color:var(--text-dim)}
+.dl-l{display:grid;gap:6px;font:500 11px var(--fx-mono);color:var(--text-dim);margin-bottom:12px}
+.dl-b{display:flex;gap:8px;justify-content:flex-end}
+.dl-b .btn-mini{min-height:40px;padding:0 14px}
+.dl-go:disabled{opacity:.4;cursor:not-allowed}
+.dl-go:not(:disabled){background:var(--text-main)!important;color:var(--fx-solid)!important}
+/* Desktop: tombol HVAC di bagian Map dibuat menonjol */
+@media (min-width:1101px){
+  .hv-map-btn{min-height:38px;padding:0 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--lg3,#B15CF0) 55%,transparent)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--lg2,#6D5BF6) 20%,transparent),color-mix(in srgb,var(--lg3,#B15CF0) 16%,transparent))!important;color:var(--text-main)!important;box-shadow:0 6px 20px -10px var(--lg3,#B15CF0);letter-spacing:.1em}
+  .hv-map-btn i{color:var(--lg3,#B15CF0)}
+  .hv-map-btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px -10px var(--lg3,#B15CF0)}
+}
+@media (prefers-reduced-motion:reduce){.hv-spin{animation-duration:3.2s!important;animation-iteration-count:infinite!important}}
+</style>
+<style id="hvac-v5">
+.hv-cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hv-cmp button{min-height:42px;border-radius:11px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-dim);font:700 11px var(--fx-mono);letter-spacing:.06em;cursor:pointer}
+.hv-cmp button.on{background:color-mix(in srgb,var(--lg3,#B15CF0) 20%,var(--fx-solid));border-color:var(--lg3,#B15CF0);color:var(--text-main)}
+.hv-meta{font-size:11px!important}
+.hv-card{position:fixed;z-index:900;width:290px;padding:14px;border-radius:18px;background:var(--fx-solid);color:var(--text-main);border:1px solid var(--fx-border);box-shadow:0 30px 70px -20px rgba(0,0,0,.6),0 0 0 1px var(--fx-hl) inset;font-family:var(--fx-mono)}
+.hv-card[hidden]{display:none}
+.hc-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.hc-h b{font-size:14px;letter-spacing:.04em}.hc-h .hv-pill{margin-left:0}
+.hc-x{margin-left:auto;border:0;background:var(--fx-sunken);color:var(--text-dim);width:28px;height:28px;border-radius:9px;cursor:pointer}
+.hc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.hc-g>div{padding:8px 6px;border-radius:11px;background:var(--fx-sunken);text-align:center}
+.hc-g small{display:block;font-size:8.5px;letter-spacing:.1em;color:var(--text-dim);margin-bottom:3px}
+.hc-g b{font-size:17px}.hc-g em{display:block;font-style:normal;font-size:10px;color:var(--text-dim);margin-top:1px}
+.hc-k{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-dim);margin-bottom:8px}.hc-k .hv-pill{margin-left:4px;font-style:normal}
+.hc-m{font-size:10.5px;color:var(--text-dim)}.hc-m.old{color:var(--text-main);font-weight:700}
+.hc-n{margin-top:6px;font-size:11.5px;color:var(--text-dim);word-break:break-word}
+.hc-b{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:12px}
+.hc-b button{min-height:36px;border-radius:10px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-main);font:700 9.5px var(--fx-mono);letter-spacing:.06em;cursor:pointer;padding:0 4px}
+.hc-b .hv-save{min-height:36px;border:0;color:#fff;font-size:9.5px;background:linear-gradient(90deg,var(--lg2,#6D5BF6),var(--lg3,#B15CF0))}
+.map-svg .hv-mt{font-family:var(--fx-mono);font-weight:700;fill:var(--m-txt);stroke:var(--m-halo);stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.map-svg .hv-md.on{fill:var(--lg3,#B15CF0)}.map-svg .hv-md.off{fill:#94A3B8}
+</style>
+<style id="hvac-v6">
+.map-svg .hvco{--zc:#3B82F6}
+.map-svg .hvco.off{--zc:#64748B}
+.map-svg .hvco.old .cb{opacity:.6}
+.map-svg .hvco .cb{cursor:pointer}
+.map-svg .hvco .cov{font-size:52px}
+#mapPanel.map-editing #hvMapLayer{display:none}
+#hvToast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,16px);max-width:min(92vw,520px);padding:11px 16px;border-radius:14px;background:var(--fx-solid);color:var(--text-main);border:1px solid var(--lg3,#B15CF0);box-shadow:0 18px 50px -14px rgba(0,0,0,.6);font:600 12px/1.45 var(--fx-mono);z-index:1300;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#hvToast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<style id="hvac-v8">
+.hv-edit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:11px;border:1px solid var(--lg3,#B15CF0);background:color-mix(in srgb,var(--lg3,#B15CF0) 14%,transparent);font:600 11px var(--fx-mono);color:var(--text-main)}
+.hv-edit[hidden]{display:none}
+.hv-edit button{border:0;background:none;color:var(--lg3,#B15CF0);font:700 10px var(--fx-mono);letter-spacing:.06em;text-decoration:underline;cursor:pointer;white-space:nowrap}
+.hv-it .d{font-size:13px;padding:0 0 0 10px}.hv-it .d:hover{color:var(--text-main)}
+</style>
+<style id="hvac-v9">
+.st-link{flex:1 1 100%;border:0;background:none;color:var(--text-dim);font:600 10px var(--fx-mono);text-align:left;cursor:pointer;padding:2px 0;text-decoration:underline}
+.st-link:hover{color:var(--text-main)}
+.st-sec{padding:12px;border-radius:12px;border:1px solid var(--fx-border);background:var(--fx-sunken);margin-bottom:10px;display:grid;gap:8px}
+.st-chk{display:flex;gap:10px;align-items:flex-start;font:500 12px/1.4 var(--fx-mono);cursor:pointer}.st-chk input{margin-top:2px;accent-color:var(--lg3,#B15CF0)}
+.st-row{font:500 11.5px/1.7 var(--fx-mono);color:var(--text-dim)}
+.st-row select{min-height:28px;border-radius:8px;border:1px solid var(--fx-border);background:var(--fx-solid);color:var(--text-main);font:700 11px var(--fx-mono);padding:0 6px}
+.st-note{font:500 10.5px/1.5 var(--fx-mono);color:var(--text-dim)}
+.st-status{font:500 11px/1.6 var(--fx-mono);color:var(--text-dim);margin:2px 0 12px}
+</style>
+<style id="hvac-v10">
+.st-map-btn{min-width:38px;padding:0 10px!important}
+.st-map-btn i{color:var(--lg3,#B15CF0)}
+.si-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.si-big{font:700 22px var(--fx-mono);letter-spacing:.02em}
+.si-lim{font:500 11px var(--fx-mono);color:var(--text-dim)}
+.si-lim select{min-height:30px;border-radius:8px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-main);font:600 11px var(--fx-mono);padding:0 6px}
+.si-bar{height:12px;border-radius:99px;background:var(--fx-sunken-2);overflow:hidden;margin-bottom:6px}
+.si-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--lg2,#6D5BF6),var(--lg3,#B15CF0));transition:width .5s}
+.si-bar.w i{background:linear-gradient(90deg,#C026D3,#D946EF)}.si-bar.x i{background:linear-gradient(90deg,#DB2777,#EC4899)}
+.si-sub{font:600 11px/1.5 var(--fx-mono);color:var(--text-dim);margin-bottom:12px}
+.si-tbl{display:grid;gap:8px;margin-bottom:12px}
+.si-r{padding:9px 11px;border-radius:11px;border:1px solid var(--fx-border);background:var(--fx-sunken)}
+.si-r summary,.si-r .si-h{display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:default;list-style:none}
+.si-r summary{cursor:pointer}.si-r summary::-webkit-details-marker{display:none}
+.si-n{font:700 12px var(--fx-mono)}.si-v{font:700 12px var(--fx-mono);text-align:right}
+.si-d{grid-column:1/-1;font:500 10.5px var(--fx-mono);color:var(--text-dim)}
+.si-m{height:5px;border-radius:9px;background:var(--fx-sunken-2);margin-top:6px;grid-column:1/-1;overflow:hidden}.si-m i{display:block;height:100%;background:var(--lg3,#B15CF0);opacity:.85}
+.si-mm{display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;margin-top:6px;font:500 10.5px var(--fx-mono);color:var(--text-dim)}
+.si-mm span:nth-child(2){height:5px;border-radius:9px;background:var(--fx-sunken-2);overflow:hidden}.si-mm span:nth-child(2) i{display:block;height:100%;background:var(--lg2,#6D5BF6)}
+.si-info{font:500 11px/1.7 var(--fx-mono);color:var(--text-dim);margin-bottom:12px;display:grid;gap:4px}.si-info b{color:var(--text-main)}
+.si-foot{margin-top:10px;font:500 10px/1.6 var(--fx-mono);color:var(--text-dim)}.si-foot a{color:var(--lg3,#B15CF0)}
+.si-load{padding:26px 10px;text-align:center;font:500 12px var(--fx-mono);color:var(--text-dim)}
+</style>
 </head>
 <body>
 <div class="fx-bg" aria-hidden="true"><i class="fx-grid"></i><i class="fx-glow"></i><i class="fx-scan"></i></div>
@@ -632,6 +777,8 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <a href="#trends"><i class="fa-solid fa-chart-line"></i>Trends</a>
   <a href="#incidents"><i class="fa-solid fa-bell"></i>Incidents</a>
   <a href="#activity"><i class="fa-solid fa-list"></i>Activity</a>
+  <a href="#hvac" class="nav-hvac" onclick="event.preventDefault();openHvac()" title="Catat HVAC"><i class="fa-solid fa-fan"></i>HVAC</a>
+  <a href="#storage" class="nav-storage" onclick="event.preventDefault();stInfoOpen()" title="Penyimpanan Firebase"><i class="fa-solid fa-database"></i>Storage</a>
  </nav>
  <button type="button" class="theme-switch" id="themeToggle" onclick="toggleTheme()" aria-label="Ganti tema" title="Ganti tema" aria-pressed="false"><span class="ts-knob"><svg class="ts-moon" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ts-sun" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span></button>
 
@@ -737,6 +884,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
     <span class="sub">Live thermal condition · <span id="mapUpd">menunggu data…</span></span>
    </div>
    <div class="map-head-btns">
+   <button type="button" class="btn-mini hv-map-btn" id="hvacBtn" onclick="openHvac()" title="Catat suhu &amp; kelembaban HVAC"><i class="fa-solid fa-fan" id="hvFan"></i> CATAT HVAC <span class="hv-badge" id="hvBadge" hidden></span></button>
    <button type="button" class="btn-mini" id="mapEditBtn" aria-pressed="false" title="Atur posisi kartu suhu, tag sensor, dan label kotak"><i class="fa-solid fa-pen-ruler"></i> MODIFY MAP</button>   <button type="button" class="btn-mini map-full-btn" id="mapFullBtn" aria-pressed="false" title="Tampilkan peta layar penuh" onclick="toggleMapFullscreen()"><i class="fa-solid fa-expand"></i> FULLSCREEN</button>
    </div>
   </div>
@@ -908,6 +1056,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
                 <div style="color:var(--text-dim);font-size:10px;margin-bottom:5px;">Or download a single day:</div>
                 <div class="day-grid-ui" id="csvDayGridUI"></div>
             </div>
+            <div class="del-zone"><span><i class="fa-solid fa-triangle-exclamation"></i> Hapus data rack</span><select class="del-sel" id="delSelCsv"></select><button type="button" class="btn-mini del-btn" onclick="delFromSel('delSelCsv')"><i class="fa-solid fa-trash"></i> HAPUS</button><button type="button" class="st-link" onclick="stOpen()"><i class="fa-solid fa-database"></i> Penyimpanan &amp; pembersihan otomatis</button></div>
         </div>
     </div>
 </div>
@@ -953,10 +1102,11 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
                     <div style="color:var(--text-dim);font-size:10px;margin-bottom:5px;">Or view a single day:</div>
                     <div class="day-grid-ui" id="graphDayGridUI"></div>
                 </div>
+            <div class="del-zone"><span><i class="fa-solid fa-triangle-exclamation"></i> Hapus data rack</span><select class="del-sel" id="delSelGraph"></select><button type="button" class="btn-mini del-btn" onclick="delFromSel('delSelGraph')"><i class="fa-solid fa-trash"></i> HAPUS</button><button type="button" class="st-link" onclick="stOpen()"><i class="fa-solid fa-database"></i> Penyimpanan &amp; pembersihan otomatis</button></div>
             </div>
         </div>
         <div id="graphViewerArea" style="display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="color:var(--text-main);font-size:11px;font-weight:bold;" id="graphViewerTitle">TEMPERATURE DATA</span><div style="display:flex;gap:5px;"><button class="btn-mini" onclick="backToGraphSelection()" style="border-color:var(--text-dim);color:var(--text-dim);"><i class="fa-solid fa-arrow-left"></i> BACK</button><button class="btn-mini" onclick="downloadGraphImage()" style="background:var(--accent-green);color:#fff;border:none;font-weight:900;"><i class="fa-solid fa-camera"></i> SAVE IMAGE</button></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="color:var(--text-main);font-size:11px;font-weight:bold;" id="graphViewerTitle">TEMPERATURE DATA</span><div style="display:flex;gap:5px;"><button class="btn-mini" onclick="backToGraphSelection()" style="border-color:var(--text-dim);color:var(--text-dim);"><i class="fa-solid fa-arrow-left"></i> BACK</button><button class="btn-mini del-btn" onclick="delViewed()" title="Hapus data periode yang sedang ditampilkan"><i class="fa-solid fa-trash"></i> HAPUS</button><button class="btn-mini" onclick="downloadGraphImage()" style="background:var(--accent-green);color:#fff;border:none;font-weight:900;"><i class="fa-solid fa-camera"></i> SAVE IMAGE</button></div></div>
             <div class="chart-stats" id="modalStats"></div>
             <div class="chart-wrap" style="height:320px;background:#fff;border-radius:8px;padding:10px;box-sizing:border-box;border:1px solid #E1E8F0;"><canvas id="modalViewChart"></canvas></div>
         </div>
@@ -964,6 +1114,70 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
     </div>
 </div>
 
+<div id="siModal" class="modal-overlay" style="z-index:1100" onclick="if(event.target===this) stInfoClose()">
+ <div class="modal-content" role="dialog" aria-modal="true" aria-label="Pemakaian penyimpanan Firebase" style="width:560px;max-height:90vh;overflow:auto">
+  <div class="hv-head"><h3><i class="fa-solid fa-database"></i> Penyimpanan Firebase</h3><button type="button" class="hv-x" onclick="stInfoClose()" aria-label="Tutup">✕</button></div>
+  <div class="si-top">
+   <div class="si-big" id="siTotal">—</div>
+   <div class="si-lim"><label>Batas paket <select id="siLimit" onchange="siLimitChange()"><option value="1024">1 GB (Spark gratis)</option><option value="2048">2 GB</option><option value="5120">5 GB</option><option value="10240">10 GB</option><option value="51200">50 GB</option></select></label></div>
+  </div>
+  <div class="si-bar"><i id="siBar"></i></div>
+  <div class="si-sub" id="siSub"></div>
+  <div class="si-tbl" id="siRows"></div>
+  <div class="si-info" id="siInfo"></div>
+  <div class="dl-b"><button type="button" class="btn-mini" onclick="stOpen()">PEMBERSIHAN OTOMATIS</button><button type="button" class="btn-mini del-btn" id="siRecalc" onclick="siRun(true)"><i class="fa-solid fa-rotate"></i> HITUNG ULANG</button></div>
+  <div class="si-foot">Ini <b>perkiraan</b> (±10–20%) dari sampel data, bukan angka resmi. Angka persis ada di <a id="siConsole" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console → Realtime Database → Usage</a>.</div>
+ </div>
+</div>
+<div id="stModal" class="modal-overlay" style="z-index:1150" onclick="if(event.target===this) stClose()">
+ <div class="modal-content" role="dialog" aria-modal="true" aria-label="Penyimpanan Firebase" style="width:470px">
+  <div class="hv-head"><h3><i class="fa-solid fa-database"></i> Penyimpanan Firebase</h3><button type="button" class="hv-x" onclick="stClose()" aria-label="Tutup">✕</button></div>
+  <div class="st-sec">
+   <label class="st-chk"><input type="checkbox" id="stRetOn" onchange="stSave(this)"><span><b>Hapus otomatis riwayat suhu yang lama</b></span></label>
+   <div class="st-row">Simpan bulan berjalan + <select id="stRetM" onchange="stSave(this)"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>9</option><option>12</option></select> bulan sebelumnya</div>
+   <div class="st-note" id="stRetNote"></div>
+  </div>
+  <div class="st-sec">
+   <label class="st-chk"><input type="checkbox" id="stThinOn" onchange="stSave(this)"><span><b>Rapatkan data lama</b> (hemat besar, bentuk grafik tetap)</span></label>
+   <div class="st-row">Data lebih tua dari <select id="stThinD" onchange="stSave(this)"><option>3</option><option>7</option><option>14</option><option>30</option></select> hari: simpan 1 catatan per <select id="stThinM" onchange="stSave(this)"><option>1</option><option>5</option><option>10</option><option>15</option></select> menit</div>
+  </div>
+  <div class="st-status" id="stStatus"></div>
+  <div class="dl-b"><button type="button" class="btn-mini" onclick="stClose()">TUTUP</button><button type="button" class="btn-mini del-btn" onclick="stRunNow()"><i class="fa-solid fa-broom"></i> JALANKAN SEKARANG</button></div>
+ </div>
+</div>
+<div id="delModal" class="modal-overlay" style="z-index:1200" onclick="if(event.target===this) delClose()">
+ <div class="modal-content" role="alertdialog" aria-modal="true" aria-labelledby="delTitle" style="width:420px">
+  <div class="dl-ico"><i class="fa-solid fa-trash-can"></i></div>
+  <h3 id="delTitle" class="dl-t">Hapus data rack?</h3>
+  <p class="dl-p" id="delInfo"></p>
+  <p class="dl-w">Data yang dihapus <b>tidak bisa dikembalikan</b> dan hilang dari grafik serta unduhan CSV. Sebaiknya unduh CSV dulu sebagai cadangan.</p>
+  <label class="dl-l"><span>Ketik <b>HAPUS</b> untuk melanjutkan</span><input id="delInput" class="hv-in" autocomplete="off" placeholder="HAPUS"></label>
+  <div class="dl-b"><button type="button" class="btn-mini" onclick="delClose()">BATAL</button><button type="button" class="btn-mini del-btn dl-go" id="delGo" disabled onclick="delRun()"><i class="fa-solid fa-trash"></i> HAPUS PERMANEN</button></div>
+  <div class="hv-msg" id="delMsg"></div>
+ </div>
+</div>
+<div id="hvacModal" class="modal-overlay" onclick="if(event.target===this) closeHvac()">
+ <div class="modal-content" role="dialog" aria-modal="true" aria-label="Catatan suhu HVAC">
+  <div class="hv-head"><h3><i class="fa-solid fa-fan"></i> Catatan HVAC</h3><button type="button" class="hv-x" onclick="closeHvac()" aria-label="Tutup">✕</button></div>
+  <div class="hv-tabs"><button type="button" class="on" id="hvTabForm" onclick="hvTab('form')">CATAT</button><button type="button" id="hvTabList" onclick="hvTab('list')">RIWAYAT <span id="hvCount"></span></button></div>
+  <div id="hvForm" class="hv-f">
+   <div class="hv-edit" id="hvEditBar" hidden><span id="hvEditTxt"></span><button type="button" onclick="hvEditCancel()">BATAL EDIT</button></div>
+   <div class="hv-row"><label>Unit HVAC<select id="hvUnit"></select></label><button type="button" class="hv-add" onclick="hvAddUnit()" title="Tambah unit HVAC">+</button></div>
+   <label>Kondisi<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label>
+   <div class="hv-2"><label>Suhu (°C)<input class="hv-in" id="hvTemp" type="number" inputmode="decimal" step="0.1" min="-10" max="80" placeholder="mis. 22.5"></label><label>Set point (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80" placeholder="mis. 22"></label></div>
+   <div class="hv-2"><label>Kelembaban (%)<input class="hv-in" id="hvHum" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="mis. 48"></label><label>Kompresor<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">K1 ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)">K2 ON</button></div></label></div>
+   <label>Catatan (opsional)<textarea id="hvNote" maxlength="200" placeholder="mis. filter dibersihkan, set point 22"></textarea></label>
+   <div class="hv-when"><span>Waktu: <b id="hvWhen">—</b></span><button type="button" onclick="hvEditTime()">ubah</button></div>
+   <input class="hv-in" id="hvTime" type="datetime-local" style="display:none">
+   <button type="button" class="hv-save" id="hvSave" onclick="hvSubmit()">SIMPAN CATATAN</button>
+   <div class="hv-msg" id="hvMsg"></div>
+  </div>
+  <div id="hvListWrap" style="display:none">
+   <div class="hv-tools"><select id="hvFilter" onchange="hvRender()"></select><button type="button" onclick="hvCsv()"><i class="fa-solid fa-download"></i> CSV</button></div>
+   <div class="hv-list" id="hvList"></div>
+  </div>
+ </div>
+</div>
 <div id="alertPopUp" class="modal-overlay" onclick="closeAlertPopUp(event)">
     <div class="modal-content" id="alertPopUpBox" style="text-align:center;border-color:var(--accent-red);box-shadow:0 0 60px rgba(239,68,68,.6);max-width:350px;transition:.3s;position:relative;animation:alertPulse .8s ease-in-out infinite;" onclick="event.stopPropagation()">
         <button onclick="closeAlertPopUp(event,true)" style="position:absolute;top:15px;right:15px;background:rgba(239,68,68,.2);border:2px solid var(--accent-red);color:var(--accent-red);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;">✕</button>
@@ -2272,7 +2486,7 @@ function tarikDataFirebase(prefixKeyword, fileNameSuffix, btn) {
     const originalHTML = btn.innerHTML;
     btn.innerHTML = 'Loading...'; btn.disabled = true;
     const restore = () => { btn.innerHTML = originalHTML; btn.disabled = false; };
-    db.ref('history_suhu/' + targetRackExport).once('value').then(snap => {
+    db.ref('history_suhu/' + targetRackExport).orderByKey().startAt(prefixKeyword).endAt(prefixKeyword + '\uf8ff').once('value').then(snap => {
         restore();
         if (!snap.exists()) { alert(`No history data is available for this rack yet.`); return; }
         let csv = "Hari, Tanggal, Jam, Suhu, Kelembaban\n"; let hasData = false;
@@ -2409,7 +2623,7 @@ function renderGraphData(dayStr) {
     if (dayStr === "FULL") { prefix = `${currentSelectedYear}-${currentSelectedMonthNum}`; namaFileDate = `Bulan_${prefix}`; isFullMonth = true; }
     else { prefix = `${currentSelectedYear}-${currentSelectedMonthNum}-${dayStr}`; namaFileDate = `Tanggal_${prefix}`; }
     document.getElementById('graphLoadingMsg').style.display = 'block';
-    db.ref('history_suhu/' + targetRackGraph).once('value').then(snap => {
+    db.ref('history_suhu/' + targetRackGraph).orderByKey().startAt(prefix).endAt(prefix + '\uf8ff').once('value').then(snap => {
         if (!snap.exists()) { alert("No history data found."); document.getElementById('graphLoadingMsg').style.display = 'none'; return; }
         const labelsTime = [], dataTemp = [];
         snap.forEach(c => {
@@ -2430,7 +2644,7 @@ function renderGraphData(dayStr) {
         if (labelsTime.length === 0) { alert(`No data stored for period: ${prefix}`); document.getElementById('graphLoadingMsg').style.display = 'none'; return; }
         document.getElementById('graphSelectionArea').style.display = 'none';
         document.getElementById('graphViewerArea').style.display = 'block';
-        document.getElementById('graphViewerTitle').innerText = `TEMPERATURE DATA · ${isFullMonth ? currentSelectedYear + '-' + currentSelectedMonthNum : prefix}`;
+        window.__gPrefix = prefix; document.getElementById('graphViewerTitle').innerText = `TEMPERATURE DATA · ${isFullMonth ? currentSelectedYear + '-' + currentSelectedMonthNum : prefix}`;
         currentGraphFilename = `Grafik_Suhu_${targetRackGraph}_${namaFileDate}.png`;
         if (bigChartInstance) bigChartInstance.destroy();
         let lineColor = (chartMeta[String(targetRackGraph).replace('rack_', '')] || {}).color || '#0EA5E9';
@@ -3919,6 +4133,460 @@ document.addEventListener('click', function(e){
  }
 })();
 
+</script>
+<script id="hvac-log-js">
+(function(){
+  var TZ='Asia/Jakarta', HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  var $=function(i){return document.getElementById(i)}, units=[], logs={}, status='on', customTs=null, started=false, k1=true, k2=true, pendingUnit=null, editKey=null;
+  function R(p){ try{ return db.ref(p); }catch(e){ return null; } }
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+  function parts(ts){ var o={}; new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(new Date(ts)).forEach(function(p){o[p.type]=p.value}); if(o.hour==='24')o.hour='00'; return o; }
+  function wd(ts){ var d=new Date(new Date(ts).toLocaleString('en-US',{timeZone:TZ})); return HARI[d.getDay()]; }
+  function fmt(ts){ var p=parts(ts); return wd(ts)+', '+p.day+' '+BLN[+p.month-1]+' '+p.year+' · '+p.hour+':'+p.minute+' WIB'; }
+  function toInput(ts){ var p=parts(ts); return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute; }
+  function nowTs(){ return customTs!=null?customTs:Date.now(); }
+  function tick(){ if($('hvacModal').style.display==='flex'&&customTs==null) $('hvWhen').textContent=fmt(Date.now()); }
+  setInterval(tick,15000);
+
+  function start(){
+    if(started) return; started=true;
+    var u=R('hvac_units'); if(u) u.on('value',function(s){ var v=s.val(); units=v?Object.keys(v).map(function(k){return v[k]}):[]; fillUnits(); });
+    var l=R('hvac_log'); if(l) l.limitToLast(300).on('value',function(s){ logs=s.val()||{}; $('hvCount').textContent='('+Object.keys(logs).length+')'; hvRender(); });
+    if(!u&&!l) $('hvMsg').textContent='Database belum tersambung.';
+  }
+  function fillUnits(){
+    var cur=$('hvUnit').value, f=$('hvFilter').value;
+    $('hvUnit').innerHTML=units.length?units.map(function(n){return '<option>'+esc(n)+'</option>'}).join(''):'<option value="">— tambah unit dengan tombol + —</option>';
+    if(cur&&units.indexOf(cur)>-1) $('hvUnit').value=cur;
+    $('hvFilter').innerHTML='<option value="">Semua unit</option>'+units.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');
+    if(f&&units.indexOf(f)>-1) $('hvFilter').value=f;
+    applyPending();
+  }
+  window.openHvac=function(){ start(); editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvacModal').style.display='flex'; hvTab('form'); };
+  window.closeHvac=function(){ $('hvacModal').style.display='none'; editKey=null; uiEdit(); };
+  window.hvTab=function(t){ var f=t==='form'; $('hvForm').style.display=f?'grid':'none'; $('hvListWrap').style.display=f?'none':'block'; $('hvTabForm').classList.toggle('on',f); $('hvTabList').classList.toggle('on',!f); if(!f) hvRender(); };
+  window.hvStatus=function(v){ status=v; k1=k2=(v==='on'); paintK(); [].forEach.call(document.querySelectorAll('.hv-seg button'),function(b){ b.classList.toggle('on',b.dataset.v===v); });  };
+  function toast(t){
+    var e=$('hvToast'); if(!e){ e=document.createElement('div'); e.id='hvToast'; e.setAttribute('role','status'); document.body.appendChild(e); }
+    e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },3200);
+  }
+  function paintK(){ [[1,k1],[2,k2]].forEach(function(a){ var b=$('hvK'+a[0]); b.classList.toggle('on',a[1]); b.textContent='K'+a[0]+(a[1]?' ON':' OFF'); }); }
+  window.hvK=function(n){ if(n===1) k1=!k1; else k2=!k2; paintK(); };
+  window.hvEditTime=function(){ var i=$('hvTime'); i.style.display=i.style.display==='none'?'block':'none'; if(i.style.display==='block'){ i.value=toInput(nowTs()); i.onchange=function(){ if(i.value){ customTs=new Date(i.value+':00+07:00').getTime(); $('hvWhen').textContent=fmt(customTs); } }; } else { customTs=null; $('hvWhen').textContent=fmt(Date.now()); } };
+  window.hvAddUnit=function(){
+    var n=(prompt('Nama unit HVAC baru (mis. HVAC 1 / CRAC-A):')||'').trim().slice(0,30); if(!n) return;
+    if(units.some(function(x){return x.toLowerCase()===n.toLowerCase()})){ $('hvUnit').value=units.filter(function(x){return x.toLowerCase()===n.toLowerCase()})[0]; return; }
+    var r=R('hvac_units'); if(!r){ $('hvMsg').textContent='Database belum tersambung.'; return; }
+    r.push(n).then(function(){ setTimeout(function(){ $('hvUnit').value=n; },300); }).catch(function(e){ $('hvMsg').textContent='Gagal menambah unit: '+(e&&e.message||e); });
+  };
+  function uiEdit(){
+    var on=!!editKey, o=on?logs[editKey]:null;
+    $('hvEditBar').hidden=!on; $('hvSave').textContent=on?'SIMPAN PERUBAHAN':'SIMPAN CATATAN';
+    if(on&&o) $('hvEditTxt').textContent='Mengedit: '+o.unit+' · '+fmt(o.ts);
+  }
+  window.hvEdit=function(k){
+    var o=logs[k]; if(!o) return; editKey=k;
+    var sel=$('hvUnit'); if(![].some.call(sel.options,function(x){return x.value===o.unit})) sel.add(new Option(o.unit,o.unit));
+    sel.value=o.unit; hvStatus(o.status||'on'); if(o.k1!=null) k1=!!o.k1; if(o.k2!=null) k2=!!o.k2; paintK();
+    $('hvTemp').value=o.temp!=null?o.temp:''; $('hvSp').value=o.sp!=null?o.sp:''; $('hvHum').value=o.hum!=null?o.hum:''; $('hvNote').value=o.note||'';
+    customTs=o.ts; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(o.ts); $('hvMsg').textContent='';
+    hvTab('form'); uiEdit();
+  };
+  window.hvEditCancel=function(){ editKey=null; $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; uiEdit(); };
+  window.hvSubmit=function(){
+    var unit=$('hvUnit').value, raw=$('hvTemp').value.trim(), temp=raw===''?null:Number(raw), msg=$('hvMsg');
+    if(!unit){ msg.textContent='Pilih atau tambah unit HVAC dulu.'; return; }
+    if(temp==null||!isFinite(temp)){ msg.textContent='Isi suhu ruangan (juga saat HVAC OFF, datanya tetap dicatat).'; return; }
+    if(temp!=null&&(!isFinite(temp)||temp<-10||temp>80)){ msg.textContent='Suhu tidak wajar.'; return; }
+    var sraw=$('hvSp').value.trim(), sp=sraw===''?null:Number(sraw);
+    if(sp!=null&&(!isFinite(sp)||sp<-10||sp>80)){ msg.textContent='Set point tidak wajar.'; return; }
+    var hraw=$('hvHum').value.trim(), hum=hraw===''?null:Number(hraw);
+    if(hum!=null&&(!isFinite(hum)||hum<0||hum>100)){ msg.textContent='Kelembaban harus 0–100 %.'; return; }
+    var wasEdit=editKey, r=R(wasEdit?'hvac_log/'+wasEdit:'hvac_log'); if(!r){ msg.textContent='Database belum tersambung.'; return; }
+    var b=$('hvSave'); b.disabled=true;
+    var rec={unit:unit,status:status,temp:temp,hum:hum,sp:sp,k1:k1,k2:k2,note:$('hvNote').value.trim().slice(0,200),ts:nowTs()};
+    var job=wasEdit?r.update(Object.assign(rec,{edited:Date.now()})):r.push(Object.assign(rec,{created:Date.now()}));
+    job.then(function(){
+      var ok=(wasEdit?'Diperbarui: ':'Tersimpan: ')+unit+' · '+status.toUpperCase()+(temp!=null?' · '+temp.toFixed(1)+' °C':'')+(hum!=null?' · '+String(+hum.toFixed(1))+' %':'')+(sp!=null?' · SP '+sp+' °C':'')+' · K1 '+(k1?'ON':'OFF')+' · K2 '+(k2?'ON':'OFF')+' · '+fmt(nowTs());
+      msg.textContent=''; editKey=null; uiEdit(); closeHvac(); toast(ok);
+      $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now());
+    }).catch(function(e){ msg.textContent='Gagal menyimpan: '+(e&&e.message||e); }).then(function(){ b.disabled=false; });
+  };
+  function rows(){ var f=$('hvFilter').value; return Object.keys(logs).map(function(k){var o=logs[k]; o._k=k; return o}).filter(function(o){return !f||o.unit===f}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}); }
+  function badge(){
+    var td=toInput(Date.now()).slice(0,10), all=Object.keys(logs).map(function(k){return logs[k]}), n=0, last={};
+    all.forEach(function(o){ if(toInput(o.ts).slice(0,10)===td) n++; if(!last[o.unit]||o.ts>last[o.unit].ts) last[o.unit]=o; });
+    var on=Object.keys(last).some(function(u){return last[u].status==='on'}), b=$('hvBadge'), f=$('hvFan');
+    if(b){ b.hidden=!n; b.textContent=n; } if(f) f.classList.toggle('hv-spin',on);
+  }
+  function meta(o){
+    var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('K1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('K2 '+(o.k2?'ON':'OFF'));
+    return a.length?'<div class="n hv-meta">'+a.join(' · ')+'</div>':'';
+  }
+  window.hvRender=function(){
+    badge(); try{ mapRender(); }catch(e){}
+    var box=$('hvList'); if(!box) return; var a=rows();
+    box.innerHTML=a.length?a.map(function(o){ var on=o.status==='on';
+      return '<div class="hv-it"><div class="u">'+esc(o.unit)+'<span class="hv-pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span></div><div class="t">'+(o.temp!=null?Number(o.temp).toFixed(1)+' °C':'—')+(o.hum!=null?'<small> · '+String(+Number(o.hum).toFixed(1))+' %</small>':'')+'</div><div class="w">'+fmt(o.ts)+(o.edited?' · diedit':'')+'</div><div style="text-align:right"><button type="button" class="d" title="Edit catatan" onclick="hvEdit(\''+o._k+'\')"><i class="fa-solid fa-pen"></i></button><button type="button" class="d" title="Hapus catatan" onclick="hvDel(\''+o._k+'\')"><i class="fa-solid fa-trash"></i></button></div>'+meta(o)+(o.note?'<div class="n">'+esc(o.note)+'</div>':'')+'</div>'; }).join(''):'<div class="hv-empty">Belum ada catatan.</div>';
+  };
+  window.hvDel=function(k){ if(!confirm('Hapus catatan ini?')) return; var r=R('hvac_log/'+k); if(r) r.remove().catch(function(e){ alert('Gagal menghapus: '+(e&&e.message||e)); }); };
+  window.hvCsv=function(){
+    var a=rows().reverse(); if(!a.length){ alert('Belum ada catatan.'); return; }
+    var q=function(x){ return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'; };
+    var c=['Hari,Tanggal,Jam (WIB),Unit,Kondisi,Suhu (C),Set point (C),Kelembaban (%),Kompresor 1,Kompresor 2,Catatan'].concat(a.map(function(o){ var p=parts(o.ts); return [wd(o.ts),p.day+'-'+p.month+'-'+p.year,p.hour+':'+p.minute,q(o.unit),(o.status||'').toUpperCase(),o.temp!=null?o.temp:'',o.sp!=null?o.sp:'',o.hum!=null?o.hum:'',o.k1==null?'':(o.k1?'ON':'OFF'),o.k2==null?'':(o.k2?'ON':'OFF'),q(o.note)].join(','); })).join('\n');
+    var l=document.createElement('a'); l.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv;charset=utf-8'})); l.download='catatan_hvac_'+toInput(Date.now()).slice(0,10)+'.csv'; l.click(); setTimeout(function(){URL.revokeObjectURL(l.href)},1000);
+  };
+
+  /* ===== Peta: kartu HVAC saat kotak ber-nama HVAC diklik + penanda ON/OFF ===== */
+  var norm=function(x){ return String(x||'').toLowerCase().replace(/\s+/g,''); };
+  function latestFor(name){ var n=norm(name), best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(norm(o.unit)===n&&(!best||o.ts>best.ts)) best=o; }); return best; }
+  function isHvacName(name){ name=String(name||'').trim(); return !!name&&(units.some(function(u){return norm(u)===norm(name)})||/^(hvac|crac|ac)(?![a-z])/i.test(name)); }
+  function boxNameOf(key){ try{ return (JSON.parse(localStorage.getItem('dcsdi-box-names-v3')||'{}')||{})[key]||''; }catch(e){ return ''; } }
+  function ago(ts){ var m=Math.round((Date.now()-ts)/60000); if(m<1) return 'baru saja'; if(m<60) return m+' mnt lalu'; var h=Math.floor(m/60); if(h<24) return h+' jam lalu'; return Math.floor(h/24)+' hari lalu'; }
+  var STALE=4*3600000;
+  function applyPending(){
+    if(!pendingUnit) return; var m=units.filter(function(u){return norm(u)===norm(pendingUnit)})[0]; if(!m) return;
+    $('hvUnit').value=m; pendingUnit=null; var l=latestFor(m);
+    if(l){ $('hvSp').value=l.sp!=null?l.sp:''; hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; if(l.k2!=null) k2=!!l.k2; paintK(); }
+  }
+  window.hvacOpenFor=function(name){
+    start(); openHvac(); pendingUnit=name;
+    if(!units.some(function(u){return norm(u)===norm(name)})){ var r=R('hvac_units'); if(r) r.push(String(name).trim().slice(0,30)); } else applyPending();
+  };
+  window.hvacHistoryFor=function(name){
+    start(); openHvac(); hvTab('list'); var m=units.filter(function(u){return norm(u)===norm(name)})[0]; if(m){ $('hvFilter').value=m; hvRender(); }
+  };
+  var card=document.createElement('div'); card.id='hvCard'; card.className='hv-card'; card.hidden=true; document.body.appendChild(card);
+  var cardRect=null, bypass=false, openedAt=0;
+  function zc(t){ try{ return ZONE_TXT[zoneOf(t)]; }catch(e){ return 'inherit'; } }
+  function showCard(name,cx,cy,rect){
+    cardRect=rect; var o=latestFor(name), h='<div class="hc-h"><b>'+esc(name)+'</b>';
+    if(o){ h+='<span class="hv-pill '+(o.status==='on'?'on':'off')+'">'+(o.status==='on'?'ON':'OFF')+'</span>'; }
+    h+='<button type="button" class="hc-x" onclick="hvCardClose()" aria-label="Tutup">✕</button></div>';
+    if(!o){ h+='<div class="hv-empty" style="padding:14px 4px">Belum ada catatan untuk unit ini.</div>'; }
+    else{
+      var d=(o.temp!=null&&o.sp!=null)?(o.temp-o.sp):null, old=Date.now()-o.ts>STALE;
+      h+='<div class="hc-g"><div><small>SUHU</small><b'+(o.temp!=null?' style="color:'+zc(o.temp)+'"':'')+'>'+(o.temp!=null?Number(o.temp).toFixed(1)+'°':'—')+'</b></div>'
+        +'<div><small>HUMIDITY</small><b>'+(o.hum!=null?String(+Number(o.hum).toFixed(1))+'%':'—')+'</b></div>'
+        +'<div><small>SET POINT</small><b>'+(o.sp!=null?Number(o.sp).toFixed(1)+'°':'—')+'</b>'+(d!=null?'<em>'+(d>0?'+':'')+d.toFixed(1)+'°</em>':'')+'</div></div>';
+      h+='<div class="hc-k"><span>Kompresor 1 <i class="hv-pill '+(o.k1==null?'off':o.k1?'on':'off')+'">'+(o.k1==null?'–':o.k1?'ON':'OFF')+'</i></span><span>Kompresor 2 <i class="hv-pill '+(o.k2==null?'off':o.k2?'on':'off')+'">'+(o.k2==null?'–':o.k2?'ON':'OFF')+'</i></span></div>';
+      h+='<div class="hc-m'+(old?' old':'')+'">'+fmt(o.ts)+' · '+ago(o.ts)+(old?' — perlu update':'')+'</div>';
+      if(o.note) h+='<div class="hc-n">'+esc(o.note)+'</div>';
+    }
+    h+='<div class="hc-b"><button type="button" class="hv-save" data-a="new">CATAT BARU</button><button type="button" data-a="hist">RIWAYAT</button><button type="button" data-a="ren">GANTI NAMA</button></div>';
+    card.innerHTML=h; card.dataset.name=name; card.hidden=false; openedAt=Date.now();
+    if(window.innerWidth<=640){ card.style.left='12px'; card.style.right='12px'; card.style.top='auto'; card.style.bottom='84px'; card.style.width='auto'; }
+    else{ card.style.right='auto'; card.style.bottom='auto'; card.style.width='290px';
+      var w=290,hh=card.offsetHeight||230,x=Math.min(Math.max(8,cx+14),window.innerWidth-w-8),y=Math.min(Math.max(8,cy-20),window.innerHeight-hh-8); card.style.left=x+'px'; card.style.top=y+'px'; }
+  }
+  window.hvCardClose=function(){ card.hidden=true; };
+  card.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button[data-a]'); if(!b) return; var a=b.dataset.a, name=card.dataset.name; hvCardClose();
+    if(a==='new') hvacOpenFor(name); else if(a==='hist') hvacHistoryFor(name);
+    else if(a==='ren'&&cardRect){ bypass=true; cardRect.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); bypass=false; }
+  });
+  document.addEventListener('click',function(e){ if(!card.hidden&&Date.now()-openedAt>150&&!card.contains(e.target)) hvCardClose(); },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!card.hidden) hvCardClose(); });
+  var msvg=document.querySelector('#mapPanel .map-svg');
+  if(msvg) msvg.addEventListener('click',function(e){
+    if(bypass||document.getElementById('mapPanel').classList.contains('map-editing')) return;
+    var r=e.target.closest&&e.target.closest('rect.nr, rect.cg, rect.d1, rect.d2, rect.d3'); if(!r) return;
+    var nm=boxNameOf(r.getAttribute('data-key')); if(!isHvacName(nm)) return;
+    e.stopImmediatePropagation(); e.preventDefault(); start(); showCard(nm,e.clientX,e.clientY,r);
+  },true);
+  /* kartu HVAC di dalam peta: bentuk sama dengan kartu rack (panah), warna biru */
+  var NS='http://www.w3.org/2000/svg', mlayer=null, lastSig='';
+  function mk(n,at,cl){ var e=document.createElementNS(NS,n); Object.keys(at).forEach(function(k){ e.setAttribute(k,at[k]); }); if(cl) e.setAttribute('class',cl); return e; }
+  function hit(cx,cy,hw,hh,dx,dy){ var t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9); return [cx+dx*t,cy+dy*t]; }
+  function overlap(a,b,m){ return a.x<b.x+b.w+m&&a.x+a.w+m>b.x&&a.y<b.y+b.h+m&&a.y+a.h+m>b.y; }
+  var origVB=null, appliedVB=null, panelEl=document.getElementById('mapPanel');
+  function setRatio(vb){ try{ document.documentElement.style.setProperty('--map-ratio',(vb[2]/vb[3]).toFixed(4)); }catch(e){} }
+  function restoreVB(){ if(appliedVB&&origVB){ msvg.setAttribute('viewBox',origVB.join(' ')); setRatio(origVB); appliedVB=null; lastSig=''; } }
+  function mapRender(){
+    if(!msvg) return; if(!mlayer){ mlayer=mk('g',{id:'hvMapLayer'}); msvg.appendChild(mlayer); }
+    var cur=msvg.getAttribute('viewBox'); if(cur!==appliedVB) origVB=cur.trim().split(/\s+/).map(Number);
+    if(panelEl&&panelEl.classList.contains('map-editing')){ restoreVB(); return; }
+    var items=[]; [].forEach.call(msvg.querySelectorAll('rect.nr, rect.cg, rect.d1, rect.d2, rect.d3'),function(r){
+      var nm=boxNameOf(r.getAttribute('data-key')); if(!isHvacName(nm)) return; var o=latestFor(nm); if(!o) return;
+      items.push({name:nm,x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height'),o:o,r:r});
+    });
+    var taken=[]; [].forEach.call(msvg.querySelectorAll('g.co:not(.hvco) rect.cob'),function(r){ taken.push({x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height')}); });
+    var fr=msvg.querySelector('rect.frame'), F=fr?{x:+fr.getAttribute('x'),y:+fr.getAttribute('y'),w:+fr.getAttribute('width'),h:+fr.getAttribute('height')}:{x:origVB[0]+28,y:0,w:origVB[2]-60,h:882};
+    var vb={x:origVB[0],y:origVB[1],width:origVB[2],height:origVB[3]}, CW=262, CH=130, G=14;
+    items.sort(function(p,q){ return (p.y+p.h/2)-(q.y+q.h/2); });
+    items.forEach(function(i){
+      var bcx=i.x+i.w/2, bcy=i.y+i.h/2, cands=[];
+      /* kiri & kanan di luar bingkai, sejajar dengan kotak (geser vertikal bila bentrok) */
+      [[F.x-16-CW],[F.x+F.w+16]].forEach(function(sx){ var x=sx[0];
+        for(var d=0; d<=600; d+=CH/2+G){ [d,-d].forEach(function(off){ cands.push({x:x,y:bcy-CH/2+off,w:CW,h:CH}); }); } });
+      /* atas & bawah bingkai */
+      [-200,930].forEach(function(row){ for(var x=vb.x+16; x+CW<=vb.x+vb.width-8; x+=10) cands.push({x:x,y:row,w:CW,h:CH}); });
+      var best=null; cands.forEach(function(c){ if(taken.some(function(t){return overlap(c,t,G)})) return;
+        var sc=Math.hypot(c.x+CW/2-bcx,c.y+CH/2-bcy); if(!best||sc<best.sc) best={sc:sc,c:c}; });
+      i.card=best?best.c:{x:vb.x+16,y:930,w:CW,h:CH}; taken.push(i.card);
+    });
+    var sig=cur+JSON.stringify(items.map(function(i){return [i.x,i.y,i.w,i.h,i.card.x,i.card.y,i.o.ts,i.o.status,i.o.temp,i.o.hum,i.o.k1,i.o.k2,Date.now()-i.o.ts>STALE]}));
+    if(sig===lastSig) return; lastSig=sig; while(mlayer.firstChild) mlayer.removeChild(mlayer.firstChild);
+    items.forEach(function(i){
+      var o=i.o, on=o.status==='on', old=Date.now()-o.ts>STALE, c=i.card, ccx=c.x+c.w/2, ccy=c.y+c.h/2, bcx=i.x+i.w/2, bcy=i.y+i.h/2;
+      var dx=ccx-bcx, dy=ccy-bcy, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
+      var tip=hit(bcx,bcy,i.w/2,i.h/2,dx,dy), base=[tip[0]+ux*26,tip[1]+uy*26], st=hit(ccx,ccy,c.w/2,c.h/2,-dx,-dy), px=-uy*15, py=ux*15;
+      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(old?' old':'')+(on?'':' off')); g.dataset.name=i.name;
+      g.appendChild(mk('line',{x1:st[0],y1:st[1],x2:base[0],y2:base[1]},'arh')); g.appendChild(mk('line',{x1:st[0],y1:st[1],x2:base[0],y2:base[1]},'arl'));
+      g.appendChild(mk('polygon',{points:tip[0]+','+tip[1]+' '+(base[0]+px)+','+(base[1]+py)+' '+(base[0]-px)+','+(base[1]-py)},'arp'));
+      var cb=mk('g',{},'cb'); cb.appendChild(mk('rect',{x:c.x,y:c.y,width:c.w,height:c.h,rx:18},'cob'));
+      var t1=mk('text',{x:c.x+20,y:c.y+34},'cot'); t1.textContent=i.name.toUpperCase(); cb.appendChild(t1);
+      var t2=mk('text',{x:c.x+20,y:c.y+84},'cov');
+      if(o.temp!=null){ t2.textContent=Number(o.temp).toFixed(1)+'°'; if(o.hum!=null){ var ts=mk('tspan',{dx:14,style:'font-size:36px'}); ts.textContent=String(+Number(o.hum).toFixed(0))+'%'; t2.appendChild(ts); } }
+      else t2.textContent=on?'ON':'OFF';
+      cb.appendChild(t2);
+      var ks=(o.k1?'K1':'')+(o.k1&&o.k2?' ':'')+(o.k2?'K2':''), t3=mk('text',{x:c.x+20,y:c.y+116},'cos');
+      t3.textContent=old?'PERLU UPDATE':(on?('ON'+(o.k1==null&&o.k2==null?'':' · '+(ks||'KOMP OFF'))):'OFF'); cb.appendChild(t3);
+      g.appendChild(cb);
+      cb.addEventListener('click',function(e){ e.stopPropagation(); start(); var bb=cb.getBoundingClientRect(); showCard(i.name,e.clientX||bb.x,e.clientY||bb.y,i.r); });
+      mlayer.appendChild(g);
+    });
+    /* lebarkan kanvas hanya sejauh yang dibutuhkan kartu di sisi kiri/kanan */
+    var minX=origVB[0], maxX=origVB[0]+origVB[2]; items.forEach(function(i){ minX=Math.min(minX,i.card.x-14); maxX=Math.max(maxX,i.card.x+i.card.w+14); });
+    if(minX<origVB[0]||maxX>origVB[0]+origVB[2]){ var nv=[minX,origVB[1],maxX-minX,origVB[3]]; appliedVB=nv.map(function(v){return Math.round(v*100)/100}).join(' '); msvg.setAttribute('viewBox',appliedVB); setRatio(nv); }
+    else if(appliedVB){ restoreVB(); lastSig=sig; }
+  }
+  if(panelEl){ new MutationObserver(function(){ mapRender(); }).observe(panelEl,{attributes:true,attributeFilter:['class']});
+    var eb=document.getElementById('mapEditBtn'); if(eb) eb.addEventListener('click',restoreVB,true); }
+  document.addEventListener('mapBoxesChanged',function(){ lastSig=''; mapRender(); });
+  setInterval(mapRender,4000);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('hvacModal').style.display==='flex') closeHvac(); });
+  if(document.readyState!=='loading') setTimeout(start,800); else document.addEventListener('DOMContentLoaded',function(){ setTimeout(start,800); });
+})();
+</script>
+<script id="del-history-js">
+(function(){
+  var $=function(i){return document.getElementById(i)}, cur=null, loaded=false, pad=function(n){return ('0'+n).slice(-2)};
+  var DEF={retOn:false,retM:3,thinOn:false,thinD:7,thinM:5,approved:false}, cfg=Object.assign({},DEF);
+  function parts(d){ var o={}; new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d||new Date()).forEach(function(p){o[p.type]=p.value}); return o; }
+  function todayWIB(){ var o=parts(); return o.year+'-'+o.month+'-'+o.day; }
+  function retEnd(m){ var o=parts(), t=(+o.year)*12+(+o.month-1)-m; return Math.floor(t/12)+'-'+pad(t%12+1); }
+  function thinEnd(d){ var o=parts(new Date(Date.now()-d*86400000)); return o.year+'-'+o.month+'-'+o.day; }
+  function racks(){ try{ return RACK_IDS.map(function(i){return 'rack_'+i}); }catch(e){ return ['rack_61','rack_77','rack_139']; } }
+  function toast(t){ var e=$('hvToast'); if(!e){ e=document.createElement('div'); e.id='hvToast'; e.setAttribute('role','status'); document.body.appendChild(e); } e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },4500); }
+
+  /* ---- pilih periode dari jendela CSV / History Chart ---- */
+  function fillSel(id){
+    var sel=$(id); if(!sel||!currentSelectedMonthNum) return;
+    var dim=new Date(currentSelectedYear,parseInt(currentSelectedMonthNum,10),0).getDate(), h='<option value="">Seluruh bulan '+currentSelectedMonthNum+'-'+currentSelectedYear+'</option>';
+    for(var i=1;i<=dim;i++){ var d=pad(i); h+='<option value="'+d+'">Tanggal '+d+'</option>'; }
+    sel.innerHTML=h;
+  }
+  var _sm=window.selectMonth; window.selectMonth=function(){ _sm.apply(this,arguments); fillSel('delSelCsv'); };
+  var _sg=window.selectGraphMonth; window.selectGraphMonth=function(){ _sg.apply(this,arguments); fillSel('delSelGraph'); };
+  window.delFromSel=function(id){
+    var d=$(id).value, rack=id==='delSelCsv'?targetRackExport:targetRackGraph, ym=currentSelectedYear+'-'+currentSelectedMonthNum;
+    ask(rack,d?ym+'-'+d:ym,d?'tanggal '+d+'-'+currentSelectedMonthNum+'-'+currentSelectedYear:'seluruh bulan '+currentSelectedMonthNum+'-'+currentSelectedYear);
+  };
+  window.delViewed=function(){ var p=window.__gPrefix; if(!p) return; ask(targetRackGraph,p,p.length>7?'tanggal '+p.split('-').reverse().join('-'):'seluruh bulan '+p.split('-').reverse().join('-')); };
+  function ask(rack,prefix,label){
+    delAskJobs('<b>'+rack.toUpperCase().replace('_',' ')+'</b> · '+label,function(){
+      return db.ref('history_suhu/'+rack).orderByKey().startAt(prefix).endAt(prefix+'').once('value').then(function(snap){ var k=[]; snap.forEach(function(c){ k.push(c.key); }); return [{rack:rack,keys:k}]; });
+    });
+  }
+
+  /* ---- dialog konfirmasi umum (ketik HAPUS) ---- */
+  function total(jobs){ return jobs.reduce(function(a,j){return a+j.keys.length},0); }
+  function chk(){ $('delGo').disabled=!(cur&&cur.jobs&&cur.total>0&&$('delInput').value.trim().toUpperCase()==='HAPUS'); }
+  window.delAskJobs=function(info,getJobs,onDone){
+    var me=cur={jobs:null,total:0,onDone:onDone};
+    $('delInput').value=''; $('delInput').disabled=false; $('delGo').disabled=true; $('delMsg').textContent='';
+    $('delInfo').innerHTML=info+'<br><span id="delCount">Menghitung data…</span>';
+    $('delModal').style.display='flex'; setTimeout(function(){$('delInput').focus()},50);
+    var go; try{ go=getJobs(); }catch(e){ go=Promise.reject(e); }
+    go.then(function(jobs){
+      if(cur!==me) return; me.jobs=jobs; me.total=total(jobs);
+      var detail=jobs.filter(function(j){return j.keys.length}).map(function(j){return j.rack.replace('_',' ').toUpperCase()+': '+j.keys.length.toLocaleString('id-ID')}).join(' · ');
+      $('delCount').textContent=me.total?me.total.toLocaleString('id-ID')+' catatan akan dihapus'+(jobs.length>1&&detail?' ('+detail+')':'')+'.':'Tidak ada data pada periode ini.'; chk();
+    }).catch(function(e){ if(cur===me) $('delCount').textContent='Gagal menghitung: '+(e&&e.message||e); });
+  };
+  $('delInput').addEventListener('input',chk);
+  $('delInput').addEventListener('keydown',function(e){ if(e.key==='Enter'&&!$('delGo').disabled) delRun(); });
+  window.delClose=function(){ $('delModal').style.display='none'; cur=null; };
+
+  /* ---- mesin hapus: potongan 400 kunci per permintaan ---- */
+  function delRack(rack,keys,cb){ var ref=db.ref('history_suhu/'+rack), ks=keys.slice(); return (function next(){ if(!ks.length) return Promise.resolve(); var c=ks.splice(0,400), o={}; c.forEach(function(k){o[k]=null}); return ref.update(o).then(function(){ cb(c.length); return next(); }); })(); }
+  function deleteJobs(jobs,cb){ var done=0; return jobs.reduce(function(p,j){ return p.then(function(){ return delRack(j.rack,j.keys,function(n){ done+=n; if(cb) cb(done); }); }); },Promise.resolve()).then(function(){ return done; }); }
+  window.delRun=function(){
+    if(!cur||!cur.jobs||$('delGo').disabled) return; var me=cur, n=me.total;
+    $('delGo').disabled=true; $('delInput').disabled=true;
+    deleteJobs(me.jobs,function(d){ $('delMsg').textContent='Menghapus… '+d.toLocaleString('id-ID')+' / '+n.toLocaleString('id-ID'); }).then(function(){
+      $('delInput').disabled=false; delClose();
+      try{ if($('graphViewerArea').style.display!=='none') backToGraphSelection(); }catch(e){}
+      if(me.onDone) me.onDone(n);
+      alert(n.toLocaleString('id-ID')+' catatan berhasil dihapus.');
+    }).catch(function(e){ $('delInput').disabled=false; $('delMsg').textContent='Gagal menghapus: '+(e&&e.message||e)+' (periksa aturan Firebase)'; chk(); });
+  };
+  document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; if($('delModal').style.display==='flex'){ e.stopPropagation(); delClose(); } else if($('stModal').style.display==='flex'){ e.stopPropagation(); stClose(); } },true);
+
+  /* ---- cari catatan lama: baca bertahap 5000 kunci ---- */
+  function pageKeys(rack,endKey,fn){
+    return new Promise(function(res,rej){ var last=null;
+      (function next(){
+        var q=db.ref('history_suhu/'+rack).orderByKey(); if(last) q=q.startAt(last); q=q.endAt(endKey).limitToFirst(last?5001:5000);
+        q.once('value').then(function(sn){ var n=0; sn.forEach(function(c){ if(last&&c.key===last) return; fn(c.key); n++; last=c.key; }); if(n<5000) res(); else next(); }).catch(rej);
+      })();
+    });
+  }
+  function buildJobs(c){
+    var re=/^(\d{4}-\d{2}-\d{2})[_ ](\d{2})[-:](\d{2})/, rEnd=c.retOn?retEnd(c.retM):null, tEnd=c.thinOn?thinEnd(c.thinD):null, step=Math.max(1,+c.thinM||5);
+    var endKey=[rEnd,tEnd].filter(Boolean).sort().pop(); if(!endKey) return Promise.resolve([]);
+    return racks().reduce(function(p,rack){ return p.then(function(acc){ var del=[], lastB=null;
+      return pageKeys(rack,endKey,function(k){ var m=re.exec(k); if(!m) return;
+        var drop=false; if(rEnd&&k<rEnd) drop=true;
+        if(!drop&&tEnd&&k<tEnd){ var b=m[1]+'T'+m[2]+':'+Math.floor(+m[3]/step); if(b===lastB) drop=true; else lastB=b; }
+        if(drop) del.push(k);
+      }).then(function(){ acc.push({rack:rack,keys:del}); return acc; }); }); },Promise.resolve([]));
+  }
+
+  /* ---- pengaturan (disimpan di Firebase: semua perangkat sama) ---- */
+  function ref(){ return db.ref('settings/storage'); }
+  function fillUi(){
+    $('stRetOn').checked=!!cfg.retOn; $('stRetM').value=String(cfg.retM); $('stThinOn').checked=!!cfg.thinOn; $('stThinD').value=String(cfg.thinD); $('stThinM').value=String(cfg.thinM);
+    $('stRetNote').textContent='Saat ini: riwayat sebelum '+retEnd(+cfg.retM)+' akan dihapus (data sejak '+retEnd(+cfg.retM)+' tetap disimpan).';
+    var st=[]; if(cfg.lastAt) st.push('Terakhir dijalankan: '+new Date(cfg.lastAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' · '+(+cfg.lastN||0).toLocaleString('id-ID')+' catatan dihapus');
+    if((cfg.retOn||cfg.thinOn)&&!cfg.approved) st.push('Belum aktif otomatis: klik JALANKAN SEKARANG untuk menyetujui pembersihan pertama.');
+    else if(cfg.retOn||cfg.thinOn) st.push('Aktif: dicek otomatis sekali sehari saat dashboard dibuka.');
+    else st.push('Mati: tidak ada data yang dihapus otomatis.');
+    $('stStatus').innerHTML=st.join('<br>');
+  }
+  window.stOpen=function(){ fillUi(); $('stModal').style.display='flex'; };
+  window.stClose=function(){ $('stModal').style.display='none'; };
+  window.stSave=function(el){
+    var v={retOn:$('stRetOn').checked,retM:+$('stRetM').value,thinOn:$('stThinOn').checked,thinD:+$('stThinD').value,thinM:+$('stThinM').value};
+    var turnedOn=(el&&(el.id==='stRetOn'||el.id==='stThinOn')&&el.checked&&!cfg.approved); cfg=Object.assign(cfg,v); fillUi();
+    try{ ref().update(v); }catch(e){}
+    if(turnedOn) stRunNow();
+  };
+  function approve(n){ try{ ref().update({approved:true,lastDay:todayWIB(),lastAt:Date.now(),lastN:n||0}); }catch(e){} }
+  window.stRunNow=function(){
+    if(!cfg.retOn&&!cfg.thinOn){ $('stStatus').textContent='Nyalakan salah satu opsi dulu.'; return; }
+    var c=Object.assign({},cfg), p=[]; if(c.retOn) p.push('hapus riwayat sebelum <b>'+retEnd(+c.retM)+'</b>'); if(c.thinOn) p.push('rapatkan data &gt; '+c.thinD+' hari menjadi 1 catatan per '+c.thinM+' menit');
+    delAskJobs('<b>Semua rack</b> · '+p.join(' &amp; '),function(){ return buildJobs(c).then(function(jobs){ if(!total(jobs)) approve(0); return jobs; }); },approve);
+  };
+
+  /* ---- otomatis: sekali sehari, dikunci agar hanya satu perangkat yang menjalankan ---- */
+  function autoRun(){
+    if(!cfg.approved||!(cfg.retOn||cfg.thinOn)||cfg.lastDay===todayWIB()) return;
+    var lk; try{ lk=db.ref('settings/storage/lock'); }catch(e){ return; }
+    lk.transaction(function(c){ var n=Date.now(); return (!c||n-c>600000)?n:undefined; }).then(function(r){
+      if(!r.committed) return;
+      return buildJobs(Object.assign({},cfg)).then(function(jobs){ return deleteJobs(jobs); }).then(function(n){
+        return ref().update({lastDay:todayWIB(),lastAt:Date.now(),lastN:n,lock:null}).then(function(){ if(n>0) toast('Pembersihan otomatis: '+n.toLocaleString('id-ID')+' catatan lama dihapus'); });
+      });
+    }).catch(function(){ try{ lk.set(null); }catch(e){} });
+  }
+  try{ ref().on('value',function(sn){ cfg=Object.assign({},DEF,sn.val()||{}); fillUi(); if(!loaded){ loaded=true; setTimeout(autoRun,20000); setInterval(autoRun,6*3600000); } }); }catch(e){}
+})();
+</script>
+<script id="storage-info-js">
+(function(){
+  var $=function(i){return document.getElementById(i)}, enc=function(t){ return new TextEncoder().encode(t).length; };
+  var SMALL=[['live_data','Data live sensor','ditimpa terus, tidak menumpuk'],['records_harian','Rekor MIN/MAX harian','1 rekor per rack per hari'],['notifications','Notifikasi alarm','dibersihkan otomatis oleh dashboard'],['riwayat_kartu','Cache grafik kartu harian','hari lama dihapus otomatis'],['sensor_tambahan','Sensor tambahan','data live'],['denah3','Layout peta & nama kotak','posisi kotak, kartu, nama'],['hvac_log','Catatan manual HVAC','bertambah sesuai catatan'],['hvac_units','Daftar unit HVAC','kecil'],['settings','Pengaturan pembersihan','kecil']];
+  var KNOWN=SMALL.map(function(x){return x[0]}).concat(['history_suhu']), busy=false, last=null, dl=0, limitMb=1024, cfg={};
+  function fmt(b){ if(b<1024) return Math.round(b)+' B'; if(b<1048576) return (b/1024).toLocaleString('id-ID',{maximumFractionDigits:1})+' KB'; if(b<1073741824) return (b/1048576).toLocaleString('id-ID',{maximumFractionDigits:1})+' MB'; return (b/1073741824).toLocaleString('id-ID',{maximumFractionDigits:2})+' GB'; }
+  function ms(k){ var m=/^(\d{4})-(\d{2})-(\d{2})[_ ](\d{2})[-:](\d{2})(?:[-:](\d{2}))?/.exec(k); return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)):null; }
+  function recB(k,v){ return enc(JSON.stringify(v))+k.length+6; }
+  function racks(){ try{ return RACK_IDS.map(function(i){return 'rack_'+i}); }catch(e){ return ['rack_61','rack_77','rack_139']; } }
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+
+  /* ---- query riwayat kecil: [ [key,val], ... ] ---- */
+  function q(rack,lo,hi,fl,ll){
+    var r=db.ref('history_suhu/'+rack).orderByKey(); if(lo!=null) r=r.startAt(lo); if(hi!=null) r=r.endAt(hi); if(fl) r=r.limitToFirst(fl); if(ll) r=r.limitToLast(ll);
+    return r.once('value').then(function(sn){ var a=[]; sn.forEach(function(c){ var v=c.val(); a.push([c.key,v]); dl+=recB(c.key,v); }); return a; });
+  }
+  function rate(a){ if(!a||a.length<2) return null; var sp=(ms(a[a.length-1][0])-ms(a[0][0]))/1000; return sp>0?(a.length-1)/sp:null; }
+  function bpr(a){ return a.length?a.reduce(function(t,x){return t+recB(x[0],x[1])},0)/a.length:0; }
+  function monthEst(rack,mon){
+    var hi=mon+'';
+    return q(rack,mon,hi,40,0).then(function(s){
+      if(!s.length) return {m:mon,recs:0,bytes:0};
+      if(s.length<40) return {m:mon,recs:s.length,bytes:s.reduce(function(t,x){return t+recB(x[0],x[1])},0)};
+      return Promise.all([q(rack,mon+'-16',hi,40,0),q(rack,mon,hi,0,40)]).then(function(r){
+        var mid=r[0], end=r[1], rs=rate(s), rm=rate(mid), re=rate(end), t0=ms(s[0][0]), tl=ms(end[end.length-1][0]);
+        var rt=(rm!=null&&rs!=null&&re!=null)?(rs+4*rm+re)/6:((rs!=null&&re!=null)?(rs+re)/2:(rs||re||0));
+        var b=(bpr(s)+bpr(end)+(mid.length?bpr(mid):bpr(s)))/3;
+        return {m:mon,recs:Math.round((tl-t0)/1000*rt)+1,bytes:Math.round(((tl-t0)/1000*rt+1)*b),rEnd:re,b:b};
+      });
+    });
+  }
+  function rackEst(rack){
+    return Promise.all([q(rack,null,null,1,0),q(rack,null,null,0,1)]).then(function(r){
+      if(!r[0].length) return {rack:rack,recs:0,bytes:0,months:[]};
+      var f=r[0][0][0].slice(0,7), l=r[1][0][0].slice(0,7), ms_=[], y=+f.slice(0,4), m=+f.slice(5,7);
+      while((y+'-'+('0'+m).slice(-2))<=l&&ms_.length<48){ ms_.push(y+'-'+('0'+m).slice(-2)); m++; if(m>12){m=1;y++;} }
+      return ms_.reduce(function(p,mon){ return p.then(function(acc){ return monthEst(rack,mon).then(function(x){ acc.push(x); return acc; }); }); },Promise.resolve([])).then(function(months){
+        var last_=months.filter(function(x){return x.rEnd}).pop(), tot=months.reduce(function(t,x){return {recs:t.recs+x.recs,bytes:t.bytes+x.bytes}},{recs:0,bytes:0});
+        return {rack:rack,recs:tot.recs,bytes:tot.bytes,months:months,rEnd:last_?last_.rEnd:(months.length&&months[months.length-1].recs>1?null:null),b:last_?last_.b:null};
+      });
+    });
+  }
+  /* ---- node kecil: baca (maks 2000 anak) lalu ukur JSON-nya ---- */
+  function nodeSize(name){
+    return db.ref(name).limitToFirst(2000).once('value').then(function(sn){
+      var v=sn.val(), n=0; sn.forEach(function(){ n++; });
+      var b=v==null?0:enc(JSON.stringify(v))+name.length; dl+=b; return {bytes:b,trunc:n>=2000,val:v};
+    });
+  }
+  function rootKeys(){
+    try{ var base=db.ref().toString().replace(/\/$/,''); return fetch(base+'/.json?shallow=true').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(o){ return Object.keys(o||{}); }).catch(function(){ return null; }); }
+    catch(e){ return Promise.resolve(null); }
+  }
+
+  function run(force){
+    if(busy) return; if(!force&&last&&Date.now()-last.at<300000){ render(last); return; }
+    busy=true; dl=0; $('siRows').innerHTML='<div class="si-load">Menghitung… (hanya membaca sampel kecil data)</div>'; $('siRecalc').disabled=true;
+    var out={rows:[],hist:[],at:0}, unknown=[];
+    rootKeys().then(function(keys){
+      unknown=(keys||[]).filter(function(k){ return KNOWN.indexOf(k)<0; });
+      var jobs=SMALL.map(function(x){ return nodeSize(x[0]).then(function(r){ if(r.bytes>0||x[0]==='settings') out.rows.push({name:x[1],desc:x[2],bytes:r.bytes,approx:r.trunc}); if(x[0]==='settings') cfg=(r.val&&r.val.storage)||{}; }).catch(function(){}); })
+        .concat(unknown.map(function(k){ return nodeSize(k).then(function(r){ out.rows.push({name:'Node lain: '+k,desc:'tidak dikenal dashboard',bytes:r.bytes,approx:r.trunc}); }).catch(function(){}); }));
+      return Promise.all(jobs);
+    }).then(function(){
+      return racks().reduce(function(p,rk){ return p.then(function(){ return rackEst(rk).then(function(x){ out.hist.push(x); }); }); },Promise.resolve());
+    }).then(function(){
+      out.hist.forEach(function(h){ out.rows.push({name:'Riwayat suhu · '+h.rack.replace('_',' ').toUpperCase(),desc:h.recs.toLocaleString('id-ID')+' catatan'+(h.rEnd?' · kini ≈ 1 per '+Math.round(1/h.rEnd)+' dtk':''),bytes:h.bytes,approx:true,months:h.months}); });
+      out.at=Date.now(); out.dl=dl; out.noRoot=false; last=out; render(out);
+    }).catch(function(e){ $('siRows').innerHTML='<div class="si-load">Gagal menghitung: '+esc(e&&e.message||e)+'</div>'; }).then(function(){ busy=false; $('siRecalc').disabled=false; });
+  }
+  function render(o){
+    var total=o.rows.reduce(function(t,r){return t+r.bytes},0), lim=limitMb*1048576, pct=total/lim*100;
+    $('siTotal').textContent='≈ '+fmt(total)+' / '+(limitMb>=1024?(limitMb/1024)+' GB':limitMb+' MB');
+    var bar=$('siBar').parentNode; bar.className='si-bar'+(pct>=90?' x':pct>=70?' w':''); $('siBar').style.width=Math.min(100,Math.max(0.6,pct))+'%';
+    $('siSub').textContent=pct.toLocaleString('id-ID',{maximumFractionDigits:1})+'% terpakai · sisa ≈ '+fmt(Math.max(0,lim-total))+(pct>=90?' — HAMPIR PENUH, aktifkan pembersihan otomatis':pct>=70?' — mulai penuh, pertimbangkan pembersihan':'');
+    var rows=o.rows.slice().sort(function(a,b){return b.bytes-a.bytes}), mx=rows.length?rows[0].bytes||1:1;
+    $('siRows').innerHTML=rows.map(function(r){
+      var head='<div class="si-n">'+esc(r.name)+'</div><div class="si-v">'+(r.approx?'≈ ':'')+fmt(r.bytes)+'</div><div class="si-d">'+esc(r.desc)+' · '+(total?(r.bytes/total*100).toLocaleString('id-ID',{maximumFractionDigits:1}):0)+'% dari total</div><div class="si-m"><i style="width:'+Math.max(1,r.bytes/mx*100)+'%"></i></div>';
+      if(r.months&&r.months.length){ var mm=Math.max.apply(null,r.months.map(function(x){return x.bytes}))||1;
+        return '<details class="si-r"><summary>'+head+'</summary>'+r.months.map(function(x){ return '<div class="si-mm"><span>'+x.m+'</span><span><i style="width:'+Math.max(1,x.bytes/mm*100)+'%"></i></span><span>'+fmt(x.bytes)+'</span></div>'; }).join('')+'</details>'; }
+      return '<div class="si-r"><div class="si-h">'+head+'</div></div>';
+    }).join('')||'<div class="si-load">Tidak ada data.</div>';
+    var inf=[], g=0, iv=[];
+    o.hist.forEach(function(h){ if(h.rEnd&&h.b){ g+=h.b*86400*h.rEnd; iv.push(1/h.rEnd); } });
+    if(g>0){ var avgIv=iv.reduce(function(a,b){return a+b},0)/iv.length;
+      inf.push('Laju tulis riwayat sekarang ≈ <b>'+fmt(g)+'/hari</b> (≈ '+fmt(g*30)+'/bulan), jarak catatan ≈ '+Math.round(avgIv)+' dtk.');
+      var rem=Math.max(0,lim-total); inf.push('Tanpa pembersihan, sisa kuota habis dalam ≈ <b>'+(rem/g<60?Math.floor(rem/g)+' hari':(rem/g/30).toLocaleString('id-ID',{maximumFractionDigits:1})+' bulan')+'</b>.');
+      if(avgIv<55) inf.push('Kalau ESP menyimpan riwayat tiap 60 dtk, laju turun jadi ≈ <b>'+fmt(g*avgIv/60)+'/hari</b> (hemat '+Math.round((1-avgIv/60)*100)+'%).');
+      if(cfg.retOn) inf.push('Pembersihan otomatis aktif ('+cfg.retM+' bulan): ukuran riwayat akan stabil di ≈ <b>'+fmt(g*30*(+cfg.retM+1))+'</b> bila laju tetap.'); else inf.push('Pembersihan otomatis <b>belum aktif</b>.'); }
+    inf.push('Perhitungan ini mengunduh ≈ '+fmt(o.dl)+' (dihitung ulang paling cepat tiap 5 menit kecuali ditekan HITUNG ULANG).');
+    $('siInfo').innerHTML=inf.map(function(x){return '<div>'+x+'</div>';}).join('');
+  }
+  window.stInfoOpen=function(){
+    $('siModal').style.display='flex';
+    try{ var u=db.ref().toString(); var id=(/https:\/\/([^.]+?)(?:-default-rtdb)?\./.exec(u)||[])[1]; if(id) $('siConsole').href='https://console.firebase.google.com/project/'+id+'/database'; }catch(e){}
+    try{ db.ref('settings/storage/limitMb').once('value').then(function(sn){ var v=sn.val(); if(v){ limitMb=+v; $('siLimit').value=String(limitMb); if(last) render(last); } }); }catch(e){}
+    $('siLimit').value=String(limitMb); run(false);
+  };
+  window.stInfoClose=function(){ $('siModal').style.display='none'; };
+  window.siRun=run;
+  window.siLimitChange=function(){ limitMb=+$('siLimit').value; try{ db.ref('settings/storage').update({limitMb:limitMb}); }catch(e){} if(last) render(last); };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('siModal').style.display==='flex'&&$('delModal').style.display!=='flex'&&$('stModal').style.display!=='flex') stInfoClose(); });
+})();
 </script>
 </body>
 </html>
