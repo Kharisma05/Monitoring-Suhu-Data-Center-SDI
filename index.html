@@ -789,7 +789,8 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 .map-svg .hvco.old .cb{opacity:.6}
 .map-svg .hvco .cb{cursor:pointer}
 .map-svg .hvco .cov{font-size:52px}
-#mapPanel.map-editing #hvMapLayer{display:none}
+.map-panel.map-editing .map-svg .hvco .cb{cursor:move}
+.map-panel.map-editing .map-svg .hvco .cb *{touch-action:none}
 #hvToast{position:fixed;left:50%;top:18px;bottom:auto;transform:translate(-50%,-16px);max-width:min(92vw,520px);padding:11px 16px;border-radius:14px;background:var(--fx-solid);color:var(--text-main);border:1px solid var(--lg3,#B15CF0);box-shadow:0 18px 50px -14px rgba(0,0,0,.6);font:600 12px/1.45 var(--fx-mono);z-index:1300;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #hvToast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -847,7 +848,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <a href="#trends"><i class="fa-solid fa-chart-line"></i>Trends</a>
   <a href="#incidents"><i class="fa-solid fa-bell"></i>Incidents</a>
   <a href="#activity"><i class="fa-solid fa-list"></i>Activity</a>
-  <a href="#hvac" class="nav-hvac" onclick="event.preventDefault();openHvac()" title="Catat HVAC"><i class="fa-solid fa-fan"></i>HVAC</a>
+  <a href="#hvac" class="nav-hvac" onclick="event.preventDefault();openHvac()" title="HVAC Log"><i class="fa-solid fa-fan"></i>HVAC</a>
   <a href="#storage" class="nav-storage" onclick="event.preventDefault();stInfoOpen()" title="Penyimpanan Firebase"><i class="fa-solid fa-database"></i>Storage</a>
  </nav>
  <button type="button" class="theme-switch" id="themeToggle" onclick="toggleTheme()" aria-label="Ganti tema" title="Ganti tema" aria-pressed="false"><span class="ts-knob"><svg class="ts-moon" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ts-sun" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span></button>
@@ -954,7 +955,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
     <span class="sub">Live thermal condition · <span id="mapUpd">menunggu data…</span></span>
    </div>
    <div class="map-head-btns">
-   <button type="button" class="btn-mini hv-map-btn" id="hvacBtn" onclick="openHvac()" title="Catat suhu &amp; kelembaban HVAC"><i class="fa-solid fa-fan" id="hvFan"></i> CATAT HVAC <span class="hv-badge" id="hvBadge" hidden></span></button>
+   <button type="button" class="btn-mini hv-map-btn" id="hvacBtn" onclick="openHvac()" title="Log HVAC temperature &amp; humidity"><i class="fa-solid fa-fan" id="hvFan"></i> LOG HVAC <span class="hv-badge" id="hvBadge" hidden></span></button>
    <button type="button" class="btn-mini" id="mapEditBtn" aria-pressed="false" title="Atur posisi kartu suhu, tag sensor, dan label kotak"><i class="fa-solid fa-pen-ruler"></i> MODIFY MAP</button>   <button type="button" class="btn-mini map-full-btn" id="mapFullBtn" aria-pressed="false" title="Tampilkan peta layar penuh" onclick="toggleMapFullscreen()"><i class="fa-solid fa-expand"></i> FULLSCREEN</button>
    </div>
   </div>
@@ -1227,34 +1228,34 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
  </div>
 </div>
 <div id="hvacModal" class="modal-overlay" onclick="if(event.target===this) hvTryClose()">
- <div class="modal-content" role="dialog" aria-modal="true" aria-label="Catatan suhu HVAC">
-  <div class="hv-head"><h3><i class="fa-solid fa-fan"></i> Catatan HVAC</h3><button type="button" class="hv-x" onclick="hvTryClose()" aria-label="Tutup">✕</button></div>
-  <div class="hv-tabs"><button type="button" class="on" id="hvTabForm" onclick="hvTab('form')">CATAT</button><button type="button" id="hvTabList" onclick="hvTab('list')">RIWAYAT <span id="hvCount"></span></button></div>
+ <div class="modal-content" role="dialog" aria-modal="true" aria-label="HVAC temperature log">
+  <div class="hv-head"><h3><i class="fa-solid fa-fan"></i> HVAC Log</h3><button type="button" class="hv-x" onclick="hvTryClose()" aria-label="Close">✕</button></div>
+  <div class="hv-tabs"><button type="button" class="on" id="hvTabForm" onclick="hvTab('form')">LOG</button><button type="button" id="hvTabList" onclick="hvTab('list')">HISTORY <span id="hvCount"></span></button></div>
   <div id="hvForm" class="hv-f">
-   <div class="hv-edit" id="hvEditBar" hidden><span id="hvEditTxt"></span><button type="button" onclick="hvEditCancel()">BATAL EDIT</button></div>
-   <div class="hv-shift" id="hvShift"><div class="hs-main"><span class="hs-ic"><i class="fa-solid fa-clock"></i></span><div class="hs-t"><b id="hvShName">SHIFT</b><small id="hvShSub">—</small></div><button type="button" class="hs-b" onclick="hvShCfg()">atur</button></div>
-    <div class="hs-cfg" id="hvShCfgBox" hidden><div class="hs-g"><label>Pagi mulai<input type="time" id="hvShA"></label><label>Siang mulai<input type="time" id="hvShB"></label><label>Malam mulai<input type="time" id="hvShC"></label></div>
-     <label class="hs-rem"><input type="checkbox" id="hvShRem"> Ingatkan di perangkat ini bila catatan shift belum lengkap</label><button type="button" class="hs-sv" onclick="hvShSave()">SIMPAN JAM SHIFT</button></div></div>
-   <div class="hv-row"><label>Unit HVAC<select id="hvUnit"></select></label><button type="button" class="hv-add" onclick="hvAddUnit()" title="Tambah unit HVAC">+</button></div>
+   <div class="hv-edit" id="hvEditBar" hidden><span id="hvEditTxt"></span><button type="button" onclick="hvEditCancel()">CANCEL EDIT</button></div>
+   <div class="hv-shift" id="hvShift"><div class="hs-main"><span class="hs-ic"><i class="fa-solid fa-clock"></i></span><div class="hs-t"><b id="hvShName">SHIFT</b><small id="hvShSub">—</small></div><button type="button" class="hs-b" onclick="hvShCfg()">edit</button></div>
+    <div class="hs-cfg" id="hvShCfgBox" hidden><div class="hs-g"><label>Morning starts<input type="time" id="hvShA"></label><label>Afternoon starts<input type="time" id="hvShB"></label><label>Night starts<input type="time" id="hvShC"></label></div>
+     <label class="hs-rem"><input type="checkbox" id="hvShRem"> Remind me on this device when the shift log is incomplete</label><button type="button" class="hs-sv" onclick="hvShSave()">SAVE SHIFT HOURS</button></div></div>
+   <div class="hv-row"><label>HVAC Unit<select id="hvUnit"></select></label><button type="button" class="hv-add" onclick="hvAddUnit()" title="Add HVAC unit">+</button></div>
    <div class="hv-round" id="hvRound" hidden></div>
-   <label>Kondisi<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label>
-   <div class="hv-2"><label>Suhu (°C)<input class="hv-in" id="hvTemp" type="number" inputmode="decimal" step="0.1" min="-10" max="80" placeholder="mis. 22.5"></label><label>Set point (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80" placeholder="mis. 22"></label></div>
-   <div class="hv-2"><label>Kelembaban (%)<input class="hv-in" id="hvHum" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="mis. 48"></label><label>Kompresor<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">K1 ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)">K2 ON</button></div></label></div>
-   <label>Catatan (opsional)<textarea id="hvNote" maxlength="200" placeholder="mis. filter dibersihkan, set point 22"></textarea></label>
-   <div class="hv-when"><span>Waktu: <b id="hvWhen">—</b></span><button type="button" onclick="hvEditTime()">ubah</button></div>
+   <label>Status<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label>
+   <div class="hv-2"><label>Temperature (°C)<input class="hv-in" id="hvTemp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label><label>Setpoint (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label></div>
+   <div class="hv-2"><label>Humidity (%)<input class="hv-in" id="hvHum" type="number" inputmode="decimal" step="0.1" min="0" max="100"></label><label>Compressor<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">K1 ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)">K2 ON</button></div></label></div>
+   <label>Notes (optional)<textarea id="hvNote" maxlength="200"></textarea></label>
+   <div class="hv-when"><span>Time: <b id="hvWhen">—</b></span><button type="button" onclick="hvEditTime()">change</button></div>
    <input class="hv-in" id="hvTime" type="datetime-local" style="display:none">
-   <button type="button" class="hv-save" id="hvSave" onclick="hvSubmit()">SIMPAN CATATAN</button>
+   <button type="button" class="hv-save" id="hvSave" onclick="hvSubmit()">SAVE LOG</button>
    <div class="hv-msg" id="hvMsg"></div>
   </div>
   <div id="hvListWrap" style="display:none">
-   <div class="hv-tools"><select id="hvFilter" onchange="hvRender()"></select><select id="hvShFilter" onchange="hvRender()"><option value="">Semua shift</option><option value="pagi">Pagi</option><option value="siang">Siang</option><option value="malam">Malam</option></select><button type="button" onclick="hvCsv()"><i class="fa-solid fa-download"></i> CSV</button></div>
-   <div class="hv-tools2" id="hvTools2"><button type="button" onclick="hvSelMode(true)"><i class="fa-solid fa-square-check"></i> PILIH</button><button type="button" class="dg" onclick="hvDelAll()"><i class="fa-solid fa-trash"></i> HAPUS SEMUA</button></div>
-   <div class="hv-tools2" id="hvSelBar" hidden><button type="button" onclick="hvSelAll()">PILIH SEMUA</button><button type="button" class="dg" id="hvSelDel" onclick="hvDelSel()" disabled>HAPUS (0)</button><button type="button" onclick="hvSelMode(false)">BATAL</button></div>
+   <div class="hv-tools"><select id="hvFilter" onchange="hvRender()"></select><select id="hvShFilter" onchange="hvRender()"><option value="">All shifts</option><option value="pagi">Morning</option><option value="siang">Afternoon</option><option value="malam">Night</option></select><button type="button" onclick="hvCsv()"><i class="fa-solid fa-download"></i> CSV</button></div>
+   <div class="hv-tools2" id="hvTools2"><button type="button" onclick="hvSelMode(true)"><i class="fa-solid fa-square-check"></i> SELECT</button><button type="button" class="dg" onclick="hvDelAll()"><i class="fa-solid fa-trash"></i> DELETE ALL</button></div>
+   <div class="hv-tools2" id="hvSelBar" hidden><button type="button" onclick="hvSelAll()">SELECT ALL</button><button type="button" class="dg" id="hvSelDel" onclick="hvDelSel()" disabled>DELETE (0)</button><button type="button" onclick="hvSelMode(false)">CANCEL</button></div>
    <div class="hv-list" id="hvList"></div>
   </div>
  </div>
 </div>
-<div id="hvRemind" hidden role="status"><i class="fa-solid fa-bell"></i><span id="hvRemTxt"></span><button type="button" class="rm-go" onclick="hvRemGo()">CATAT</button><button type="button" class="rm-x" onclick="hvRemX()" aria-label="Tunda pengingat">✕</button></div>
+<div id="hvRemind" hidden role="status"><i class="fa-solid fa-bell"></i><span id="hvRemTxt"></span><button type="button" class="rm-go" onclick="hvRemGo()">LOG</button><button type="button" class="rm-x" onclick="hvRemX()" aria-label="Snooze reminder">✕</button></div>
 <div id="alertPopUp" class="modal-overlay" onclick="closeAlertPopUp(event)">
     <div class="modal-content" id="alertPopUpBox" style="text-align:center;border-color:var(--accent-red);box-shadow:0 0 60px rgba(239,68,68,.6);max-width:350px;transition:.3s;position:relative;animation:alertPulse .8s ease-in-out infinite;" onclick="event.stopPropagation()">
         <button onclick="closeAlertPopUp(event,true)" style="position:absolute;top:15px;right:15px;background:rgba(239,68,68,.2);border:2px solid var(--accent-red);color:var(--accent-red);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;">✕</button>
@@ -4213,9 +4214,9 @@ document.addEventListener('click', function(e){
 </script>
 <script id="hvac-log-js">
 (function(){
-  var TZ='Asia/Jakarta', HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  var TZ='Asia/Jakarta', HARI=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], BLN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var $=function(i){return document.getElementById(i)}, units=[], logs={}, status='on', customTs=null, started=false, k1=true, k2=true, pendingUnit=null, editKey=null, round={}, roundList=null, roundStart=0, editFromRound=false, pickEdit=false, logsReady=false, selMode=false, sel={}, snoozeT=0, remOn=true,
-      shCfg={pagi:'07:00',siang:'15:00',malam:'23:00'}, SH=[['pagi','PAGI'],['siang','SIANG'],['malam','MALAM']];
+      shCfg={pagi:'07:00',siang:'15:00',malam:'23:00'}, SH=[['pagi','MORNING'],['siang','AFTERNOON'],['malam','NIGHT']];
   function R(p){ try{ return db.ref(p); }catch(e){ return null; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
   function parts(ts){ var o={}; new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(new Date(ts)).forEach(function(p){o[p.type]=p.value}); if(o.hour==='24')o.hour='00'; return o; }
@@ -4223,7 +4224,7 @@ document.addEventListener('click', function(e){
   function fmt(ts){ var p=parts(ts); return wd(ts)+', '+p.day+' '+BLN[+p.month-1]+' '+p.year+' · '+p.hour+':'+p.minute+' WIB'; }
   function toInput(ts){ var p=parts(ts); return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute; }
   function nowTs(){ return customTs!=null?customTs:Date.now(); }
-  function nat(a,b){ return String(a).localeCompare(String(b),'id',{numeric:true,sensitivity:'base'}); }
+  function nat(a,b){ return String(a).localeCompare(String(b),'en',{numeric:true,sensitivity:'base'}); }
   function mins(t){ var m=/^(\d{1,2}):(\d{2})$/.exec(t||''); return m?(+m[1])*60+(+m[2]):null; }
   function okCfg(c){ var a=mins(c&&c.pagi),b=mins(c&&c.siang),d=mins(c&&c.malam); return a!=null&&b!=null&&d!=null&&a<b&&b<d; }
   try{ var _c=JSON.parse(localStorage.getItem('dcsdi-hvac-shift-v1')||'null'); if(okCfg(_c)) shCfg=_c; remOn=localStorage.getItem('dcsdi-hvac-rem')!=='0'; }catch(e){}
@@ -4239,21 +4240,21 @@ document.addEventListener('click', function(e){
   function dateLbl(d){ var w=HARI[new Date(d+'T12:00:00Z').getUTCDay()]; return w.slice(0,3)+', '+d.slice(8,10)+' '+BLN[+d.slice(5,7)-1]+' '+d.slice(0,4); }
   function paintShift(){
     var el=$('hvShName'); if(!el) return; var g=shiftOf(nowTs()), got=shDone(g).length;
-    el.textContent='SHIFT '+shName(g.id); $('hvShSub').textContent=shRange(g.id)+' · '+got+'/'+units.length+' HVAC tercatat';
+    el.textContent='SHIFT '+shName(g.id); $('hvShSub').textContent=shRange(g.id)+' · '+got+'/'+units.length+' HVAC logged';
   }
   window.hvShCfg=function(){ var b=$('hvShCfgBox'); b.hidden=!b.hidden; if(!b.hidden){ $('hvShA').value=shCfg.pagi; $('hvShB').value=shCfg.siang; $('hvShC').value=shCfg.malam; $('hvShRem').checked=remOn; } };
   window.hvShSave=function(){
     var c={pagi:$('hvShA').value,siang:$('hvShB').value,malam:$('hvShC').value};
-    if(!okCfg(c)){ $('hvMsg').textContent='Jam shift harus berurutan: pagi < siang < malam (mis. 07:00, 15:00, 23:00).'; return; }
+    if(!okCfg(c)){ $('hvMsg').textContent='Shift hours must be in ascending order: morning < afternoon < night.'; return; }
     shCfg=c; remOn=$('hvShRem').checked; try{ localStorage.setItem('dcsdi-hvac-shift-v1',JSON.stringify(c)); localStorage.setItem('dcsdi-hvac-rem',remOn?'1':'0'); }catch(e){}
     var r=R('settings/hvac_shift'); if(r) r.set(c).catch(function(){});
-    $('hvShCfgBox').hidden=true; $('hvMsg').textContent=''; snoozeT=0; paintShift(); hvRender(); remind(); toast('Jam shift disimpan');
+    $('hvShCfgBox').hidden=true; $('hvMsg').textContent=''; snoozeT=0; paintShift(); hvRender(); remind(); toast('Shift hours saved');
   };
   function remind(){
     var el=$('hvRemind'); if(!el) return; var show=false;
     if(remOn&&logsReady&&units.length&&$('hvacModal').style.display!=='flex'&&Date.now()>snoozeT){
       var g=shiftOf(Date.now()), got=shDone(g).length;
-      if(got<units.length){ show=true; $('hvRemTxt').innerHTML='Shift <b>'+shName(g.id)+'</b> · catat suhu HVAC ('+got+'/'+units.length+')'; }
+      if(got<units.length){ show=true; $('hvRemTxt').innerHTML='Shift <b>'+shName(g.id)+'</b> · log HVAC temperature ('+got+'/'+units.length+')'; }
     }
     el.hidden=!show;
   }
@@ -4268,13 +4269,14 @@ document.addEventListener('click', function(e){
     var u=R('hvac_units'); if(u) u.on('value',function(s){ var v=s.val(); units=v?Object.keys(v).map(function(k){return v[k]}).sort(nat):[]; fillUnits(); paintShift(); remind(); });
     var l=R('hvac_log'); if(l) l.limitToLast(300).on('value',function(s){ logs=s.val()||{}; logsReady=true; $('hvCount').textContent='('+Object.keys(logs).length+')'; hvRender(); paintShift(); remind(); });
     var sc=R('settings/hvac_shift'); if(sc) sc.on('value',function(x){ var c=x.val(); if(okCfg(c)){ shCfg=c; try{ localStorage.setItem('dcsdi-hvac-shift-v1',JSON.stringify(c)); }catch(e){} paintShift(); hvRender(); remind(); } });
-    if(!u&&!l) $('hvMsg').textContent='Database belum tersambung.';
+    var pc=R('settings/hvac_card_pos'); if(pc) pc.on('value',function(x){ if(hvDrag) return; cpos=x.val()||{}; try{ localStorage.setItem(POSK,JSON.stringify(cpos)); }catch(e){} lastSig=''; mapRender(); });
+    if(!u&&!l) $('hvMsg').textContent='Database not connected.';
   }
   function fillUnits(){
     var cur=$('hvUnit').value, f=$('hvFilter').value;
     $('hvUnit').innerHTML=units.length?units.map(function(n){return '<option>'+esc(n)+'</option>'}).join(''):'<option value="">— tambah unit dengan tombol + —</option>';
     if(cur&&units.indexOf(cur)>-1) $('hvUnit').value=cur;
-    $('hvFilter').innerHTML='<option value="">Semua unit</option>'+units.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');
+    $('hvFilter').innerHTML='<option value="">All units</option>'+units.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');
     if(f&&units.indexOf(f)>-1) $('hvFilter').value=f;
     applyPending(); paintRound();
   }
@@ -4284,15 +4286,15 @@ document.addEventListener('click', function(e){
   function paintRound(){
     var el=$('hvRound'); if(!el) return; var n=need(), show=n.length>1&&(!editKey||editFromRound)&&$('hvForm').style.display!=='none'; el.hidden=!show; if(!show) return;
     var d=doneCount(), cur=$('hvUnit').value;
-    el.innerHTML='<div class="hr-t"><span>Putaran pengisian</span><b>'+d+' / '+n.length+' terisi</b></div><div class="hr-bar"><i style="width:'+(d/n.length*100)+'%"></i></div><div class="hr-c">'
+    el.innerHTML='<div class="hr-t"><span>Entry Round</span><b>'+d+' / '+n.length+' completed</b></div><div class="hr-bar"><i style="width:'+(d/n.length*100)+'%"></i></div><div class="hr-c">'
       +n.map(function(u){ return '<button type="button" data-u="'+esc(u)+'" class="'+(round[u]?'on':'')+(u===cur?' cur':'')+'" onclick="hvPick(this.dataset.u)">'+(round[u]?'✓ ':'')+esc(u)+'</button>'; }).join('')
-      +'</div><div class="hr-n">Pindah ke unit berikutnya otomatis. Ketuk unit ber-✓ untuk mengedit datanya. Popup menutup setelah semua '+n.length+' unit terisi.</div>';
+      +'</div>';
   }
   function roundKeyFor(u){ var best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(o.unit===u&&(o.created||0)>=roundStart-2000&&(!best||(o.created||0)>(logs[best].created||0))) best=k; }); return best; }
   function latestKeyFor(name){ var n=norm(name), best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(norm(o.unit)===n&&(!best||o.ts>logs[best].ts)) best=k; }); return best; }
   function prefillFor(m){ var l=latestFor(m); $('hvSp').value=l&&l.sp!=null?l.sp:''; if(l){ hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; if(l.k2!=null) k2=!!l.k2; paintK(); } }
   window.hvPick=function(u){ if(round[u]){ var k=roundKeyFor(u); if(k){ pickEdit=true; hvEdit(k); return; } } if(editKey){ editKey=null; editFromRound=false; $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); uiEdit(); } $('hvUnit').value=u; prefillFor(u); paintRound(); try{ $('hvTemp').focus(); }catch(e){} };
-  window.hvTryClose=function(){ var n=need().length, d=doneCount(); if(!editKey&&!roundList&&d>0&&d<n&&!confirm('Baru '+d+' dari '+n+' HVAC yang terisi.\n\nTutup tanpa melengkapi sisanya?')) return; closeHvac(); };
+  window.hvTryClose=function(){ var n=need().length, d=doneCount(); if(!editKey&&!roundList&&d>0&&d<n&&!confirm('Only '+d+' of '+n+' HVAC units are logged.\n\nClose without completing the rest?')) return; closeHvac(); };
   window.openHvac=function(){ start(); selMode=false; sel={}; $('hvTools2').hidden=false; $('hvSelBar').hidden=true; round={}; roundList=null; roundStart=Date.now(); editFromRound=false; pickEdit=false; editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvRemind').hidden=true; $('hvShCfgBox').hidden=true; $('hvacModal').style.display='flex'; hvTab('form'); paintShift(); if(units.length){ $('hvUnit').value=units[0]; prefillFor(units[0]); } paintRound(); };
   window.closeHvac=function(){ $('hvacModal').style.display='none'; setTimeout(remind,300); editKey=null; editFromRound=false; uiEdit(); };
   window.hvTab=function(t){ var f=t==='form'; $('hvForm').style.display=f?'grid':'none'; $('hvListWrap').style.display=f?'none':'block'; $('hvTabForm').classList.toggle('on',f); $('hvTabList').classList.toggle('on',!f); if(!f) hvRender(); paintRound(); };
@@ -4305,15 +4307,15 @@ document.addEventListener('click', function(e){
   window.hvK=function(n){ if(n===1) k1=!k1; else k2=!k2; paintK(); };
   window.hvEditTime=function(){ var i=$('hvTime'); i.style.display=i.style.display==='none'?'block':'none'; if(i.style.display==='block'){ i.value=toInput(nowTs()); i.onchange=function(){ if(i.value){ customTs=new Date(i.value+':00+07:00').getTime(); $('hvWhen').textContent=fmt(customTs); paintShift(); } }; } else { customTs=null; $('hvWhen').textContent=fmt(Date.now()); paintShift(); } };
   window.hvAddUnit=function(){
-    var n=(prompt('Nama unit HVAC baru (mis. HVAC 1 / CRAC-A):')||'').trim().slice(0,30); if(!n) return;
+    var n=(prompt('New HVAC unit name:')||'').trim().slice(0,30); if(!n) return;
     if(units.some(function(x){return x.toLowerCase()===n.toLowerCase()})){ $('hvUnit').value=units.filter(function(x){return x.toLowerCase()===n.toLowerCase()})[0]; return; }
-    var r=R('hvac_units'); if(!r){ $('hvMsg').textContent='Database belum tersambung.'; return; }
-    r.push(n).then(function(){ setTimeout(function(){ $('hvUnit').value=n; },300); }).catch(function(e){ $('hvMsg').textContent='Gagal menambah unit: '+(e&&e.message||e); });
+    var r=R('hvac_units'); if(!r){ $('hvMsg').textContent='Database not connected.'; return; }
+    r.push(n).then(function(){ setTimeout(function(){ $('hvUnit').value=n; },300); }).catch(function(e){ $('hvMsg').textContent='Failed to add unit: '+(e&&e.message||e); });
   };
   function uiEdit(){
     var on=!!editKey, o=on?logs[editKey]:null;
-    $('hvEditBar').hidden=!on; $('hvSave').textContent=on?'SIMPAN PERUBAHAN':'SIMPAN CATATAN';
-    if(on&&o) $('hvEditTxt').textContent='Mengedit: '+o.unit+' · '+fmt(o.ts);
+    $('hvEditBar').hidden=!on; $('hvSave').textContent=on?'SAVE CHANGES':'SAVE LOG';
+    if(on&&o) $('hvEditTxt').textContent='Editing: '+o.unit+' · '+fmt(o.ts);
     paintRound();
   }
   window.hvEdit=function(k){
@@ -4327,27 +4329,27 @@ document.addEventListener('click', function(e){
   window.hvEditCancel=function(){ editKey=null; editFromRound=false; $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; uiEdit(); };
   window.hvSubmit=function(){
     var unit=$('hvUnit').value, raw=$('hvTemp').value.trim(), temp=raw===''?null:Number(raw), msg=$('hvMsg');
-    if(!unit){ msg.textContent='Pilih atau tambah unit HVAC dulu.'; return; }
-    if(temp==null||!isFinite(temp)){ msg.textContent='Isi suhu ruangan (juga saat HVAC OFF, datanya tetap dicatat).'; return; }
-    if(temp!=null&&(!isFinite(temp)||temp<-10||temp>80)){ msg.textContent='Suhu tidak wajar.'; return; }
+    if(!unit){ msg.textContent='Select or add an HVAC unit first.'; return; }
+    if(temp==null||!isFinite(temp)){ msg.textContent='Enter the room temperature (required even when the HVAC is OFF).'; return; }
+    if(temp!=null&&(!isFinite(temp)||temp<-10||temp>80)){ msg.textContent='Invalid temperature.'; return; }
     var sraw=$('hvSp').value.trim(), sp=sraw===''?null:Number(sraw);
-    if(sp!=null&&(!isFinite(sp)||sp<-10||sp>80)){ msg.textContent='Set point tidak wajar.'; return; }
+    if(sp!=null&&(!isFinite(sp)||sp<-10||sp>80)){ msg.textContent='Invalid setpoint.'; return; }
     var hraw=$('hvHum').value.trim(), hum=hraw===''?null:Number(hraw);
-    if(hum!=null&&(!isFinite(hum)||hum<0||hum>100)){ msg.textContent='Kelembaban harus 0–100 %.'; return; }
-    var wasEdit=editKey, wasFR=editFromRound, r=R(wasEdit?'hvac_log/'+wasEdit:'hvac_log'); if(!r){ msg.textContent='Database belum tersambung.'; return; }
+    if(hum!=null&&(!isFinite(hum)||hum<0||hum>100)){ msg.textContent='Humidity must be between 0 and 100 %.'; return; }
+    var wasEdit=editKey, wasFR=editFromRound, r=R(wasEdit?'hvac_log/'+wasEdit:'hvac_log'); if(!r){ msg.textContent='Database not connected.'; return; }
     var b=$('hvSave'); b.disabled=true;
     var g0=(wasEdit&&logs[wasEdit]&&logs[wasEdit].ts===nowTs()&&logs[wasEdit].shift&&logs[wasEdit].sd)?{id:logs[wasEdit].shift,date:logs[wasEdit].sd}:shiftOf(nowTs());
     var rec={shift:g0.id,sd:g0.date,unit:unit,status:status,temp:temp,hum:hum,sp:sp,k1:k1,k2:k2,note:$('hvNote').value.trim().slice(0,200),ts:nowTs()};
     var job=wasEdit?r.update(Object.assign(rec,{edited:Date.now()})):r.push(Object.assign(rec,{created:Date.now()}));
     job.then(function(){
-      var ok=(wasEdit?'Diperbarui: ':'Tersimpan: ')+unit+' · '+status.toUpperCase()+(temp!=null?' · '+temp.toFixed(1)+' °C':'')+(hum!=null?' · '+String(+hum.toFixed(1))+' %':'')+(sp!=null?' · SP '+sp+' °C':'')+' · K1 '+(k1?'ON':'OFF')+' · K2 '+(k2?'ON':'OFF')+' · '+fmt(nowTs());
+      var ok=(wasEdit?'Updated: ':'Saved: ')+unit+' · '+status.toUpperCase()+(temp!=null?' · '+temp.toFixed(1)+' °C':'')+(hum!=null?' · '+String(+hum.toFixed(1))+' %':'')+(sp!=null?' · SP '+sp+' °C':'')+' · K1 '+(k1?'ON':'OFF')+' · K2 '+(k2?'ON':'OFF')+' · '+fmt(nowTs());
       msg.textContent=''; editKey=null;
       $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now());
-      if(wasEdit){ editFromRound=false; if(wasFR){ var n2=nextOpen(unit); toast('Diperbarui: '+unit+' · '+(temp!=null?temp.toFixed(1)+' °C':'')); uiEdit(); if(n2) hvPick(n2); else closeHvac(); return; } uiEdit(); closeHvac(); toast(ok); return; }
+      if(wasEdit){ editFromRound=false; if(wasFR){ var n2=nextOpen(unit); toast('Updated: '+unit+' · '+(temp!=null?temp.toFixed(1)+' °C':'')); uiEdit(); if(n2) hvPick(n2); else closeHvac(); return; } uiEdit(); closeHvac(); toast(ok); return; }
       round[unit]=true; var nx=roundList?null:nextOpen(unit), n=need().length;
-      if(!nx){ uiEdit(); closeHvac(); toast(ok+(n>1?'  ✓ Semua '+n+' HVAC terisi':'')); return; }
-      toast('Tersimpan '+unit+' ('+doneCount()+'/'+n+') — lanjut '+nx); uiEdit(); hvPick(nx);
-    }).catch(function(e){ msg.textContent='Gagal menyimpan: '+(e&&e.message||e); }).then(function(){ b.disabled=false; });
+      if(!nx){ uiEdit(); closeHvac(); toast(ok+(n>1?'  ✓ All '+n+' HVAC units completed':'')); return; }
+      toast('Saved '+unit+' ('+doneCount()+'/'+n+') — next: '+nx); uiEdit(); hvPick(nx);
+    }).catch(function(e){ msg.textContent='Failed to save: '+(e&&e.message||e); }).then(function(){ b.disabled=false; });
   };
   function rows(){ var f=$('hvFilter').value, sf=$('hvShFilter')?$('hvShFilter').value:''; return Object.keys(logs).map(function(k){var o=logs[k]; o._k=k; return o}).filter(function(o){return (!f||o.unit===f)&&(!sf||gOf(o).id===sf)}).sort(function(a,b){return (b.created||b.ts||0)-(a.created||a.ts||0)}); }
   function badge(){
@@ -4369,13 +4371,13 @@ document.addEventListener('click', function(e){
     return gs;
   }
   function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('K1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('K2 '+(o.k2?'ON':'OFF')); return a.join('  '); }
-  function paintSel(){ var n=Object.keys(sel).length, b=$('hvSelDel'); if(b){ b.textContent='HAPUS ('+n+')'; b.disabled=!n; } }
+  function paintSel(){ var n=Object.keys(sel).length, b=$('hvSelDel'); if(b){ b.textContent='DELETE ('+n+')'; b.disabled=!n; } }
   window.hvRender=function(){
     badge(); try{ mapRender(); }catch(e){} try{ paintShift(); }catch(e){}
     var box=$('hvList'); if(!box) return; var a=rows();
     box.innerHTML=a.length?ordered(a).map(function(g){ return g.items.map(function(o,ix){
       var on=o.status==='on', p=parts(o.ts), mt=metaTxt(o), pk=selMode;
-      return '<div class="hv-it'+(pk?' pk':'')+(pk&&sel[o._k]?' sl':'')+(ix===0?' gs':'')+'" data-k="'+o._k+'">'+(pk?'<input type="checkbox" class="ck" tabindex="-1"'+(sel[o._k]?' checked':'')+'>':'')+'<div class="u">'+esc(o.unit)+'<span class="hv-pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span><span class="hv-sh">'+shName(gOf(o).id)+'</span></div><div class="t">'+(o.temp!=null?Number(o.temp).toFixed(1)+' °C':'—')+(o.hum!=null?'<small> · '+String(+Number(o.hum).toFixed(1))+' %</small>':'')+'</div><div class="w">'+p.day+' '+BLN[+p.month-1]+' '+p.hour+':'+p.minute+(mt?' · '+mt:'')+(o.edited?' · diedit':'')+'</div><div class="ac">'+(pk?'':'<button type="button" class="d" title="Edit catatan" onclick="hvEdit(\''+o._k+'\')"><i class="fa-solid fa-pen"></i></button><button type="button" class="d" title="Hapus catatan" onclick="hvDel(\''+o._k+'\')"><i class="fa-solid fa-trash"></i></button>')+'</div>'+(o.note?'<div class="n">'+esc(o.note)+'</div>':'')+'</div>'; }).join(''); }).join(''):'<div class="hv-empty">Belum ada catatan.</div>';
+      return '<div class="hv-it'+(pk?' pk':'')+(pk&&sel[o._k]?' sl':'')+(ix===0?' gs':'')+'" data-k="'+o._k+'">'+(pk?'<input type="checkbox" class="ck" tabindex="-1"'+(sel[o._k]?' checked':'')+'>':'')+'<div class="u">'+esc(o.unit)+'<span class="hv-pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span><span class="hv-sh">'+shName(gOf(o).id)+'</span></div><div class="t">'+(o.temp!=null?Number(o.temp).toFixed(1)+' °C':'—')+(o.hum!=null?'<small> · '+String(+Number(o.hum).toFixed(1))+' %</small>':'')+'</div><div class="w">'+p.day+' '+BLN[+p.month-1]+' '+p.hour+':'+p.minute+(mt?' · '+mt:'')+(o.edited?' · edited':'')+'</div><div class="ac">'+(pk?'':'<button type="button" class="d" title="Edit log" onclick="hvEdit(\''+o._k+'\')"><i class="fa-solid fa-pen"></i></button><button type="button" class="d" title="Delete log" onclick="hvDel(\''+o._k+'\')"><i class="fa-solid fa-trash"></i></button>')+'</div>'+(o.note?'<div class="n">'+esc(o.note)+'</div>':'')+'</div>'; }).join(''); }).join(''):'<div class="hv-empty">No logs yet.</div>';
     paintSel();
   };
   $('hvList').addEventListener('click',function(e){ if(!selMode) return; var it=e.target.closest&&e.target.closest('.hv-it'); if(!it||!it.dataset.k) return; var k=it.dataset.k; if(sel[k]) delete sel[k]; else sel[k]=1; it.classList.toggle('sl',!!sel[k]); var c=it.querySelector('.ck'); if(c) c.checked=!!sel[k]; paintSel(); });
@@ -4383,23 +4385,23 @@ document.addEventListener('click', function(e){
   window.hvSelAll=function(){ var a=rows(), all=a.length&&a.every(function(o){return sel[o._k]}); sel={}; if(!all) a.forEach(function(o){ sel[o._k]=1; }); hvRender(); };
   window.hvDelSel=function(){
     var ks=Object.keys(sel); if(!ks.length) return;
-    if(!confirm('Hapus '+ks.length+' catatan terpilih secara permanen?\n\nTidak bisa dibatalkan.')) return;
-    var r=R('hvac_log'); if(!r){ alert('Database belum tersambung.'); return; } var u={}; ks.forEach(function(k){ u[k]=null; });
-    r.update(u).then(function(){ toast(ks.length+' catatan dihapus'); hvSelMode(false); }).catch(function(e){ alert('Gagal menghapus: '+(e&&e.message||e)); });
+    if(!confirm('Permanently delete '+ks.length+' selected log(s)?\n\nThis cannot be undone.')) return;
+    var r=R('hvac_log'); if(!r){ alert('Database not connected.'); return; } var u={}; ks.forEach(function(k){ u[k]=null; });
+    r.update(u).then(function(){ toast(ks.length+' log(s) deleted'); hvSelMode(false); }).catch(function(e){ alert('Failed to delete: '+(e&&e.message||e)); });
   };
   window.hvDelAll=function(){
-    var n=Object.keys(logs).length; if(!n){ alert('Belum ada catatan.'); return; }
-    if(!confirm('HAPUS SEMUA riwayat catatan HVAC ('+(n>=300?n+'+':n)+' catatan) secara permanen?\n\nTidak bisa dibatalkan. Tip: unduh CSV dulu bila perlu arsip.')) return;
-    var r=R('hvac_log'); if(!r){ alert('Database belum tersambung.'); return; }
-    r.remove().then(function(){ toast('Semua riwayat HVAC dihapus'); hvSelMode(false); }).catch(function(e){ alert('Gagal menghapus: '+(e&&e.message||e)); });
+    var n=Object.keys(logs).length; if(!n){ alert('No logs yet.'); return; }
+    if(!confirm('Permanently DELETE ALL HVAC log history ('+(n>=300?n+'+':n)+' logs)?\n\nThis cannot be undone. Tip: download the CSV first if you need an archive.')) return;
+    var r=R('hvac_log'); if(!r){ alert('Database not connected.'); return; }
+    r.remove().then(function(){ toast('All HVAC history deleted'); hvSelMode(false); }).catch(function(e){ alert('Failed to delete: '+(e&&e.message||e)); });
   };
-  window.hvDel=function(k){ if(!confirm('Hapus catatan ini?')) return; var r=R('hvac_log/'+k); if(r) r.remove().catch(function(e){ alert('Gagal menghapus: '+(e&&e.message||e)); }); };
+  window.hvDel=function(k){ if(!confirm('Delete this log?')) return; var r=R('hvac_log/'+k); if(r) r.remove().catch(function(e){ alert('Failed to delete: '+(e&&e.message||e)); }); };
   window.hvCsv=function(){
-    var a=rows(); if(!a.length){ alert('Belum ada catatan.'); return; }
+    var a=rows(); if(!a.length){ alert('No logs yet.'); return; }
     a=a.slice().reverse();
     var q=function(x){ return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'; };
-    var c=['Hari,Tanggal,Jam (WIB),Shift,Unit,Kondisi,Suhu (C),Set point (C),Kelembaban (%),Kompresor 1,Kompresor 2,Catatan'].concat(a.map(function(o){ var p=parts(o.ts); return [wd(o.ts),p.day+'-'+p.month+'-'+p.year,p.hour+':'+p.minute,shName(gOf(o).id),q(o.unit),(o.status||'').toUpperCase(),o.temp!=null?o.temp:'',o.sp!=null?o.sp:'',o.hum!=null?o.hum:'',o.k1==null?'':(o.k1?'ON':'OFF'),o.k2==null?'':(o.k2?'ON':'OFF'),q(o.note)].join(','); })).join('\n');
-    var l=document.createElement('a'); l.href=URL.createObjectURL(new Blob(['﻿'+c],{type:'text/csv;charset=utf-8'})); l.download='catatan_hvac_'+toInput(Date.now()).slice(0,10)+'.csv'; l.click(); setTimeout(function(){URL.revokeObjectURL(l.href)},1000);
+    var c=['Day,Date,Time (WIB),Shift,Unit,Status,Temperature (C),Setpoint (C),Humidity (%),Compressor 1,Compressor 2,Notes'].concat(a.map(function(o){ var p=parts(o.ts); return [wd(o.ts),p.day+'-'+p.month+'-'+p.year,p.hour+':'+p.minute,shName(gOf(o).id),q(o.unit),(o.status||'').toUpperCase(),o.temp!=null?o.temp:'',o.sp!=null?o.sp:'',o.hum!=null?o.hum:'',o.k1==null?'':(o.k1?'ON':'OFF'),o.k2==null?'':(o.k2?'ON':'OFF'),q(o.note)].join(','); })).join('\n');
+    var l=document.createElement('a'); l.href=URL.createObjectURL(new Blob(['﻿'+c],{type:'text/csv;charset=utf-8'})); l.download='hvac_log_'+toInput(Date.now()).slice(0,10)+'.csv'; l.click(); setTimeout(function(){URL.revokeObjectURL(l.href)},1000);
   };
 
   /* ===== Peta: kartu HVAC saat kotak ber-nama HVAC diklik + penanda ON/OFF ===== */
@@ -4407,7 +4409,7 @@ document.addEventListener('click', function(e){
   function latestFor(name){ var n=norm(name), best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(norm(o.unit)===n&&(!best||o.ts>best.ts)) best=o; }); return best; }
   function isHvacName(name){ name=String(name||'').trim(); return !!name&&(units.some(function(u){return norm(u)===norm(name)})||/^(hvac|crac|ac)(?![a-z])/i.test(name)); }
   function boxNameOf(key){ try{ return (JSON.parse(localStorage.getItem('dcsdi-box-names-v3')||'{}')||{})[key]||''; }catch(e){ return ''; } }
-  function ago(ts){ var m=Math.round((Date.now()-ts)/60000); if(m<1) return 'baru saja'; if(m<60) return m+' mnt lalu'; var h=Math.floor(m/60); if(h<24) return h+' jam lalu'; return Math.floor(h/24)+' hari lalu'; }
+  function ago(ts){ var m=Math.round((Date.now()-ts)/60000); if(m<1) return 'just now'; if(m<60) return m+' min ago'; var h=Math.floor(m/60); if(h<24) return h+' h ago'; return Math.floor(h/24)+' d ago'; }
   var STALE=4*3600000;
   function applyPending(){
     if(!pendingUnit) return; var m=units.filter(function(u){return norm(u)===norm(pendingUnit)})[0]; if(!m) return;
@@ -4428,18 +4430,18 @@ document.addEventListener('click', function(e){
   function showCard(name,cx,cy,rect){
     cardRect=rect; var o=latestFor(name), h='<div class="hc-h"><b>'+esc(name)+'</b>';
     if(o){ h+='<span class="hv-pill '+(o.status==='on'?'on':'off')+'">'+(o.status==='on'?'ON':'OFF')+'</span>'; }
-    h+='<button type="button" class="hc-x" onclick="hvCardClose()" aria-label="Tutup">✕</button></div>';
-    if(!o){ h+='<div class="hv-empty" style="padding:14px 4px">Belum ada catatan untuk unit ini.</div>'; }
+    h+='<button type="button" class="hc-x" onclick="hvCardClose()" aria-label="Close">✕</button></div>';
+    if(!o){ h+='<div class="hv-empty" style="padding:14px 4px">No logs for this unit yet.</div>'; }
     else{
       var d=(o.temp!=null&&o.sp!=null)?(o.temp-o.sp):null, old=Date.now()-o.ts>STALE;
-      h+='<div class="hc-g"><div><small>SUHU</small><b'+(o.temp!=null?' style="color:'+zc(o.temp)+'"':'')+'>'+(o.temp!=null?Number(o.temp).toFixed(1)+'°':'—')+'</b></div>'
+      h+='<div class="hc-g"><div><small>TEMP</small><b'+(o.temp!=null?' style="color:'+zc(o.temp)+'"':'')+'>'+(o.temp!=null?Number(o.temp).toFixed(1)+'°':'—')+'</b></div>'
         +'<div><small>HUMIDITY</small><b>'+(o.hum!=null?String(+Number(o.hum).toFixed(1))+'%':'—')+'</b></div>'
         +'<div><small>SET POINT</small><b>'+(o.sp!=null?Number(o.sp).toFixed(1)+'°':'—')+'</b>'+(d!=null?'<em>'+(d>0?'+':'')+d.toFixed(1)+'°</em>':'')+'</div></div>';
-      h+='<div class="hc-k"><span>Kompresor 1 <i class="hv-pill '+(o.k1==null?'off':o.k1?'on':'off')+'">'+(o.k1==null?'–':o.k1?'ON':'OFF')+'</i></span><span>Kompresor 2 <i class="hv-pill '+(o.k2==null?'off':o.k2?'on':'off')+'">'+(o.k2==null?'–':o.k2?'ON':'OFF')+'</i></span></div>';
-      h+='<div class="hc-m'+(old?' old':'')+'">'+fmt(o.ts)+' · '+ago(o.ts)+(old?' — perlu update':'')+'</div>';
+      h+='<div class="hc-k"><span>Compressor 1 <i class="hv-pill '+(o.k1==null?'off':o.k1?'on':'off')+'">'+(o.k1==null?'–':o.k1?'ON':'OFF')+'</i></span><span>Compressor 2 <i class="hv-pill '+(o.k2==null?'off':o.k2?'on':'off')+'">'+(o.k2==null?'–':o.k2?'ON':'OFF')+'</i></span></div>';
+      h+='<div class="hc-m'+(old?' old':'')+'">'+fmt(o.ts)+' · '+ago(o.ts)+(old?' — update required':'')+'</div>';
       if(o.note) h+='<div class="hc-n">'+esc(o.note)+'</div>';
     }
-    h+='<div class="hc-b"><button type="button" class="hv-save" data-a="new">CATAT BARU</button>'+(o?'<button type="button" data-a="edit">EDIT</button>':'')+'<button type="button" data-a="hist">RIWAYAT</button><button type="button" data-a="ren">GANTI NAMA</button></div>';
+    h+='<div class="hc-b"><button type="button" class="hv-save" data-a="new">NEW LOG</button>'+(o?'<button type="button" data-a="edit">EDIT</button>':'')+'<button type="button" data-a="hist">HISTORY</button><button type="button" data-a="ren">RENAME</button></div>';
     card.innerHTML=h; card.dataset.name=name; card.hidden=false; openedAt=Date.now();
     if(window.innerWidth<=640){ card.style.left='12px'; card.style.right='12px'; card.style.top='auto'; card.style.bottom='84px'; card.style.width='auto'; }
     else{ card.style.right='auto'; card.style.bottom='auto'; card.style.width='290px';
@@ -4465,13 +4467,19 @@ document.addEventListener('click', function(e){
   function mk(n,at,cl){ var e=document.createElementNS(NS,n); Object.keys(at).forEach(function(k){ e.setAttribute(k,at[k]); }); if(cl) e.setAttribute('class',cl); return e; }
   function hit(cx,cy,hw,hh,dx,dy){ var t=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9); return [cx+dx*t,cy+dy*t]; }
   function overlap(a,b,m){ return a.x<b.x+b.w+m&&a.x+a.w+m>b.x&&a.y<b.y+b.h+m&&a.y+a.h+m>b.y; }
+  var POSK='dcsdi-hvac-cardpos-v1', cpos={}, curItems=[], hvDrag=null;
+  try{ cpos=JSON.parse(localStorage.getItem(POSK)||'{}')||{}; }catch(e){}
+  function pk(n){ return norm(n).replace(/[.$#\[\]\/]/g,'_'); }
+  function savePos(){ try{ localStorage.setItem(POSK,JSON.stringify(cpos)); }catch(e){} var r=R('settings/hvac_card_pos'); if(r) r.set(Object.keys(cpos).length?cpos:null).catch(function(){}); }
+  function isEdit(){ return !!(panelEl&&panelEl.classList.contains('map-editing')); }
+  function svgPt(e){ var m=msvg.getScreenCTM(); if(!m) return {x:0,y:0}; var pt=msvg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(m.inverse()); }
   var origVB=null, appliedVB=null, panelEl=document.getElementById('mapPanel');
   function setRatio(vb){ try{ document.documentElement.style.setProperty('--map-ratio',(vb[2]/vb[3]).toFixed(4)); }catch(e){} }
   function restoreVB(){ if(appliedVB&&origVB){ msvg.setAttribute('viewBox',origVB.join(' ')); setRatio(origVB); appliedVB=null; lastSig=''; } }
   function mapRender(){
     if(!msvg) return; if(!mlayer){ mlayer=mk('g',{id:'hvMapLayer'}); msvg.appendChild(mlayer); }
     var cur=msvg.getAttribute('viewBox'); if(cur!==appliedVB) origVB=cur.trim().split(/\s+/).map(Number);
-    if(panelEl&&panelEl.classList.contains('map-editing')){ restoreVB(); return; }
+    if(hvDrag) return;
     var items=[]; [].forEach.call(msvg.querySelectorAll('rect.nr, rect.cg, rect.d1, rect.d2, rect.d3'),function(r){
       var nm=boxNameOf(r.getAttribute('data-key')); if(!isHvacName(nm)) return; var o=latestFor(nm); if(!o) return;
       items.push({name:nm,x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height'),o:o,r:r});
@@ -4479,13 +4487,14 @@ document.addEventListener('click', function(e){
     var taken=[]; [].forEach.call(msvg.querySelectorAll('g.co:not(.hvco) rect.cob'),function(r){ taken.push({x:+r.getAttribute('x'),y:+r.getAttribute('y'),w:+r.getAttribute('width'),h:+r.getAttribute('height')}); });
     var fr=msvg.querySelector('rect.frame'), F=fr?{x:+fr.getAttribute('x'),y:+fr.getAttribute('y'),w:+fr.getAttribute('width'),h:+fr.getAttribute('height')}:{x:origVB[0]+28,y:0,w:origVB[2]-60,h:882};
     var vb={x:origVB[0],y:origVB[1],width:origVB[2],height:origVB[3]}, CW=262, CH=130, G=14;
+    /* kartu yang sudah digeser manual dipakai apa adanya; sisanya diatur otomatis */
+    items.forEach(function(i){ var pp=cpos[pk(i.name)]; if(pp&&isFinite(pp.x)&&isFinite(pp.y)){ i.card={x:+pp.x,y:+pp.y,w:CW,h:CH}; i.fixed=true; taken.push(i.card); } });
     items.sort(function(p,q){ return (p.y+p.h/2)-(q.y+q.h/2); });
     items.forEach(function(i){
+      if(i.fixed) return;
       var bcx=i.x+i.w/2, bcy=i.y+i.h/2, cands=[];
-      /* kiri & kanan di luar bingkai, sejajar dengan kotak (geser vertikal bila bentrok) */
       [[F.x-16-CW],[F.x+F.w+16]].forEach(function(sx){ var x=sx[0];
         for(var d=0; d<=600; d+=CH/2+G){ [d,-d].forEach(function(off){ cands.push({x:x,y:bcy-CH/2+off,w:CW,h:CH}); }); } });
-      /* atas & bawah bingkai */
       [-200,930].forEach(function(row){ for(var x=vb.x+16; x+CW<=vb.x+vb.width-8; x+=10) cands.push({x:x,y:row,w:CW,h:CH}); });
       var best=null; cands.forEach(function(c){ if(taken.some(function(t){return overlap(c,t,G)})) return;
         var sc=Math.hypot(c.x+CW/2-bcx,c.y+CH/2-bcy); if(!best||sc<best.sc) best={sc:sc,c:c}; });
@@ -4493,23 +4502,31 @@ document.addEventListener('click', function(e){
     });
     var sig=cur+JSON.stringify(items.map(function(i){return [i.x,i.y,i.w,i.h,i.card.x,i.card.y,i.o.ts,i.o.status,i.o.temp,i.o.hum,i.o.k1,i.o.k2,Date.now()-i.o.ts>STALE]}));
     if(sig===lastSig) return; lastSig=sig; while(mlayer.firstChild) mlayer.removeChild(mlayer.firstChild);
+    curItems=items;
     items.forEach(function(i){
-      var o=i.o, on=o.status==='on', old=Date.now()-o.ts>STALE, c=i.card, ccx=c.x+c.w/2, ccy=c.y+c.h/2, bcx=i.x+i.w/2, bcy=i.y+i.h/2;
-      var dx=ccx-bcx, dy=ccy-bcy, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
-      var tip=hit(bcx,bcy,i.w/2,i.h/2,dx,dy), base=[tip[0]+ux*26,tip[1]+uy*26], st=hit(ccx,ccy,c.w/2,c.h/2,-dx,-dy), px=-uy*15, py=ux*15;
+      var o=i.o, on=o.status==='on', old=Date.now()-o.ts>STALE;
       var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(old?' old':'')+(on?'':' off')); g.dataset.name=i.name;
-      g.appendChild(mk('line',{x1:st[0],y1:st[1],x2:base[0],y2:base[1]},'arh')); g.appendChild(mk('line',{x1:st[0],y1:st[1],x2:base[0],y2:base[1]},'arl'));
-      g.appendChild(mk('polygon',{points:tip[0]+','+tip[1]+' '+(base[0]+px)+','+(base[1]+py)+' '+(base[0]-px)+','+(base[1]-py)},'arp'));
-      var cb=mk('g',{},'cb'); cb.appendChild(mk('rect',{x:c.x,y:c.y,width:c.w,height:c.h,rx:18},'cob'));
-      var t1=mk('text',{x:c.x+20,y:c.y+34},'cot'); t1.textContent=i.name.toUpperCase(); cb.appendChild(t1);
-      var t2=mk('text',{x:c.x+20,y:c.y+84},'cov');
+      var l1=mk('line',{},'arh'), l2=mk('line',{},'arl'), poly=mk('polygon',{},'arp'), cb=mk('g',{},'cb'), rc=mk('rect',{rx:18},'cob');
+      g.appendChild(l1); g.appendChild(l2); g.appendChild(poly); cb.appendChild(rc);
+      var t1=mk('text',{},'cot'); t1.textContent=i.name.toUpperCase(); cb.appendChild(t1);
+      var t2=mk('text',{},'cov');
       if(o.temp!=null){ t2.textContent=Number(o.temp).toFixed(1)+'°'; if(o.hum!=null){ var ts=mk('tspan',{dx:14,style:'font-size:36px'}); ts.textContent=String(+Number(o.hum).toFixed(0))+'%'; t2.appendChild(ts); } }
       else t2.textContent=on?'ON':'OFF';
       cb.appendChild(t2);
-      var ks=(o.k1?'K1':'')+(o.k1&&o.k2?' ':'')+(o.k2?'K2':''), t3=mk('text',{x:c.x+20,y:c.y+116},'cos');
-      t3.textContent=old?'PERLU UPDATE':(on?('ON'+(o.k1==null&&o.k2==null?'':' · '+(ks||'KOMP OFF'))):'OFF'); cb.appendChild(t3);
+      var ks=(o.k1?'K1':'')+(o.k1&&o.k2?' ':'')+(o.k2?'K2':''), t3=mk('text',{},'cos');
+      t3.textContent=old?'UPDATE REQUIRED':(on?('ON'+(o.k1==null&&o.k2==null?'':' · '+(ks||'COMP OFF'))):'OFF'); cb.appendChild(t3);
       g.appendChild(cb);
-      cb.addEventListener('click',function(e){ e.stopPropagation(); start(); var bb=cb.getBoundingClientRect(); showCard(i.name,e.clientX||bb.x,e.clientY||bb.y,i.r); });
+      i.place=function(c){
+        var ccx=c.x+c.w/2, ccy=c.y+c.h/2, bcx=i.x+i.w/2, bcy=i.y+i.h/2;
+        var dx=ccx-bcx, dy=ccy-bcy, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L;
+        var tip=hit(bcx,bcy,i.w/2,i.h/2,dx,dy), base=[tip[0]+ux*26,tip[1]+uy*26], st=hit(ccx,ccy,c.w/2,c.h/2,-dx,-dy), px=-uy*15, py=ux*15;
+        [l1,l2].forEach(function(l){ l.setAttribute('x1',st[0]); l.setAttribute('y1',st[1]); l.setAttribute('x2',base[0]); l.setAttribute('y2',base[1]); });
+        poly.setAttribute('points',tip[0]+','+tip[1]+' '+(base[0]+px)+','+(base[1]+py)+' '+(base[0]-px)+','+(base[1]-py));
+        rc.setAttribute('x',c.x); rc.setAttribute('y',c.y); rc.setAttribute('width',c.w); rc.setAttribute('height',c.h);
+        t1.setAttribute('x',c.x+20); t1.setAttribute('y',c.y+34); t2.setAttribute('x',c.x+20); t2.setAttribute('y',c.y+84); t3.setAttribute('x',c.x+20); t3.setAttribute('y',c.y+116);
+      };
+      i.place(i.card);
+      cb.addEventListener('click',function(e){ if(isEdit()) return; e.stopPropagation(); start(); var bb=cb.getBoundingClientRect(); showCard(i.name,e.clientX||bb.x,e.clientY||bb.y,i.r); });
       mlayer.appendChild(g);
     });
     /* lebarkan kanvas hanya sejauh yang dibutuhkan kartu di sisi kiri/kanan */
@@ -4518,8 +4535,27 @@ document.addEventListener('click', function(e){
     else if(appliedVB){ restoreVB(); lastSig=sig; }
   }
   if(panelEl){ new MutationObserver(function(){ mapRender(); }).observe(panelEl,{attributes:true,attributeFilter:['class']});
-    var eb=document.getElementById('mapEditBtn'); if(eb) eb.addEventListener('click',restoreVB,true); }
+  }
   document.addEventListener('mapBoxesChanged',function(){ lastSig=''; mapRender(); });
+  /* seret kartu HVAC saat MODIFY MAP aktif (sama seperti kartu suhu rack) */
+  if(msvg){
+    msvg.addEventListener('pointerdown',function(e){
+      if(!isEdit()||e.button!==0) return; var cbEl=e.target.closest&&e.target.closest('g.hvco .cb'); if(!cbEl) return;
+      var nm=cbEl.parentNode.dataset.name, it=curItems.filter(function(x){return x.name===nm})[0]; if(!it) return;
+      e.stopPropagation(); e.preventDefault(); var p=svgPt(e); hvDrag={it:it,ox:p.x-it.card.x,oy:p.y-it.card.y,moved:false,id:e.pointerId};
+    },true);
+    msvg.addEventListener('pointermove',function(e){
+      if(!hvDrag) return; e.stopPropagation(); if(!hvDrag.moved){ hvDrag.moved=true; try{ msvg.setPointerCapture(e.pointerId); }catch(x){} }
+      var p=svgPt(e); hvDrag.it.card.x=p.x-hvDrag.ox; hvDrag.it.card.y=p.y-hvDrag.oy; hvDrag.it.place(hvDrag.it.card);
+    },true);
+    var endDrag=function(){ if(!hvDrag) return; var d=hvDrag; hvDrag=null; if(!d.moved) return;
+      cpos[pk(d.it.name)]={x:Math.round(d.it.card.x*10)/10,y:Math.round(d.it.card.y*10)/10}; savePos(); lastSig=''; mapRender(); };
+    window.addEventListener('pointerup',endDrag); window.addEventListener('pointercancel',endDrag);
+    msvg.addEventListener('dblclick',function(e){
+      if(!isEdit()) return; var cbEl=e.target.closest&&e.target.closest('g.hvco .cb'); if(!cbEl) return;
+      delete cpos[pk(cbEl.parentNode.dataset.name)]; savePos(); lastSig=''; mapRender();
+    },true);
+  }
   setInterval(mapRender,4000);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('hvacModal').style.display==='flex') hvTryClose(); });
   $('hvUnit').addEventListener('change',paintRound);
