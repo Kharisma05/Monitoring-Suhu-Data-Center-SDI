@@ -4438,7 +4438,7 @@ document.addEventListener('click', function(e){
         +'<div><small>HUMIDITY</small><b>'+(o.hum!=null?String(+Number(o.hum).toFixed(1))+'%':'—')+'</b></div>'
         +'<div><small>SET POINT</small><b>'+(o.sp!=null?Number(o.sp).toFixed(1)+'°':'—')+'</b>'+(d!=null?'<em>'+(d>0?'+':'')+d.toFixed(1)+'°</em>':'')+'</div></div>';
       h+='<div class="hc-k"><span>Compressor 1 <i class="hv-pill '+(o.k1==null?'off':o.k1?'on':'off')+'">'+(o.k1==null?'–':o.k1?'ON':'OFF')+'</i></span><span>Compressor 2 <i class="hv-pill '+(o.k2==null?'off':o.k2?'on':'off')+'">'+(o.k2==null?'–':o.k2?'ON':'OFF')+'</i></span></div>';
-      h+='<div class="hc-m'+(old?' old':'')+'">'+fmt(o.ts)+' · '+ago(o.ts)+(old?' — update required':'')+'</div>';
+      h+='<div class="hc-m">'+fmt(o.ts)+' · '+ago(o.ts)+'</div>';
       if(o.note) h+='<div class="hc-n">'+esc(o.note)+'</div>';
     }
     h+='<div class="hc-b"><button type="button" class="hv-save" data-a="new">NEW LOG</button>'+(o?'<button type="button" data-a="edit">EDIT</button>':'')+'<button type="button" data-a="hist">HISTORY</button><button type="button" data-a="ren">RENAME</button></div>';
@@ -4505,7 +4505,7 @@ document.addEventListener('click', function(e){
     curItems=items;
     items.forEach(function(i){
       var o=i.o, on=o.status==='on', old=Date.now()-o.ts>STALE;
-      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(old?' old':'')+(on?'':' off')); g.dataset.name=i.name;
+      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name;
       var l1=mk('line',{},'arh'), l2=mk('line',{},'arl'), poly=mk('polygon',{},'arp'), cb=mk('g',{},'cb'), rc=mk('rect',{rx:18},'cob');
       g.appendChild(l1); g.appendChild(l2); g.appendChild(poly); cb.appendChild(rc);
       var t1=mk('text',{},'cot'); t1.textContent=i.name.toUpperCase(); cb.appendChild(t1);
@@ -4514,7 +4514,7 @@ document.addEventListener('click', function(e){
       else t2.textContent=on?'ON':'OFF';
       cb.appendChild(t2);
       var ks=(o.k1?'K1':'')+(o.k1&&o.k2?' ':'')+(o.k2?'K2':''), t3=mk('text',{},'cos');
-      t3.textContent=old?'UPDATE REQUIRED':(on?('ON'+(o.k1==null&&o.k2==null?'':' · '+(ks||'COMP OFF'))):'OFF'); cb.appendChild(t3);
+      t3.textContent=on?('ON'+(o.k1==null&&o.k2==null?'':' · '+(ks||'COMP OFF'))):'OFF'; cb.appendChild(t3);
       g.appendChild(cb);
       i.place=function(c){
         var ccx=c.x+c.w/2, ccy=c.y+c.h/2, bcx=i.x+i.w/2, bcy=i.y+i.h/2;
