@@ -642,8 +642,8 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 .hv-round .hr-t b{color:var(--text-main);font-size:11px;letter-spacing:.04em}
 .hv-round .hr-bar{height:5px;border-radius:5px;background:var(--fx-sunken-2);overflow:hidden}
 .hv-round .hr-bar i{display:block;height:100%;border-radius:5px;background:var(--lg3,#B15CF0);transition:width .35s}
-.hv-round .hr-c{display:flex;flex-wrap:wrap;gap:6px}
-.hv-round .hr-c button{min-height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--fx-border);background:transparent;color:var(--text-dim);font:700 11px var(--fx-mono);cursor:pointer}
+.hv-round .hr-c{display:flex;flex-wrap:nowrap;gap:5px}
+.hv-round .hr-c button{flex:1 1 0;min-width:0;min-height:30px;padding:0 2px;border-radius:9px;border:1px solid var(--fx-border);background:transparent;color:var(--text-dim);font:700 10px var(--fx-mono);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip;cursor:pointer}
 .hv-round .hr-c button.on{background:color-mix(in srgb,var(--lg3,#B15CF0) 20%,var(--fx-solid));border-color:var(--lg3,#B15CF0);color:var(--text-main)}
 .hv-round .hr-c button.cur{box-shadow:0 0 0 2px color-mix(in srgb,var(--lg3,#B15CF0) 55%,transparent);color:var(--text-main)}
 .hv-round .hr-n{font:500 10px var(--fx-mono);color:var(--text-faint,var(--text-dim))}
@@ -697,10 +697,10 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 .hv-shift .hs-cfg[hidden]{display:none}
 .hv-f{grid-template-columns:minmax(0,1fr)}.hv-shift{min-width:0}
 .hs-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.hs-g label{display:grid;gap:3px;font:600 9.5px var(--fx-mono);letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase}
+.hs-g label{display:grid;align-content:start;gap:4px;line-height:1.35;font:600 9.5px var(--fx-mono);letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase}
 .hs-g input{min-width:0;min-height:36px;padding:0 4px;border-radius:9px;border:1px solid var(--fx-border);background:var(--fx-solid);color:var(--text-main);font:600 13px var(--fx-mono);width:100%;box-sizing:border-box}
-.hs-rem{display:flex;align-items:center;gap:8px;font:500 11px var(--fx-mono);color:var(--text-dim)}
-.hs-rem input{accent-color:var(--lg3,#B15CF0)}
+.hv-f .hs-rem,.hs-rem{display:flex;flex-direction:row;align-items:flex-start;gap:8px;line-height:1.4;font:500 11px var(--fx-mono);color:var(--text-dim)}
+.hs-rem input{accent-color:var(--lg3,#B15CF0);flex:0 0 auto;width:16px;height:16px;margin:1px 0 0}
 .hs-sv{min-height:34px;border-radius:9px;border:1px solid var(--lg3,#B15CF0);background:color-mix(in srgb,var(--lg3,#B15CF0) 18%,var(--fx-solid));color:var(--text-main);font:700 11px var(--fx-mono);letter-spacing:.08em;cursor:pointer}
 .hv-gh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 2px 0;font:700 10px var(--fx-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-dim)}
 .hv-gh:first-child{margin-top:0}
@@ -1234,7 +1234,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <div id="hvForm" class="hv-f">
    <div class="hv-edit" id="hvEditBar" hidden><span id="hvEditTxt"></span><button type="button" onclick="hvEditCancel()">CANCEL EDIT</button></div>
    <div class="hv-shift" id="hvShift"><div class="hs-main"><span class="hs-ic"><i class="fa-solid fa-clock"></i></span><div class="hs-t"><b id="hvShName">SHIFT</b><small id="hvShSub">—</small></div><button type="button" class="hs-b" onclick="hvShCfg()">edit</button></div>
-    <div class="hs-cfg" id="hvShCfgBox" hidden><div class="hs-g"><label>Morning starts<input type="time" id="hvShA"></label><label>Afternoon starts<input type="time" id="hvShB"></label><label>Night starts<input type="time" id="hvShC"></label></div>
+    <div class="hs-cfg" id="hvShCfgBox" hidden><div class="hs-g"><label><span>Morning<br>Start</span><input type="time" id="hvShA"></label><label><span>Afternoon<br>Start</span><input type="time" id="hvShB"></label><label><span>Night<br>Start</span><input type="time" id="hvShC"></label></div>
      <label class="hs-rem"><input type="checkbox" id="hvShRem"> Remind me on this device when the shift log is incomplete</label><button type="button" class="hs-sv" onclick="hvShSave()">SAVE SHIFT HOURS</button></div></div>
    <div class="hv-row"><label>HVAC Unit<select id="hvUnit"></select></label><button type="button" class="hv-add" onclick="hvAddUnit()" title="Add HVAC unit">+</button></div>
    <div class="hv-round" id="hvRound" hidden></div>
@@ -4240,7 +4240,7 @@ document.addEventListener('click', function(e){
   function dateLbl(d){ var w=HARI[new Date(d+'T12:00:00Z').getUTCDay()]; return w.slice(0,3)+', '+d.slice(8,10)+' '+BLN[+d.slice(5,7)-1]+' '+d.slice(0,4); }
   function paintShift(){
     var el=$('hvShName'); if(!el) return; var g=shiftOf(nowTs()), got=shDone(g).length;
-    el.textContent='SHIFT '+shName(g.id); $('hvShSub').textContent=shRange(g.id)+' · '+got+'/'+units.length+' HVAC logged';
+    el.textContent=shName(g.id)+' SHIFT'; $('hvShSub').textContent=shRange(g.id)+' · '+got+'/'+units.length+' HVAC logged';
   }
   window.hvShCfg=function(){ var b=$('hvShCfgBox'); b.hidden=!b.hidden; if(!b.hidden){ $('hvShA').value=shCfg.pagi; $('hvShB').value=shCfg.siang; $('hvShC').value=shCfg.malam; $('hvShRem').checked=remOn; } };
   window.hvShSave=function(){
@@ -4254,7 +4254,7 @@ document.addEventListener('click', function(e){
     var el=$('hvRemind'); if(!el) return; var show=false;
     if(remOn&&logsReady&&units.length&&$('hvacModal').style.display!=='flex'&&Date.now()>snoozeT){
       var g=shiftOf(Date.now()), got=shDone(g).length;
-      if(got<units.length){ show=true; $('hvRemTxt').innerHTML='Shift <b>'+shName(g.id)+'</b> · log HVAC temperature ('+got+'/'+units.length+')'; }
+      if(got<units.length){ show=true; $('hvRemTxt').innerHTML='<b>'+shName(g.id)+' SHIFT</b> · log HVAC temperature ('+got+'/'+units.length+')'; }
     }
     el.hidden=!show;
   }
