@@ -672,6 +672,64 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 .hv-pill.off{color:var(--text-dim);background:var(--fx-sunken-2);border:1px solid var(--fx-border)}
 .hv-empty{padding:26px 10px;text-align:center;color:var(--text-dim);font:500 12px var(--fx-mono)}
 </style>
+<style id="hvac-v18">
+.hv-tools2{display:flex;gap:6px;margin-bottom:8px}
+.hv-tools2[hidden]{display:none}
+.hv-tools2 button{flex:1;min-height:34px;border-radius:10px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-main);font:700 10.5px var(--fx-mono);letter-spacing:.07em;cursor:pointer}
+.hv-tools2 button:hover{background:var(--fx-sunken-2)}
+.hv-tools2 button.dg{color:#EC4899;border-color:color-mix(in srgb,#EC4899 55%,transparent)}
+.hv-tools2 button:disabled{opacity:.4;cursor:default}
+.hv-it.pk{position:relative;padding-left:36px;cursor:pointer}
+.hv-it .ck{position:absolute;left:11px;top:50%;margin-top:-8px;width:16px;height:16px;accent-color:#EC4899;pointer-events:none}
+.hv-it.sl{border-color:#EC4899;background:color-mix(in srgb,#EC4899 10%,var(--fx-sunken))}
+.hv-it.gs{margin-top:6px}
+@media (max-width:640px){.hv-list{max-height:calc(100dvh - 262px)}}
+</style>
+<style id="hvac-v16">
+.hv-shift{border:1px solid var(--fx-border);background:var(--fx-sunken);border-radius:12px;padding:8px 10px;display:grid;gap:8px}
+.hv-shift .hs-main{display:flex;align-items:center;gap:10px}
+.hv-shift .hs-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--lg3,#B15CF0) 20%,var(--fx-solid));color:var(--lg3,#B15CF0);font-size:13px;flex:none}
+.hv-shift .hs-t{flex:1;min-width:0;display:grid;gap:1px}
+.hv-shift b{font:700 12px var(--fx-mono);letter-spacing:.08em}
+.hv-shift small{font:500 10.5px var(--fx-mono);color:var(--text-dim)}
+.hv-shift .hs-b{border:0;background:none;color:var(--lg3,#B15CF0);font:600 11px var(--fx-mono);cursor:pointer;text-decoration:underline;padding:4px}
+.hv-shift .hs-cfg{display:grid;gap:8px;padding-top:8px;border-top:1px dashed var(--fx-border)}
+.hv-shift .hs-cfg[hidden]{display:none}
+.hv-f{grid-template-columns:minmax(0,1fr)}.hv-shift{min-width:0}
+.hs-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hs-g label{display:grid;gap:3px;font:600 9.5px var(--fx-mono);letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase}
+.hs-g input{min-width:0;min-height:36px;padding:0 4px;border-radius:9px;border:1px solid var(--fx-border);background:var(--fx-solid);color:var(--text-main);font:600 13px var(--fx-mono);width:100%;box-sizing:border-box}
+.hs-rem{display:flex;align-items:center;gap:8px;font:500 11px var(--fx-mono);color:var(--text-dim)}
+.hs-rem input{accent-color:var(--lg3,#B15CF0)}
+.hs-sv{min-height:34px;border-radius:9px;border:1px solid var(--lg3,#B15CF0);background:color-mix(in srgb,var(--lg3,#B15CF0) 18%,var(--fx-solid));color:var(--text-main);font:700 11px var(--fx-mono);letter-spacing:.08em;cursor:pointer}
+.hv-gh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 2px 0;font:700 10px var(--fx-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--text-dim)}
+.hv-gh:first-child{margin-top:0}
+.hv-gh em{font-style:normal;color:var(--text-main);padding:1px 8px;border-radius:99px;border:1px solid var(--fx-border);background:var(--fx-sunken-2)}
+.hv-gh em.full{border-color:var(--lg3,#B15CF0);background:color-mix(in srgb,var(--lg3,#B15CF0) 22%,transparent)}
+.hv-it .ac{text-align:right;white-space:nowrap}
+.hv-sh{font:700 9px var(--fx-mono);letter-spacing:.1em;color:var(--lg3,#B15CF0);margin-left:4px}
+.hv-tools select#hvShFilter{flex:0 0 auto;max-width:110px}
+#hvRemind{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;z-index:900;display:flex;align-items:center;gap:10px;max-width:min(94vw,560px);padding:8px 8px 8px 14px;border-radius:16px;background:var(--fx-solid);color:var(--text-main);border:1px solid var(--lg3,#B15CF0);box-shadow:0 18px 50px -14px rgba(0,0,0,.6),0 0 24px -6px color-mix(in srgb,var(--lg3,#B15CF0) 60%,transparent);font:600 12px/1.35 var(--fx-mono)}
+#hvRemind[hidden]{display:none}
+#hvRemind i.fa-bell{color:var(--lg3,#B15CF0);animation:hvRing 1.8s ease-in-out infinite;transform-origin:50% 0}
+@keyframes hvRing{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}}
+#hvRemind .rm-go{border:0;border-radius:10px;min-height:32px;padding:0 12px;color:#fff;font:700 10.5px var(--fx-mono);letter-spacing:.08em;cursor:pointer;background:linear-gradient(90deg,var(--lg2,#6D5BF6),var(--lg3,#B15CF0))}
+#hvRemind .rm-x{border:0;background:var(--fx-sunken);color:var(--text-dim);width:32px;height:32px;border-radius:10px;cursor:pointer}
+@media (max-width:640px){
+ #hvacModal .modal-content{padding:14px 12px 12px;max-height:calc(100dvh - 16px);max-width:96%}
+ .hv-head{margin-bottom:8px}.hv-tabs{margin-bottom:10px}
+ .hv-tools{margin-bottom:8px}.hv-tools select{font-size:11px;padding:0 6px}
+ .hv-list{gap:5px;max-height:calc(100dvh - 215px)}
+ .hv-it{padding:7px 10px;gap:1px 8px;border-radius:11px}
+ .hv-it .u{font-size:12.5px}.hv-it .t{font-size:14px}.hv-it .w{font-size:10.5px}
+ .hv-it .d{font-size:13px;padding:0 0 0 12px}
+ .hv-pill{padding:0 6px;font-size:9px;margin-left:5px}
+ .hv-it .w,.hv-it .t{white-space:nowrap}
+ #hvRemind{font-size:11px;gap:8px;padding:7px 7px 7px 11px;left:10px;right:10px;transform:none;width:auto;max-width:none}
+ #hvRemind #hvRemTxt{flex:1;min-width:0}
+}
+@media (max-width:400px){.hv-it .w{font-size:9.5px;letter-spacing:-.3px}.hv-it .d{padding-left:7px}.hv-it .u,.hv-it .t{font-size:12px}.hv-it .t{font-size:13.5px}}
+</style>
 <style id="hvac-v4">
 #hvacModal .hv-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hv-it .t small{font-weight:600;font-size:11px;color:var(--text-dim)}
@@ -1174,6 +1232,9 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <div class="hv-tabs"><button type="button" class="on" id="hvTabForm" onclick="hvTab('form')">CATAT</button><button type="button" id="hvTabList" onclick="hvTab('list')">RIWAYAT <span id="hvCount"></span></button></div>
   <div id="hvForm" class="hv-f">
    <div class="hv-edit" id="hvEditBar" hidden><span id="hvEditTxt"></span><button type="button" onclick="hvEditCancel()">BATAL EDIT</button></div>
+   <div class="hv-shift" id="hvShift"><div class="hs-main"><span class="hs-ic"><i class="fa-solid fa-clock"></i></span><div class="hs-t"><b id="hvShName">SHIFT</b><small id="hvShSub">—</small></div><button type="button" class="hs-b" onclick="hvShCfg()">atur</button></div>
+    <div class="hs-cfg" id="hvShCfgBox" hidden><div class="hs-g"><label>Pagi mulai<input type="time" id="hvShA"></label><label>Siang mulai<input type="time" id="hvShB"></label><label>Malam mulai<input type="time" id="hvShC"></label></div>
+     <label class="hs-rem"><input type="checkbox" id="hvShRem"> Ingatkan di perangkat ini bila catatan shift belum lengkap</label><button type="button" class="hs-sv" onclick="hvShSave()">SIMPAN JAM SHIFT</button></div></div>
    <div class="hv-row"><label>Unit HVAC<select id="hvUnit"></select></label><button type="button" class="hv-add" onclick="hvAddUnit()" title="Tambah unit HVAC">+</button></div>
    <div class="hv-round" id="hvRound" hidden></div>
    <label>Kondisi<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label>
@@ -1186,11 +1247,14 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
    <div class="hv-msg" id="hvMsg"></div>
   </div>
   <div id="hvListWrap" style="display:none">
-   <div class="hv-tools"><select id="hvFilter" onchange="hvRender()"></select><button type="button" onclick="hvCsv()"><i class="fa-solid fa-download"></i> CSV</button></div>
+   <div class="hv-tools"><select id="hvFilter" onchange="hvRender()"></select><select id="hvShFilter" onchange="hvRender()"><option value="">Semua shift</option><option value="pagi">Pagi</option><option value="siang">Siang</option><option value="malam">Malam</option></select><button type="button" onclick="hvCsv()"><i class="fa-solid fa-download"></i> CSV</button></div>
+   <div class="hv-tools2" id="hvTools2"><button type="button" onclick="hvSelMode(true)"><i class="fa-solid fa-square-check"></i> PILIH</button><button type="button" class="dg" onclick="hvDelAll()"><i class="fa-solid fa-trash"></i> HAPUS SEMUA</button></div>
+   <div class="hv-tools2" id="hvSelBar" hidden><button type="button" onclick="hvSelAll()">PILIH SEMUA</button><button type="button" class="dg" id="hvSelDel" onclick="hvDelSel()" disabled>HAPUS (0)</button><button type="button" onclick="hvSelMode(false)">BATAL</button></div>
    <div class="hv-list" id="hvList"></div>
   </div>
  </div>
 </div>
+<div id="hvRemind" hidden role="status"><i class="fa-solid fa-bell"></i><span id="hvRemTxt"></span><button type="button" class="rm-go" onclick="hvRemGo()">CATAT</button><button type="button" class="rm-x" onclick="hvRemX()" aria-label="Tunda pengingat">✕</button></div>
 <div id="alertPopUp" class="modal-overlay" onclick="closeAlertPopUp(event)">
     <div class="modal-content" id="alertPopUpBox" style="text-align:center;border-color:var(--accent-red);box-shadow:0 0 60px rgba(239,68,68,.6);max-width:350px;transition:.3s;position:relative;animation:alertPulse .8s ease-in-out infinite;" onclick="event.stopPropagation()">
         <button onclick="closeAlertPopUp(event,true)" style="position:absolute;top:15px;right:15px;background:rgba(239,68,68,.2);border:2px solid var(--accent-red);color:var(--accent-red);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;">✕</button>
@@ -4150,7 +4214,8 @@ document.addEventListener('click', function(e){
 <script id="hvac-log-js">
 (function(){
   var TZ='Asia/Jakarta', HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-  var $=function(i){return document.getElementById(i)}, units=[], logs={}, status='on', customTs=null, started=false, k1=true, k2=true, pendingUnit=null, editKey=null, round={}, roundList=null, roundStart=0, editFromRound=false, pickEdit=false;
+  var $=function(i){return document.getElementById(i)}, units=[], logs={}, status='on', customTs=null, started=false, k1=true, k2=true, pendingUnit=null, editKey=null, round={}, roundList=null, roundStart=0, editFromRound=false, pickEdit=false, logsReady=false, selMode=false, sel={}, snoozeT=0, remOn=true,
+      shCfg={pagi:'07:00',siang:'15:00',malam:'23:00'}, SH=[['pagi','PAGI'],['siang','SIANG'],['malam','MALAM']];
   function R(p){ try{ return db.ref(p); }catch(e){ return null; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
   function parts(ts){ var o={}; new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(new Date(ts)).forEach(function(p){o[p.type]=p.value}); if(o.hour==='24')o.hour='00'; return o; }
@@ -4158,13 +4223,51 @@ document.addEventListener('click', function(e){
   function fmt(ts){ var p=parts(ts); return wd(ts)+', '+p.day+' '+BLN[+p.month-1]+' '+p.year+' · '+p.hour+':'+p.minute+' WIB'; }
   function toInput(ts){ var p=parts(ts); return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute; }
   function nowTs(){ return customTs!=null?customTs:Date.now(); }
-  function tick(){ if($('hvacModal').style.display==='flex'&&customTs==null) $('hvWhen').textContent=fmt(Date.now()); }
+  function nat(a,b){ return String(a).localeCompare(String(b),'id',{numeric:true,sensitivity:'base'}); }
+  function mins(t){ var m=/^(\d{1,2}):(\d{2})$/.exec(t||''); return m?(+m[1])*60+(+m[2]):null; }
+  function okCfg(c){ var a=mins(c&&c.pagi),b=mins(c&&c.siang),d=mins(c&&c.malam); return a!=null&&b!=null&&d!=null&&a<b&&b<d; }
+  try{ var _c=JSON.parse(localStorage.getItem('dcsdi-hvac-shift-v1')||'null'); if(okCfg(_c)) shCfg=_c; remOn=localStorage.getItem('dcsdi-hvac-rem')!=='0'; }catch(e){}
+  function shiftOf(ts){
+    var p=parts(ts), m=(+p.hour)*60+(+p.minute), a=mins(shCfg.pagi), b=mins(shCfg.siang), c=mins(shCfg.malam), id, d=p.year+'-'+p.month+'-'+p.day;
+    if(m>=c) id='malam'; else if(m>=b) id='siang'; else if(m>=a) id='pagi'; else { id='malam'; var q=parts(ts-86400000); d=q.year+'-'+q.month+'-'+q.day; }
+    return {id:id,date:d};
+  }
+  function shName(id){ return SH.filter(function(x){return x[0]===id})[0][1]; }
+  function shRange(id){ return id==='pagi'?shCfg.pagi+'–'+shCfg.siang:id==='siang'?shCfg.siang+'–'+shCfg.malam:shCfg.malam+'–'+shCfg.pagi; }
+  function gOf(o){ return (o.shift&&o.sd)?{id:o.shift,date:o.sd}:shiftOf(o.ts||0); }
+  function shDone(g){ var got={}; Object.keys(logs).forEach(function(k){ var o=logs[k], x=gOf(o); if(x.id===g.id&&x.date===g.date) got[o.unit]=1; }); return units.filter(function(u){return got[u]}); }
+  function dateLbl(d){ var w=HARI[new Date(d+'T12:00:00Z').getUTCDay()]; return w.slice(0,3)+', '+d.slice(8,10)+' '+BLN[+d.slice(5,7)-1]+' '+d.slice(0,4); }
+  function paintShift(){
+    var el=$('hvShName'); if(!el) return; var g=shiftOf(nowTs()), got=shDone(g).length;
+    el.textContent='SHIFT '+shName(g.id); $('hvShSub').textContent=shRange(g.id)+' · '+got+'/'+units.length+' HVAC tercatat';
+  }
+  window.hvShCfg=function(){ var b=$('hvShCfgBox'); b.hidden=!b.hidden; if(!b.hidden){ $('hvShA').value=shCfg.pagi; $('hvShB').value=shCfg.siang; $('hvShC').value=shCfg.malam; $('hvShRem').checked=remOn; } };
+  window.hvShSave=function(){
+    var c={pagi:$('hvShA').value,siang:$('hvShB').value,malam:$('hvShC').value};
+    if(!okCfg(c)){ $('hvMsg').textContent='Jam shift harus berurutan: pagi < siang < malam (mis. 07:00, 15:00, 23:00).'; return; }
+    shCfg=c; remOn=$('hvShRem').checked; try{ localStorage.setItem('dcsdi-hvac-shift-v1',JSON.stringify(c)); localStorage.setItem('dcsdi-hvac-rem',remOn?'1':'0'); }catch(e){}
+    var r=R('settings/hvac_shift'); if(r) r.set(c).catch(function(){});
+    $('hvShCfgBox').hidden=true; $('hvMsg').textContent=''; snoozeT=0; paintShift(); hvRender(); remind(); toast('Jam shift disimpan');
+  };
+  function remind(){
+    var el=$('hvRemind'); if(!el) return; var show=false;
+    if(remOn&&logsReady&&units.length&&$('hvacModal').style.display!=='flex'&&Date.now()>snoozeT){
+      var g=shiftOf(Date.now()), got=shDone(g).length;
+      if(got<units.length){ show=true; $('hvRemTxt').innerHTML='Shift <b>'+shName(g.id)+'</b> · catat suhu HVAC ('+got+'/'+units.length+')'; }
+    }
+    el.hidden=!show;
+  }
+  window.hvRemGo=function(){ openHvac(); };
+  window.hvRemX=function(){ snoozeT=Date.now()+30*60000; $('hvRemind').hidden=true; };
+  setInterval(function(){ remind(); },30000);
+  function tick(){ if($('hvacModal').style.display==='flex'&&customTs==null){ $('hvWhen').textContent=fmt(Date.now()); paintShift(); } }
   setInterval(tick,15000);
 
   function start(){
     if(started) return; started=true;
-    var u=R('hvac_units'); if(u) u.on('value',function(s){ var v=s.val(); units=v?Object.keys(v).map(function(k){return v[k]}):[]; fillUnits(); });
-    var l=R('hvac_log'); if(l) l.limitToLast(300).on('value',function(s){ logs=s.val()||{}; $('hvCount').textContent='('+Object.keys(logs).length+')'; hvRender(); });
+    var u=R('hvac_units'); if(u) u.on('value',function(s){ var v=s.val(); units=v?Object.keys(v).map(function(k){return v[k]}).sort(nat):[]; fillUnits(); paintShift(); remind(); });
+    var l=R('hvac_log'); if(l) l.limitToLast(300).on('value',function(s){ logs=s.val()||{}; logsReady=true; $('hvCount').textContent='('+Object.keys(logs).length+')'; hvRender(); paintShift(); remind(); });
+    var sc=R('settings/hvac_shift'); if(sc) sc.on('value',function(x){ var c=x.val(); if(okCfg(c)){ shCfg=c; try{ localStorage.setItem('dcsdi-hvac-shift-v1',JSON.stringify(c)); }catch(e){} paintShift(); hvRender(); remind(); } });
     if(!u&&!l) $('hvMsg').textContent='Database belum tersambung.';
   }
   function fillUnits(){
@@ -4190,8 +4293,8 @@ document.addEventListener('click', function(e){
   function prefillFor(m){ var l=latestFor(m); $('hvSp').value=l&&l.sp!=null?l.sp:''; if(l){ hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; if(l.k2!=null) k2=!!l.k2; paintK(); } }
   window.hvPick=function(u){ if(round[u]){ var k=roundKeyFor(u); if(k){ pickEdit=true; hvEdit(k); return; } } if(editKey){ editKey=null; editFromRound=false; $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); uiEdit(); } $('hvUnit').value=u; prefillFor(u); paintRound(); try{ $('hvTemp').focus(); }catch(e){} };
   window.hvTryClose=function(){ var n=need().length, d=doneCount(); if(!editKey&&!roundList&&d>0&&d<n&&!confirm('Baru '+d+' dari '+n+' HVAC yang terisi.\n\nTutup tanpa melengkapi sisanya?')) return; closeHvac(); };
-  window.openHvac=function(){ start(); round={}; roundList=null; roundStart=Date.now(); editFromRound=false; pickEdit=false; editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvacModal').style.display='flex'; hvTab('form'); if(units.length){ $('hvUnit').value=units[0]; prefillFor(units[0]); } paintRound(); };
-  window.closeHvac=function(){ $('hvacModal').style.display='none'; editKey=null; editFromRound=false; uiEdit(); };
+  window.openHvac=function(){ start(); selMode=false; sel={}; $('hvTools2').hidden=false; $('hvSelBar').hidden=true; round={}; roundList=null; roundStart=Date.now(); editFromRound=false; pickEdit=false; editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvRemind').hidden=true; $('hvShCfgBox').hidden=true; $('hvacModal').style.display='flex'; hvTab('form'); paintShift(); if(units.length){ $('hvUnit').value=units[0]; prefillFor(units[0]); } paintRound(); };
+  window.closeHvac=function(){ $('hvacModal').style.display='none'; setTimeout(remind,300); editKey=null; editFromRound=false; uiEdit(); };
   window.hvTab=function(t){ var f=t==='form'; $('hvForm').style.display=f?'grid':'none'; $('hvListWrap').style.display=f?'none':'block'; $('hvTabForm').classList.toggle('on',f); $('hvTabList').classList.toggle('on',!f); if(!f) hvRender(); paintRound(); };
   window.hvStatus=function(v){ status=v; k1=k2=(v==='on'); paintK(); [].forEach.call(document.querySelectorAll('.hv-seg button'),function(b){ b.classList.toggle('on',b.dataset.v===v); });  };
   function toast(t){
@@ -4200,7 +4303,7 @@ document.addEventListener('click', function(e){
   }
   function paintK(){ [[1,k1],[2,k2]].forEach(function(a){ var b=$('hvK'+a[0]); b.classList.toggle('on',a[1]); b.textContent='K'+a[0]+(a[1]?' ON':' OFF'); }); }
   window.hvK=function(n){ if(n===1) k1=!k1; else k2=!k2; paintK(); };
-  window.hvEditTime=function(){ var i=$('hvTime'); i.style.display=i.style.display==='none'?'block':'none'; if(i.style.display==='block'){ i.value=toInput(nowTs()); i.onchange=function(){ if(i.value){ customTs=new Date(i.value+':00+07:00').getTime(); $('hvWhen').textContent=fmt(customTs); } }; } else { customTs=null; $('hvWhen').textContent=fmt(Date.now()); } };
+  window.hvEditTime=function(){ var i=$('hvTime'); i.style.display=i.style.display==='none'?'block':'none'; if(i.style.display==='block'){ i.value=toInput(nowTs()); i.onchange=function(){ if(i.value){ customTs=new Date(i.value+':00+07:00').getTime(); $('hvWhen').textContent=fmt(customTs); paintShift(); } }; } else { customTs=null; $('hvWhen').textContent=fmt(Date.now()); paintShift(); } };
   window.hvAddUnit=function(){
     var n=(prompt('Nama unit HVAC baru (mis. HVAC 1 / CRAC-A):')||'').trim().slice(0,30); if(!n) return;
     if(units.some(function(x){return x.toLowerCase()===n.toLowerCase()})){ $('hvUnit').value=units.filter(function(x){return x.toLowerCase()===n.toLowerCase()})[0]; return; }
@@ -4233,7 +4336,8 @@ document.addEventListener('click', function(e){
     if(hum!=null&&(!isFinite(hum)||hum<0||hum>100)){ msg.textContent='Kelembaban harus 0–100 %.'; return; }
     var wasEdit=editKey, wasFR=editFromRound, r=R(wasEdit?'hvac_log/'+wasEdit:'hvac_log'); if(!r){ msg.textContent='Database belum tersambung.'; return; }
     var b=$('hvSave'); b.disabled=true;
-    var rec={unit:unit,status:status,temp:temp,hum:hum,sp:sp,k1:k1,k2:k2,note:$('hvNote').value.trim().slice(0,200),ts:nowTs()};
+    var g0=(wasEdit&&logs[wasEdit]&&logs[wasEdit].ts===nowTs()&&logs[wasEdit].shift&&logs[wasEdit].sd)?{id:logs[wasEdit].shift,date:logs[wasEdit].sd}:shiftOf(nowTs());
+    var rec={shift:g0.id,sd:g0.date,unit:unit,status:status,temp:temp,hum:hum,sp:sp,k1:k1,k2:k2,note:$('hvNote').value.trim().slice(0,200),ts:nowTs()};
     var job=wasEdit?r.update(Object.assign(rec,{edited:Date.now()})):r.push(Object.assign(rec,{created:Date.now()}));
     job.then(function(){
       var ok=(wasEdit?'Diperbarui: ':'Tersimpan: ')+unit+' · '+status.toUpperCase()+(temp!=null?' · '+temp.toFixed(1)+' °C':'')+(hum!=null?' · '+String(+hum.toFixed(1))+' %':'')+(sp!=null?' · SP '+sp+' °C':'')+' · K1 '+(k1?'ON':'OFF')+' · K2 '+(k2?'ON':'OFF')+' · '+fmt(nowTs());
@@ -4245,7 +4349,7 @@ document.addEventListener('click', function(e){
       toast('Tersimpan '+unit+' ('+doneCount()+'/'+n+') — lanjut '+nx); uiEdit(); hvPick(nx);
     }).catch(function(e){ msg.textContent='Gagal menyimpan: '+(e&&e.message||e); }).then(function(){ b.disabled=false; });
   };
-  function rows(){ var f=$('hvFilter').value; return Object.keys(logs).map(function(k){var o=logs[k]; o._k=k; return o}).filter(function(o){return !f||o.unit===f}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}); }
+  function rows(){ var f=$('hvFilter').value, sf=$('hvShFilter')?$('hvShFilter').value:''; return Object.keys(logs).map(function(k){var o=logs[k]; o._k=k; return o}).filter(function(o){return (!f||o.unit===f)&&(!sf||gOf(o).id===sf)}).sort(function(a,b){return (b.created||b.ts||0)-(a.created||a.ts||0)}); }
   function badge(){
     var td=toInput(Date.now()).slice(0,10), all=Object.keys(logs).map(function(k){return logs[k]}), n=0, last={};
     all.forEach(function(o){ if(toInput(o.ts).slice(0,10)===td) n++; if(!last[o.unit]||o.ts>last[o.unit].ts) last[o.unit]=o; });
@@ -4256,18 +4360,46 @@ document.addEventListener('click', function(e){
     var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('K1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('K2 '+(o.k2?'ON':'OFF'));
     return a.length?'<div class="n hv-meta">'+a.join(' · ')+'</div>':'';
   }
+  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('K1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('K2 '+(o.k2?'ON':'OFF')); return a.join('  '); }
+  function ordered(a){
+    var m={}, gs=[];
+    a.forEach(function(o){ var g=gOf(o), k=g.date+'|'+g.id; if(!m[k]){ m[k]={items:[],max:0}; gs.push(m[k]); } m[k].items.push(o); var c=o.created||o.ts||0; if(c>m[k].max) m[k].max=c; });
+    gs.forEach(function(g){ g.items.sort(function(x,y){ return nat(x.unit,y.unit)||((y.created||y.ts||0)-(x.created||x.ts||0)); }); });
+    gs.sort(function(x,y){ return y.max-x.max; });
+    return gs;
+  }
+  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('K1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('K2 '+(o.k2?'ON':'OFF')); return a.join('  '); }
+  function paintSel(){ var n=Object.keys(sel).length, b=$('hvSelDel'); if(b){ b.textContent='HAPUS ('+n+')'; b.disabled=!n; } }
   window.hvRender=function(){
-    badge(); try{ mapRender(); }catch(e){}
+    badge(); try{ mapRender(); }catch(e){} try{ paintShift(); }catch(e){}
     var box=$('hvList'); if(!box) return; var a=rows();
-    box.innerHTML=a.length?a.map(function(o){ var on=o.status==='on';
-      return '<div class="hv-it"><div class="u">'+esc(o.unit)+'<span class="hv-pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span></div><div class="t">'+(o.temp!=null?Number(o.temp).toFixed(1)+' °C':'—')+(o.hum!=null?'<small> · '+String(+Number(o.hum).toFixed(1))+' %</small>':'')+'</div><div class="w">'+fmt(o.ts)+(o.edited?' · diedit':'')+'</div><div style="text-align:right"><button type="button" class="d" title="Edit catatan" onclick="hvEdit(\''+o._k+'\')"><i class="fa-solid fa-pen"></i></button><button type="button" class="d" title="Hapus catatan" onclick="hvDel(\''+o._k+'\')"><i class="fa-solid fa-trash"></i></button></div>'+meta(o)+(o.note?'<div class="n">'+esc(o.note)+'</div>':'')+'</div>'; }).join(''):'<div class="hv-empty">Belum ada catatan.</div>';
+    box.innerHTML=a.length?ordered(a).map(function(g){ return g.items.map(function(o,ix){
+      var on=o.status==='on', p=parts(o.ts), mt=metaTxt(o), pk=selMode;
+      return '<div class="hv-it'+(pk?' pk':'')+(pk&&sel[o._k]?' sl':'')+(ix===0?' gs':'')+'" data-k="'+o._k+'">'+(pk?'<input type="checkbox" class="ck" tabindex="-1"'+(sel[o._k]?' checked':'')+'>':'')+'<div class="u">'+esc(o.unit)+'<span class="hv-pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span><span class="hv-sh">'+shName(gOf(o).id)+'</span></div><div class="t">'+(o.temp!=null?Number(o.temp).toFixed(1)+' °C':'—')+(o.hum!=null?'<small> · '+String(+Number(o.hum).toFixed(1))+' %</small>':'')+'</div><div class="w">'+p.day+' '+BLN[+p.month-1]+' '+p.hour+':'+p.minute+(mt?' · '+mt:'')+(o.edited?' · diedit':'')+'</div><div class="ac">'+(pk?'':'<button type="button" class="d" title="Edit catatan" onclick="hvEdit(\''+o._k+'\')"><i class="fa-solid fa-pen"></i></button><button type="button" class="d" title="Hapus catatan" onclick="hvDel(\''+o._k+'\')"><i class="fa-solid fa-trash"></i></button>')+'</div>'+(o.note?'<div class="n">'+esc(o.note)+'</div>':'')+'</div>'; }).join(''); }).join(''):'<div class="hv-empty">Belum ada catatan.</div>';
+    paintSel();
+  };
+  $('hvList').addEventListener('click',function(e){ if(!selMode) return; var it=e.target.closest&&e.target.closest('.hv-it'); if(!it||!it.dataset.k) return; var k=it.dataset.k; if(sel[k]) delete sel[k]; else sel[k]=1; it.classList.toggle('sl',!!sel[k]); var c=it.querySelector('.ck'); if(c) c.checked=!!sel[k]; paintSel(); });
+  window.hvSelMode=function(on){ selMode=!!on; sel={}; $('hvTools2').hidden=selMode; $('hvSelBar').hidden=!selMode; hvRender(); };
+  window.hvSelAll=function(){ var a=rows(), all=a.length&&a.every(function(o){return sel[o._k]}); sel={}; if(!all) a.forEach(function(o){ sel[o._k]=1; }); hvRender(); };
+  window.hvDelSel=function(){
+    var ks=Object.keys(sel); if(!ks.length) return;
+    if(!confirm('Hapus '+ks.length+' catatan terpilih secara permanen?\n\nTidak bisa dibatalkan.')) return;
+    var r=R('hvac_log'); if(!r){ alert('Database belum tersambung.'); return; } var u={}; ks.forEach(function(k){ u[k]=null; });
+    r.update(u).then(function(){ toast(ks.length+' catatan dihapus'); hvSelMode(false); }).catch(function(e){ alert('Gagal menghapus: '+(e&&e.message||e)); });
+  };
+  window.hvDelAll=function(){
+    var n=Object.keys(logs).length; if(!n){ alert('Belum ada catatan.'); return; }
+    if(!confirm('HAPUS SEMUA riwayat catatan HVAC ('+(n>=300?n+'+':n)+' catatan) secara permanen?\n\nTidak bisa dibatalkan. Tip: unduh CSV dulu bila perlu arsip.')) return;
+    var r=R('hvac_log'); if(!r){ alert('Database belum tersambung.'); return; }
+    r.remove().then(function(){ toast('Semua riwayat HVAC dihapus'); hvSelMode(false); }).catch(function(e){ alert('Gagal menghapus: '+(e&&e.message||e)); });
   };
   window.hvDel=function(k){ if(!confirm('Hapus catatan ini?')) return; var r=R('hvac_log/'+k); if(r) r.remove().catch(function(e){ alert('Gagal menghapus: '+(e&&e.message||e)); }); };
   window.hvCsv=function(){
-    var a=rows().reverse(); if(!a.length){ alert('Belum ada catatan.'); return; }
+    var a=rows(); if(!a.length){ alert('Belum ada catatan.'); return; }
+    a=a.slice().reverse();
     var q=function(x){ return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'; };
-    var c=['Hari,Tanggal,Jam (WIB),Unit,Kondisi,Suhu (C),Set point (C),Kelembaban (%),Kompresor 1,Kompresor 2,Catatan'].concat(a.map(function(o){ var p=parts(o.ts); return [wd(o.ts),p.day+'-'+p.month+'-'+p.year,p.hour+':'+p.minute,q(o.unit),(o.status||'').toUpperCase(),o.temp!=null?o.temp:'',o.sp!=null?o.sp:'',o.hum!=null?o.hum:'',o.k1==null?'':(o.k1?'ON':'OFF'),o.k2==null?'':(o.k2?'ON':'OFF'),q(o.note)].join(','); })).join('\n');
-    var l=document.createElement('a'); l.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv;charset=utf-8'})); l.download='catatan_hvac_'+toInput(Date.now()).slice(0,10)+'.csv'; l.click(); setTimeout(function(){URL.revokeObjectURL(l.href)},1000);
+    var c=['Hari,Tanggal,Jam (WIB),Shift,Unit,Kondisi,Suhu (C),Set point (C),Kelembaban (%),Kompresor 1,Kompresor 2,Catatan'].concat(a.map(function(o){ var p=parts(o.ts); return [wd(o.ts),p.day+'-'+p.month+'-'+p.year,p.hour+':'+p.minute,shName(gOf(o).id),q(o.unit),(o.status||'').toUpperCase(),o.temp!=null?o.temp:'',o.sp!=null?o.sp:'',o.hum!=null?o.hum:'',o.k1==null?'':(o.k1?'ON':'OFF'),o.k2==null?'':(o.k2?'ON':'OFF'),q(o.note)].join(','); })).join('\n');
+    var l=document.createElement('a'); l.href=URL.createObjectURL(new Blob(['﻿'+c],{type:'text/csv;charset=utf-8'})); l.download='catatan_hvac_'+toInput(Date.now()).slice(0,10)+'.csv'; l.click(); setTimeout(function(){URL.revokeObjectURL(l.href)},1000);
   };
 
   /* ===== Peta: kartu HVAC saat kotak ber-nama HVAC diklik + penanda ON/OFF ===== */
