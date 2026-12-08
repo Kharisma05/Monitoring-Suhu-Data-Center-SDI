@@ -4501,7 +4501,7 @@ document.addEventListener('click', function(e){
     e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },3200);
   }
   function compressorCount(unit){ var m=String(unit||'').match(/(?:^|\D)([1-5])$/); return m&&(+m[1] <= 3)?2:1; }
-  function paintK(){ var b1=$('hvK1'), b2=$('hvK2'), dual=compressorCount($('hvUnit').value)===2; if(b1){ b1.classList.toggle('on',k1); b1.textContent='Compressor 1 · '+(k1?'ON':'OFF'); } if(b2){ b2.hidden=!dual; b2.classList.toggle('on',k2); b2.textContent='Compressor 2 · '+(k2?'ON':'OFF'); } }
+  function paintK(){ var b1=$('hvK1'), b2=$('hvK2'), dual=compressorCount($('hvUnit').value)===2; if(b1){ b1.classList.toggle('on',k1); b1.textContent='COM 1 · '+(k1?'ON':'OFF'); } if(b2){ b2.hidden=!dual; b2.classList.toggle('on',k2); b2.textContent='COM 2 · '+(k2?'ON':'OFF'); } }
   window.hvK=function(n){ if(n===2){ k2=!k2; } else { k1=!k1; } paintK(); };
   $('hvUnit').addEventListener('change',function(){ var l=latestFor(this.value); k1=l&&l.k1!=null?!!l.k1:true; k2=l&&l.k2!=null?!!l.k2:true; paintK(); });
   window.hvEditTime=function(){ var i=$('hvTime'); i.style.display=i.style.display==='none'?'block':'none'; if(i.style.display==='block'){ i.value=toInput(nowTs()); i.onchange=function(){ if(i.value){ customTs=new Date(i.value+':00+07:00').getTime(); $('hvWhen').textContent=fmt(customTs); paintShift(); } }; } else { customTs=null; $('hvWhen').textContent=fmt(Date.now()); paintShift(); } };
