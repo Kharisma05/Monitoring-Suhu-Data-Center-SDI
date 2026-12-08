@@ -835,6 +835,12 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 }
 @media (prefers-reduced-motion:reduce){.hv-spin{animation-duration:3.2s!important;animation-iteration-count:infinite!important}}
 </style>
+<style id="hvac-compressor-mobile-fix">
+#hvacModal .hv-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;min-width:0;}
+#hvacModal .hv-cmp button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:42px;padding:0 3px;text-align:center;white-space:nowrap;font-family:var(--fx-mono);font-size:clamp(8px,2.5vw,10px);font-weight:700;letter-spacing:0;line-height:1.1;border-radius:11px;}
+#hvacModal .hv-cmp button[hidden]{display:none!important;}
+@media(max-width:380px){#hvacModal .hv-cmp{gap:5px;}#hvacModal .hv-cmp button{font-size:8px;padding-inline:1px;}}
+</style>
 <style id="hvac-v5">
 .hv-cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .hv-cmp button{min-height:42px;border-radius:11px;border:1px solid var(--fx-border);background:var(--fx-sunken);color:var(--text-dim);font:700 11px var(--fx-mono);letter-spacing:.06em;cursor:pointer}
@@ -1317,7 +1323,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
    <div class="hv-round" id="hvRound" hidden></div>
    <div class="hv-config-grid"><label>Operating Status<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label><label>Pressure Status<select id="hvPressure" class="hv-in"><option value="Normal">Normal</option><option value="High Press">High Press</option><option value="Low Press">Low Press</option></select></label><label>Operating Sequence<select id="hvSequence" class="hv-in"><option value="Standard">Standard</option><option value="Random">Random</option><option value="1 - 5">1–5</option><option value="1 - 5 - 2 - 4 - 3">1–5–2–4–3</option></select></label></div>
    <div class="hv-2"><label>Temperature (°C)<input class="hv-in" id="hvTemp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label><label>Setpoint (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label></div>
-   <div class="hv-2"><label>Humidity (%)<input class="hv-in" id="hvHum" type="number" inputmode="decimal" step="0.1" min="0" max="100"></label><label>Compressor Status<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">Compressor 1 · ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)" hidden>Compressor 2 · ON</button></div></label></div>
+   <div class="hv-2"><label>Humidity (%)<input class="hv-in" id="hvHum" type="number" inputmode="decimal" step="0.1" min="0" max="100"></label><label>Compressor Status<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">COMP 1 · ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)" hidden>COMP 2 · ON</button></div></label></div>
    <label>Notes (optional)<textarea id="hvNote" maxlength="200"></textarea></label>
    <div class="hv-when"><span>Time: <b id="hvWhen">—</b></span><button type="button" onclick="hvEditTime()">change</button></div>
    <input class="hv-in" id="hvTime" type="datetime-local" style="display:none">
@@ -4501,7 +4507,7 @@ document.addEventListener('click', function(e){
     e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },3200);
   }
   function compressorCount(unit){ var m=String(unit||'').match(/(?:^|\D)([1-5])$/); return m&&(+m[1] <= 3)?2:1; }
-  function paintK(){ var b1=$('hvK1'), b2=$('hvK2'), dual=compressorCount($('hvUnit').value)===2; if(b1){ b1.classList.toggle('on',k1); b1.textContent='COM 1 · '+(k1?'ON':'OFF'); } if(b2){ b2.hidden=!dual; b2.classList.toggle('on',k2); b2.textContent='COM 2 · '+(k2?'ON':'OFF'); } }
+  function paintK(){ var b1=$('hvK1'), b2=$('hvK2'), dual=compressorCount($('hvUnit').value)===2; if(b1){ b1.classList.toggle('on',k1); b1.textContent='COMP 1 · '+(k1?'ON':'OFF'); } if(b2){ b2.hidden=!dual; b2.classList.toggle('on',k2); b2.textContent='COMP 2 · '+(k2?'ON':'OFF'); } }
   window.hvK=function(n){ if(n===2){ k2=!k2; } else { k1=!k1; } paintK(); };
   $('hvUnit').addEventListener('change',function(){ var l=latestFor(this.value); k1=l&&l.k1!=null?!!l.k1:true; k2=l&&l.k2!=null?!!l.k2:true; paintK(); });
   window.hvEditTime=function(){ var i=$('hvTime'); i.style.display=i.style.display==='none'?'block':'none'; if(i.style.display==='block'){ i.value=toInput(nowTs()); i.onchange=function(){ if(i.value){ customTs=new Date(i.value+':00+07:00').getTime(); $('hvWhen').textContent=fmt(customTs); paintShift(); } }; } else { customTs=null; $('hvWhen').textContent=fmt(Date.now()); paintShift(); } };
