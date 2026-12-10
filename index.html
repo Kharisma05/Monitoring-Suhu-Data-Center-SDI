@@ -4781,7 +4781,7 @@ document.addEventListener('click', function(e){
     curItems=items;
     items.forEach(function(i){
       var o=i.o, on=o.status==='on', old=Date.now()-o.ts>STALE;
-      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name; var hz=(!old&&o.temp!=null)?zoneOf(o.temp):''; if(hz==='warn'||hz==='crit') g.classList.add('pulse','hot-'+hz); if(!old) g.dataset.z=(hz==='warn'||hz==='crit')?hz:(on?'ok':'');
+      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name; var hz=(on&&!old&&o.temp!=null)?zoneOf(o.temp):''; if(on&&(hz==='warn'||hz==='crit')) g.classList.add('pulse','hot-'+hz); if(on&&!old) g.dataset.z=(hz==='warn'||hz==='crit')?hz:'ok';
       var l1=mk('line',{},'arh'), l2=mk('line',{},'arl'), poly=mk('polygon',{},'arp'), cb=mk('g',{},'cb'), rc=mk('rect',{rx:18},'cob');
       g.appendChild(l1); g.appendChild(l2); g.appendChild(poly); cb.appendChild(rc);
       var t1=mk('text',{},'cot'); t1.textContent=i.name.toUpperCase(); cb.appendChild(t1);
@@ -5987,20 +5987,26 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
 /* kartu suhu HVAC di peta: warna zona saat suhu di atas 25 derajat */
 .map-svg .hvco.hot-warn{--zc:var(--z-warn,#EAB308)}
 .map-svg .hvco.hot-crit{--zc:var(--z-crit,#ef4444)}
-/* kedip kartu peta: hanya angka dan tulisan; bingkai diam */
-.map-svg .co.pulse .cob{animation:none}
-.map-svg .co[data-z="ok"] .cot,.map-svg .co[data-z="ok"] .cov,.map-svg .co[data-z="ok"] .cos{animation:textSoft 3.2s ease-in-out infinite}
-.map-svg .co[data-z="cool"] .cot,.map-svg .co[data-z="cool"] .cov,.map-svg .co[data-z="cool"] .cos{animation:textSoft 3.2s ease-in-out infinite}
-.map-svg .co[data-z="warn"] .cot,.map-svg .co[data-z="warn"] .cov,.map-svg .co[data-z="warn"] .cos{animation:textMid 1.8s ease-in-out infinite}
-.map-svg .co[data-z="crit"] .cot,.map-svg .co[data-z="crit"] .cov,.map-svg .co[data-z="crit"] .cos{animation:textHard 0.9s ease-in-out infinite}
-@keyframes textSoft{0%,100%{opacity:1}50%{opacity:0.6}}
-@keyframes textMid{0%,100%{opacity:1}50%{opacity:0.4}}
-@keyframes textHard{0%,100%{opacity:1}50%{opacity:0.12}}
+/* kedip kartu peta: biru/hijau lembut, kuning sedang, merah tegas */
+.map-svg .co[data-z="ok"] .cob{animation:mapSoft 3.2s ease-in-out infinite}
+.map-svg .co[data-z="ok"] .cov{animation:tempSoft 3.2s ease-in-out infinite}
+.map-svg .co[data-z="cool"] .cob{animation:mapSoft 3.2s ease-in-out infinite}
+.map-svg .co[data-z="cool"] .cov{animation:tempSoft 3.2s ease-in-out infinite}
+.map-svg .co[data-z="warn"] .cob{animation:mapMid 1.8s ease-in-out infinite}
+.map-svg .co[data-z="warn"] .cov{animation:tempMid 1.8s ease-in-out infinite}
+.map-svg .co[data-z="crit"] .cob{animation:mapHard 0.9s ease-in-out infinite}
+.map-svg .co[data-z="crit"] .cov{animation:tempHard 0.9s ease-in-out infinite}
+@keyframes mapSoft{0%,100%{stroke-opacity:1}50%{stroke-opacity:0.55}}
+@keyframes tempSoft{0%,100%{opacity:1}50%{opacity:0.75}}
+@keyframes mapMid{0%,100%{stroke-opacity:1}50%{stroke-opacity:0.35}}
+@keyframes tempMid{0%,100%{opacity:1}50%{opacity:0.5}}
+@keyframes mapHard{0%,100%{stroke-opacity:1}50%{stroke-opacity:0.1}}
+@keyframes tempHard{0%,100%{opacity:1}50%{opacity:0.15}}
 @media (prefers-reduced-motion:reduce){
- html:not(.lite) .map-svg .co[data-z="ok"] .cot,html:not(.lite) .map-svg .co[data-z="ok"] .cov,html:not(.lite) .map-svg .co[data-z="ok"] .cos{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
- html:not(.lite) .map-svg .co[data-z="cool"] .cot,html:not(.lite) .map-svg .co[data-z="cool"] .cov,html:not(.lite) .map-svg .co[data-z="cool"] .cos{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
- html:not(.lite) .map-svg .co[data-z="warn"] .cot,html:not(.lite) .map-svg .co[data-z="warn"] .cov,html:not(.lite) .map-svg .co[data-z="warn"] .cos{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
- html:not(.lite) .map-svg .co[data-z="crit"] .cot,html:not(.lite) .map-svg .co[data-z="crit"] .cov,html:not(.lite) .map-svg .co[data-z="crit"] .cos{animation-duration:0.9s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="ok"] .cob,html:not(.lite) .map-svg .co[data-z="ok"] .cov{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="cool"] .cob,html:not(.lite) .map-svg .co[data-z="cool"] .cov{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="warn"] .cob,html:not(.lite) .map-svg .co[data-z="warn"] .cov{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="crit"] .cob,html:not(.lite) .map-svg .co[data-z="crit"] .cov{animation-duration:0.9s!important;animation-iteration-count:infinite!important}
 }
 /* menu di HP: panah kecil untuk memunculkan tombol tambahan */
 #dockMore{display:none}
@@ -6048,5 +6054,19 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
  }
 })();
 </script>
+<style id="hvac-map-text-blink-only-v2">
+/* HVAC map: bingkai tetap stabil; hanya tulisan/angka yang berkedip */
+.map-svg .hvco .cob{animation:none!important;}
+.map-svg .hvco[data-z] .cot,
+.map-svg .hvco[data-z] .cov,
+.map-svg .hvco[data-z] .cos{animation:hvacTextBlink 1.8s ease-in-out infinite!important;}
+/* Status OFF selalu abu-abu, tidak mengikuti zona suhu terakhir */
+.map-svg .hvco.off{--zc:#64748B!important;}
+.map-svg .hvco.off .cob{fill:color-mix(in srgb,#64748B 13%,var(--map-bg));stroke:#64748B;}
+.map-svg .hvco.off .arl{stroke:#64748B;}
+.map-svg .hvco.off .arp{fill:#64748B;}
+.map-svg .hvco.off .cos{fill:#94A3B8;}
+@keyframes hvacTextBlink{0%,100%{opacity:1}50%{opacity:.48}}
+</style>
 </body>
 </html>
