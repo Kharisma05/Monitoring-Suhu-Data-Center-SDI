@@ -3068,7 +3068,7 @@ function selectLogTab(rack) {
       l.style.fill=P[4];
       document.getElementById('mapT'+r.id).textContent = fresh ? t.toFixed(1)+' °C' : '-- °C';
       document.getElementById('mapS'+r.id).textContent = P[2];
-      c.classList.toggle('pulse', z==='crit');
+      c.classList.toggle('pulse', z==='crit'||z==='warn'); c.dataset.z=(z==='off'||z==='wait')?'':z;
     });
     var u=document.getElementById('mapUpd');
     if(u) u.textContent = newest ? 'Last synced '+hms(newest) : 'menunggu data…';
@@ -4781,7 +4781,7 @@ document.addEventListener('click', function(e){
     curItems=items;
     items.forEach(function(i){
       var o=i.o, on=o.status==='on', old=Date.now()-o.ts>STALE;
-      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name;
+      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name; var hz=(!old&&o.temp!=null)?zoneOf(o.temp):''; if(hz==='warn'||hz==='crit') g.classList.add('pulse','hot-'+hz); if(!old) g.dataset.z=(hz==='warn'||hz==='crit')?hz:(on?'ok':'');
       var l1=mk('line',{},'arh'), l2=mk('line',{},'arl'), poly=mk('polygon',{},'arp'), cb=mk('g',{},'cb'), rc=mk('rect',{rx:18},'cob');
       g.appendChild(l1); g.appendChild(l2); g.appendChild(poly); cb.appendChild(rc);
       var t1=mk('text',{},'cot'); t1.textContent=i.name.toUpperCase(); cb.appendChild(t1);
@@ -5973,23 +5973,51 @@ html.sk-trans,html.sk-trans *,html.sk-trans *::before,html.sk-trans *::after{tra
 })();
 </script>
 <style id="lite-css">
-/* ===== MODE RINGAN: animasi & efek kaca dimatikan; tanda alarm tetap berkedip pelan ===== */
+/* ===== PERFORMANCE MODE: animasi & efek kaca dimatikan; tanda alarm tetap berkedip pelan ===== */
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .fx-glow,html.lite .fx-scan,html.lite .lg-scan{display:none!important}
 html.lite .sidebar,html.lite .fx-pal-box,html.lite .sk-drawer{background:var(--fx-solid,var(--bg-color))!important}
 #liteToggle[aria-pressed="true"]{color:var(--fx-accent,#38BDF8);border-color:var(--fx-accent,#38BDF8)}
 html.lite.lite-blink .dot-icon.offline-circle,html.lite.lite-blink .dot-icon.offline-exclaim{box-shadow:0 0 0 4px color-mix(in srgb,var(--z-crit,#ef4444) 45%,transparent)!important}
 html.lite.lite-blink .notification-type.emergency{opacity:.55}
-html.lite.lite-blink .map-svg .co.pulse .cob{stroke-opacity:.35}
-html.lite.lite-blink .map-svg .co.pulse .cov{opacity:.25}
 html.lite #alertPopUpBox[style*="alertPulse"]{outline:6px solid transparent;outline-offset:3px}
 html.lite.lite-blink #alertPopUpBox[style*="alertPulse"]{outline-color:var(--accent-red,#ef4444)}
 html.lite.lite-blink #alertPopUpBox[style*="alertPulse"][style*="accent-orange"]{outline-color:var(--accent-orange,#f59e0b)}
+html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--lg1)}
+/* kartu suhu HVAC di peta: warna zona saat suhu di atas 25 derajat */
+.map-svg .hvco.hot-warn{--zc:var(--z-warn,#EAB308)}
+.map-svg .hvco.hot-crit{--zc:var(--z-crit,#ef4444)}
+/* kedip kartu peta: hanya angka dan tulisan; bingkai diam */
+.map-svg .co.pulse .cob{animation:none}
+.map-svg .co[data-z="ok"] .cot,.map-svg .co[data-z="ok"] .cov,.map-svg .co[data-z="ok"] .cos{animation:textSoft 3.2s ease-in-out infinite}
+.map-svg .co[data-z="cool"] .cot,.map-svg .co[data-z="cool"] .cov,.map-svg .co[data-z="cool"] .cos{animation:textSoft 3.2s ease-in-out infinite}
+.map-svg .co[data-z="warn"] .cot,.map-svg .co[data-z="warn"] .cov,.map-svg .co[data-z="warn"] .cos{animation:textMid 1.8s ease-in-out infinite}
+.map-svg .co[data-z="crit"] .cot,.map-svg .co[data-z="crit"] .cov,.map-svg .co[data-z="crit"] .cos{animation:textHard 0.9s ease-in-out infinite}
+@keyframes textSoft{0%,100%{opacity:1}50%{opacity:0.6}}
+@keyframes textMid{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes textHard{0%,100%{opacity:1}50%{opacity:0.12}}
+@media (prefers-reduced-motion:reduce){
+ html:not(.lite) .map-svg .co[data-z="ok"] .cot,html:not(.lite) .map-svg .co[data-z="ok"] .cov,html:not(.lite) .map-svg .co[data-z="ok"] .cos{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="cool"] .cot,html:not(.lite) .map-svg .co[data-z="cool"] .cov,html:not(.lite) .map-svg .co[data-z="cool"] .cos{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="warn"] .cot,html:not(.lite) .map-svg .co[data-z="warn"] .cov,html:not(.lite) .map-svg .co[data-z="warn"] .cos{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="crit"] .cot,html:not(.lite) .map-svg .co[data-z="crit"] .cov,html:not(.lite) .map-svg .co[data-z="crit"] .cos{animation-duration:0.9s!important;animation-iteration-count:infinite!important}
+}
+/* menu di HP: panah kecil untuk memunculkan tombol tambahan */
+#dockMore{display:none}
+@media (max-width:480px){
+ .sidebar{width:max-content}
+ #dockMore{display:grid;place-items:center;flex:none;width:22px;height:42px;padding:0;border:0;background:none;color:var(--text-main);font-size:13px;cursor:pointer}
+ #dockMore i{transition:transform .2s}
+ .sidebar.dock-open #dockMore i{transform:rotate(180deg)}
+ .sidebar.dock-open .fx-dock-btn{display:grid;position:absolute;bottom:calc(100% + 10px);right:56px;background:var(--fx-solid)}
+ .sidebar.dock-open #liteToggle{right:6px}
+}
+@media (max-width:400px){.side-nav a{width:32px!important}.theme-switch{width:36px!important;height:36px!important}}
 </style>
 <script id="lite-js">
 (function(){
- var KEY='dcsdi-lite', root=document.documentElement, timer=null, btn=null;
- var ALARM='.dot-icon.offline-circle,.dot-icon.offline-exclaim,.notification-type.emergency,.map-svg .co.pulse,#alertPopUp[style*="flex"]';
+ var root=document.documentElement, timer=null, btn=null;
+ var ALARM='.dot-icon.offline-circle,.dot-icon.offline-exclaim,.notification-type.emergency,#alertPopUp[style*="flex"]';
  function blink(){
   if(document.hidden) return;
   if(root.classList.contains('lite-blink')) root.classList.remove('lite-blink');
@@ -5998,19 +6026,26 @@ html.lite.lite-blink #alertPopUpBox[style*="alertPulse"][style*="accent-orange"]
  function set(on){
   root.classList.toggle('lite',on); root.classList.remove('lite-blink');
   clearInterval(timer); timer=on?setInterval(blink,800):null;
-  if(btn){ btn.setAttribute('aria-pressed',on?'true':'false'); btn.title=on?'Mode Ringan: AKTIF (klik untuk mematikan)':'Mode Ringan: mati (klik untuk menyalakan)'; }
-  try{ localStorage.setItem(KEY,on?'1':'0'); }catch(e){}
+  if(btn){ btn.setAttribute('aria-pressed',on?'true':'false'); btn.title=on?'Performance Mode: ON (klik untuk mematikan)':'Performance Mode: OFF (klik untuk menyalakan)'; }
  }
  function toggle(){ set(!root.classList.contains('lite')); }
  var theme=document.getElementById('themeToggle');
  if(theme){
   btn=document.createElement('button'); btn.type='button'; btn.id='liteToggle'; btn.className='fx-dock-btn';
-  btn.setAttribute('aria-label','Mode Ringan'); btn.innerHTML='<i class="fa-solid fa-feather"></i>';
+  btn.setAttribute('aria-label','Performance Mode'); btn.innerHTML='<i class="fa-solid fa-feather"></i>';
   btn.addEventListener('click',toggle); theme.insertAdjacentElement('beforebegin',btn);
  }
- if(window.__fxCmds) window.__fxCmds.push(['Aksi','Mode Ringan (nyala / mati)','fa-feather',toggle]);
- var saved=null; try{ saved=localStorage.getItem(KEY); }catch(e){}
- set(saved==='1');
+ if(window.__fxCmds) window.__fxCmds.push(['Aksi','Performance Mode (on / off)','fa-feather',toggle]);
+ set(false);
+ var dock=document.querySelector('.sidebar');
+ if(dock){
+  var more=document.createElement('button'); more.type='button'; more.id='dockMore';
+  more.setAttribute('aria-label','Menu tambahan'); more.setAttribute('aria-expanded','false'); more.innerHTML='<i class="fa-solid fa-chevron-up"></i>';
+  dock.appendChild(more);
+  var openMore=function(on){ dock.classList.toggle('dock-open',on); more.setAttribute('aria-expanded',on?'true':'false'); };
+  more.addEventListener('click',function(){ openMore(!dock.classList.contains('dock-open')); });
+  document.addEventListener('click',function(e){ if(!more.contains(e.target)) openMore(false); });
+ }
 })();
 </script>
 </body>
