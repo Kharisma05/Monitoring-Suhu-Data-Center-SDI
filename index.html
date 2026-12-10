@@ -436,6 +436,31 @@ html[data-theme="dark"] .map-svg [data-key][style*="fill"]{fill-opacity:.4;strok
 /* ===== lantai Basement + overlay EDIT GARIS ===== */
 .map-panel.floor-basement .map-svg > g.co,.map-panel.floor-basement .map-svg rect.sl.hot,.map-panel.floor-basement .map-svg text.slt,.map-panel.floor-basement .map-svg .mlbl-layer,.map-panel.floor-basement #hvMapLayer,.map-panel.floor-basement #hvacBtn{display:none !important}
 .map-panel.floor-basement .map-svg rect.cg{stroke:#0B0F19 !important;stroke-width:6 !important}
+/* Basement: kotak berwarna dibuat solid dan tegas, setara keterbacaan HVAC 6 */
+.map-panel.floor-basement .map-svg #mapBoxes rect[data-key]{
+  fill-opacity:1 !important;
+  stroke-opacity:1 !important;
+  opacity:1 !important;
+  filter:drop-shadow(0 0 4px rgba(56,189,248,.18));
+}
+.map-panel.floor-basement .map-svg #mapBoxes rect.cg{
+  stroke:#4FA3E0 !important;
+  stroke-width:4 !important;
+}
+.map-panel.floor-basement .map-svg #mapBoxes rect.nr{
+  stroke:#38BDF8 !important;
+  stroke-width:4 !important;
+}
+.map-panel.floor-basement .map-svg #mapBoxes rect.d1,
+.map-panel.floor-basement .map-svg #mapBoxes rect.d2,
+.map-panel.floor-basement .map-svg #mapBoxes rect.d3{
+  stroke-opacity:1 !important;
+}
+.map-panel.floor-basement .map-svg .bx-layer text.bx-name{
+  opacity:1 !important;
+  font-weight:800;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.75));
+}
 .map-panel.floor-basement [data-act="rot"],.map-panel.floor-basement [data-act="txt"],.map-panel.floor-basement [data-act="del"],.map-panel.floor-basement [data-act="addsensor"],.map-panel.floor-basement [data-act="delsensor"],.map-panel.floor-basement [data-act="copy-desk"],.map-panel.floor-basement [data-bact="addrack"],.map-panel.floor-basement [data-bact="plus"],.map-panel.floor-basement [data-bact="minus"]{display:none !important}
 .map-panel.floor-basement #mapEditBar .map-edit-info{display:none}
 #mapFloorBtn[aria-pressed="true"]{color:var(--fx-accent);border-color:var(--fx-border-hi);background:color-mix(in srgb,var(--fx-accent) 14%,transparent)}
