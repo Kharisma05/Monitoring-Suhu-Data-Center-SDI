@@ -1836,7 +1836,7 @@ function checkDeviceStatus() {
             ind.innerHTML = `<span class='dot-icon'>●</span> RACK ${r.label} ONLINE`;
             ind.classList.remove('offline');
             ind.style.color = ''; ind.style.borderColor = ''; ind.style.borderTopColor = ''; ind.style.background = ''; ind.style.boxShadow = '';
-            cards.forEach(c => { c.classList.remove('device-offline'); c.classList.remove('glow-red'); });
+            cards.forEach(c => { c.classList.remove('device-offline'); const st = document.getElementById(`status-${r.label}`); c.classList.toggle('glow-red', !!st && st.textContent === 'CRITICAL'); });
         }
     });
     updateTabTitle();
@@ -5970,6 +5970,47 @@ html.sk-trans,html.sk-trans *,html.sk-trans *::before,html.sk-trans *::after{tra
   rotSetup(); paint();
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<style id="lite-css">
+/* ===== MODE RINGAN: animasi & efek kaca dimatikan; tanda alarm tetap berkedip pelan ===== */
+html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite .fx-glow,html.lite .fx-scan,html.lite .lg-scan{display:none!important}
+html.lite .sidebar,html.lite .fx-pal-box,html.lite .sk-drawer{background:var(--fx-solid,var(--bg-color))!important}
+#liteToggle[aria-pressed="true"]{color:var(--fx-accent,#38BDF8);border-color:var(--fx-accent,#38BDF8)}
+html.lite.lite-blink .dot-icon.offline-circle,html.lite.lite-blink .dot-icon.offline-exclaim{box-shadow:0 0 0 4px color-mix(in srgb,var(--z-crit,#ef4444) 45%,transparent)!important}
+html.lite.lite-blink .notification-type.emergency{opacity:.55}
+html.lite.lite-blink .map-svg .co.pulse .cob{stroke-opacity:.35}
+html.lite.lite-blink .map-svg .co.pulse .cov{opacity:.25}
+html.lite #alertPopUpBox[style*="alertPulse"]{outline:6px solid transparent;outline-offset:3px}
+html.lite.lite-blink #alertPopUpBox[style*="alertPulse"]{outline-color:var(--accent-red,#ef4444)}
+html.lite.lite-blink #alertPopUpBox[style*="alertPulse"][style*="accent-orange"]{outline-color:var(--accent-orange,#f59e0b)}
+</style>
+<script id="lite-js">
+(function(){
+ var KEY='dcsdi-lite', root=document.documentElement, timer=null, btn=null;
+ var ALARM='.dot-icon.offline-circle,.dot-icon.offline-exclaim,.notification-type.emergency,.map-svg .co.pulse,#alertPopUp[style*="flex"]';
+ function blink(){
+  if(document.hidden) return;
+  if(root.classList.contains('lite-blink')) root.classList.remove('lite-blink');
+  else if(document.querySelector(ALARM)) root.classList.add('lite-blink');
+ }
+ function set(on){
+  root.classList.toggle('lite',on); root.classList.remove('lite-blink');
+  clearInterval(timer); timer=on?setInterval(blink,800):null;
+  if(btn){ btn.setAttribute('aria-pressed',on?'true':'false'); btn.title=on?'Mode Ringan: AKTIF (klik untuk mematikan)':'Mode Ringan: mati (klik untuk menyalakan)'; }
+  try{ localStorage.setItem(KEY,on?'1':'0'); }catch(e){}
+ }
+ function toggle(){ set(!root.classList.contains('lite')); }
+ var theme=document.getElementById('themeToggle');
+ if(theme){
+  btn=document.createElement('button'); btn.type='button'; btn.id='liteToggle'; btn.className='fx-dock-btn';
+  btn.setAttribute('aria-label','Mode Ringan'); btn.innerHTML='<i class="fa-solid fa-feather"></i>';
+  btn.addEventListener('click',toggle); theme.insertAdjacentElement('beforebegin',btn);
+ }
+ if(window.__fxCmds) window.__fxCmds.push(['Aksi','Mode Ringan (nyala / mati)','fa-feather',toggle]);
+ var saved=null; try{ saved=localStorage.getItem(KEY); }catch(e){}
+ set(saved==='1');
 })();
 </script>
 </body>
