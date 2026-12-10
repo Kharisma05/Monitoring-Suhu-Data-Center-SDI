@@ -454,7 +454,10 @@ html[data-theme="dark"] .map-svg [data-key][style*="fill"]{fill-opacity:.4;strok
 .map-panel.floor-basement .map-svg #mapBoxes rect.d1,
 .map-panel.floor-basement .map-svg #mapBoxes rect.d2,
 .map-panel.floor-basement .map-svg #mapBoxes rect.d3{
+  /* Pintu tetap tembus pandang; hanya garis tepinya yang dibuat tegas. */
+  fill-opacity:.4 !important;
   stroke-opacity:1 !important;
+  filter:none !important;
 }
 .map-panel.floor-basement .map-svg .bx-layer text.bx-name{
   opacity:1 !important;
