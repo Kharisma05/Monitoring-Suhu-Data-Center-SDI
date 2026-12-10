@@ -6068,5 +6068,30 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
 .map-svg .hvco.off .cos{fill:#94A3B8;}
 @keyframes hvacTextBlink{0%,100%{opacity:1}50%{opacity:.48}}
 </style>
+
+<style id="hvac-lite-performance-fix">
+/* PERFORMANCE MODE: hentikan seluruh gerakan/efek pada callout suhu rack dan HVAC.
+   Berlaku hanya saat Performance Mode (html.lite) aktif. */
+html.lite .map-svg g.co,
+html.lite .map-svg g.co .cob,
+html.lite .map-svg g.co .cot,
+html.lite .map-svg g.co .cov,
+html.lite .map-svg g.co .cos,
+html.lite .map-svg g.co .arh,
+html.lite .map-svg g.co .arl,
+html.lite .map-svg g.co .arp,
+html.lite .map-svg g.co *::before,
+html.lite .map-svg g.co *::after {
+  animation: none !important;
+  transition: none !important;
+  filter: none !important;
+  will-change: auto !important;
+}
+/* Ikon pada tombol LOG HVAC tidak berputar lagi, termasuk saat unit sedang ON. */
+#hvacBtn .hv-spin,
+#hvFan.hv-spin {
+  animation: none !important;
+}
+</style>
 </body>
 </html>
