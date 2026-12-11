@@ -5981,7 +5981,10 @@ html.sk-trans,html.sk-trans *,html.sk-trans *::before,html.sk-trans *::after{tra
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .fx-glow,html.lite .fx-scan,html.lite .lg-scan{display:none!important}
 html.lite .sidebar,html.lite .fx-pal-box,html.lite .sk-drawer{background:var(--fx-solid,var(--bg-color))!important}
-#liteToggle[aria-pressed="true"]{color:var(--fx-accent,#38BDF8);border-color:var(--fx-accent,#38BDF8)}
+.side-nav a.nav-lite{cursor:pointer}
+.side-nav a.nav-lite i{color:var(--lg3,#B15CF0)}
+.side-nav a.nav-lite[aria-pressed="true"],.side-nav a.nav-lite[aria-pressed="true"] i{color:var(--z-ok,#22C55E)}
+.side-nav a.nav-lite[aria-pressed="true"]{border-color:color-mix(in srgb,var(--z-ok,#22C55E) 55%,transparent);background:color-mix(in srgb,var(--z-ok,#22C55E) 16%,transparent)}
 html.lite.lite-blink .dot-icon.offline-circle,html.lite.lite-blink .dot-icon.offline-exclaim{box-shadow:0 0 0 4px color-mix(in srgb,var(--z-crit,#ef4444) 45%,transparent)!important}
 html.lite.lite-blink .notification-type.emergency{opacity:.55}
 html.lite #alertPopUpBox[style*="alertPulse"]{outline:6px solid transparent;outline-offset:3px}
@@ -6014,9 +6017,14 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
  #dockMore i{transition:transform .2s}
  .sidebar.dock-open #dockMore i{transform:rotate(180deg)}
  .sidebar.dock-open .fx-dock-btn{display:grid;position:absolute;bottom:calc(100% + 10px);right:56px;background:var(--fx-solid)}
- .sidebar.dock-open #liteToggle{right:6px}
+ .sidebar.dock-open .fx-dock-btn.nav-storage{right:6px}
 }
 @media (max-width:400px){.side-nav a{width:32px!important}.theme-switch{width:36px!important;height:36px!important}}
+/* layar sentuh: efek "terangkat" tidak boleh tertinggal setelah diketuk */
+@media (hover:none){
+ .sidebar .side-nav a:hover,.sidebar .fx-dock-btn:hover,.sidebar .theme-switch:hover{transform:none}
+ .sidebar .side-nav a:hover:not(.active):not([aria-pressed="true"]){background:transparent;border-color:transparent}
+}
 </style>
 <script id="lite-js">
 (function(){
@@ -6038,11 +6046,17 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
   if(e.detail){ if(!root.classList.contains('lite')){ set(true); auto=true; } }
   else if(auto){ auto=false; set(false); }
  });
- var theme=document.getElementById('themeToggle');
- if(theme){
-  btn=document.createElement('button'); btn.type='button'; btn.id='liteToggle'; btn.className='fx-dock-btn';
-  btn.setAttribute('aria-label','Performance Mode'); btn.innerHTML='<i class="fa-solid fa-feather"></i>';
-  btn.addEventListener('click',toggle); theme.insertAdjacentElement('beforebegin',btn);
+ // tombol Performance Mode menempati posisi Storage di menu; Storage pindah ke tempat tombol sayap
+ var theme=document.getElementById('themeToggle'), sto=document.querySelector('.side-nav a.nav-storage');
+ if(theme&&sto){
+  btn=document.createElement('a'); btn.id='liteToggle'; btn.className='nav-lite'; btn.tabIndex=0; btn.setAttribute('role','button');
+  btn.setAttribute('aria-label','Performance Mode'); btn.innerHTML='<i class="fa-solid fa-feather"></i>Perf';
+  btn.addEventListener('click',toggle);
+  btn.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
+  sto.replaceWith(btn);
+  sto.className='fx-dock-btn nav-storage'; sto.innerHTML='<i class="fa-solid fa-database"></i>';
+  sto.title='Firebase Storage'; sto.setAttribute('aria-label','Firebase Storage');
+  theme.insertAdjacentElement('beforebegin',sto);
  }
  if(window.__fxCmds) window.__fxCmds.push(['Aksi','Performance Mode (on / off)','fa-feather',toggle]);
  set(false);
