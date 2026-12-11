@@ -3873,6 +3873,18 @@ function selectLogTab(rack) {
     if(b.arc==='A') return 'M'+f(x+8)+','+f(y+h-8)+' A'+f(w-16)+','+f(h-16)+' 0 0 1 '+f(x+w-8)+','+f(y+8);
     return 'M'+f(x+w-8)+','+f(y+h-8)+' A'+f(w-16)+','+f(h-16)+' 0 0 0 '+f(x+8)+','+f(y+8);
   }
+  function inRoom(d){ var r=boxes.o30; return !!r && d.x+d.w/2>r.x && d.x+d.w/2<r.x+r.w && d.y+d.h/2>r.y && d.y+d.h/2<r.y+r.h; }
+  function drawDoorSwing(b){
+    var base=CUR_FLOOR==='basement';
+    if(base && inRoom(b)){ /* pintu di kotak besar: merah, transparan, arah dibalik */
+      g.lastChild.setAttribute('style','fill:#FF9A92;fill-opacity:.45;stroke:#8B1A1A');
+      g.appendChild(el('path',{d:arcPath({x:b.x,y:b.y,w:b.w,h:b.h,arc:'A'})},'dw'));
+    } else if(base && b.cls==='d1'){ /* Front Door: dua daun, ukuran kotak tetap */
+      var L=b.x+8, R=b.x+b.w-8, M=b.x+b.w/2, T=b.y+8, B=b.y+b.h-8, rx=f((b.w-16)/2), ry=f(b.h-16);
+      g.appendChild(el('path',{d:'M'+f(L)+','+f(B)+' L'+f(L)+','+f(T)+' A'+rx+','+ry+' 0 0 1 '+f(M)+','+f(B)},'dw'));
+      g.appendChild(el('path',{d:'M'+f(R)+','+f(B)+' L'+f(R)+','+f(T)+' A'+rx+','+ry+' 0 0 0 '+f(M)+','+f(B)},'dw'));
+    } else g.appendChild(el('path',{d:arcPath(b)},'dw'));
+  }
   function drawBox(id){
     var b=boxes[id]; if(!b) return;
     if(b.c==='rk'){
@@ -3885,7 +3897,7 @@ function selectLogTab(rack) {
       }
     } else if(b.c==='d'){
       g.appendChild(el('rect',{'data-key':id,x:f(b.x),y:f(b.y),width:f(b.w),height:f(b.h),rx:8,style:'fill:'+(b.color||b.fill)+';stroke:'+b.stroke},b.cls+ovlCls(id)));
-      g.appendChild(el('path',{d:arcPath(b)},'dw'));
+      drawDoorSwing(b);
       g.appendChild(el('line',{x1:f(b.x+8),y1:f(b.y+b.h-8),x2:f(b.x+b.w-8),y2:f(b.y+b.h-8)},'dl'));
     } else {
       var bxA={'data-key':id,x:f(b.x),y:f(b.y),width:f(b.w),height:f(b.h),rx:(b.c==='cg'?12:7)}; if(b.color) bxA.style='fill:'+b.color;
@@ -3902,10 +3914,22 @@ function selectLogTab(rack) {
       g.appendChild(el('rect',{x:f(sb.x+sb.w-9),y:f(sb.y+sb.h-9),width:18,height:18,rx:4},'bh'));
     }
   }
+  function drawRoomDoor(){
+    var r=boxes.o30; if(!r) return;
+    var has=Object.keys(boxes).some(function(k){ var d=boxes[k]; return d.c==='d' && d.x+d.w/2>r.x && d.x+d.w/2<r.x+r.w && d.y+d.h/2>r.y && d.y+d.h/2<r.y+r.h; });
+    if(has) return; /* sudah ada pintu di kotak itu */
+    var b={w:66, h:54, arc:'A'}; b.x=r.x+r.w*0.77-b.w/2; b.y=r.y+r.h*0.76-b.h/2;
+    g.appendChild(el('rect',{x:f(b.x),y:f(b.y),width:b.w,height:b.h,rx:8,style:'fill:#FF9A92;fill-opacity:.45;stroke:#8B1A1A;stroke-width:3'},'pm-door'));
+    g.appendChild(el('path',{d:arcPath(b)},'dw pm-door'));
+    g.appendChild(el('line',{x1:f(b.x+8),y1:f(b.y+b.h-8),x2:f(b.x+b.w-8),y2:f(b.y+b.h-8)},'dl pm-door'));
+  }
   function renderBoxes(){
     while(g.firstChild) g.removeChild(g.firstChild);
     computeOverlaps();
-    Object.keys(boxes).forEach(drawBox);
+    var ids=Object.keys(boxes);
+    if(CUR_FLOOR==='basement') ids.sort(function(a,b){ return (boxes[a].c==='d')-(boxes[b].c==='d'); }); /* pintu digambar paling atas */
+    ids.forEach(drawBox);
+    if(CUR_FLOOR==='basement') drawRoomDoor();
     applySel(); updateBoxBar();
     document.dispatchEvent(new Event('mapBoxesChanged'));
   }
@@ -6031,6 +6055,9 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
 }
 /* ikon >_ disamakan warnanya dengan kipas */
 .sidebar .fx-dock-btn .fa-terminal{color:var(--lg3,#B15CF0)}
+/* basement: kotak tidak transparan */
+html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-opacity:1!important;opacity:1!important}
+.map-svg .pm-door{pointer-events:none}
 </style>
 <script id="lite-js">
 (function(){
