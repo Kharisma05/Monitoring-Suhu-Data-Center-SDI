@@ -436,34 +436,6 @@ html[data-theme="dark"] .map-svg [data-key][style*="fill"]{fill-opacity:.4;strok
 /* ===== lantai Basement + overlay EDIT GARIS ===== */
 .map-panel.floor-basement .map-svg > g.co,.map-panel.floor-basement .map-svg rect.sl.hot,.map-panel.floor-basement .map-svg text.slt,.map-panel.floor-basement .map-svg .mlbl-layer,.map-panel.floor-basement #hvMapLayer,.map-panel.floor-basement #hvacBtn{display:none !important}
 .map-panel.floor-basement .map-svg rect.cg{stroke:#0B0F19 !important;stroke-width:6 !important}
-/* Basement: kotak berwarna dibuat solid dan tegas, setara keterbacaan HVAC 6 */
-.map-panel.floor-basement .map-svg #mapBoxes rect[data-key]{
-  fill-opacity:1 !important;
-  stroke-opacity:1 !important;
-  opacity:1 !important;
-  filter:drop-shadow(0 0 4px rgba(56,189,248,.18));
-}
-.map-panel.floor-basement .map-svg #mapBoxes rect.cg{
-  stroke:#4FA3E0 !important;
-  stroke-width:4 !important;
-}
-.map-panel.floor-basement .map-svg #mapBoxes rect.nr{
-  stroke:#38BDF8 !important;
-  stroke-width:4 !important;
-}
-.map-panel.floor-basement .map-svg #mapBoxes rect.d1,
-.map-panel.floor-basement .map-svg #mapBoxes rect.d2,
-.map-panel.floor-basement .map-svg #mapBoxes rect.d3{
-  /* Pintu tetap tembus pandang; hanya garis tepinya yang dibuat tegas. */
-  fill-opacity:.4 !important;
-  stroke-opacity:1 !important;
-  filter:none !important;
-}
-.map-panel.floor-basement .map-svg .bx-layer text.bx-name{
-  opacity:1 !important;
-  font-weight:800;
-  filter:drop-shadow(0 1px 2px rgba(0,0,0,.75));
-}
 .map-panel.floor-basement [data-act="rot"],.map-panel.floor-basement [data-act="txt"],.map-panel.floor-basement [data-act="del"],.map-panel.floor-basement [data-act="addsensor"],.map-panel.floor-basement [data-act="delsensor"],.map-panel.floor-basement [data-act="copy-desk"],.map-panel.floor-basement [data-bact="addrack"],.map-panel.floor-basement [data-bact="plus"],.map-panel.floor-basement [data-bact="minus"]{display:none !important}
 .map-panel.floor-basement #mapEditBar .map-edit-info{display:none}
 #mapFloorBtn[aria-pressed="true"]{color:var(--fx-accent);border-color:var(--fx-border-hi);background:color-mix(in srgb,var(--fx-accent) 14%,transparent)}
@@ -961,7 +933,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <a href="#hvac" class="nav-hvac" onclick="event.preventDefault();openHvac()" title="HVAC Log"><i class="fa-solid fa-fan"></i>HVAC</a>
   <a href="#storage" class="nav-storage" onclick="event.preventDefault();stInfoOpen()" title="Penyimpanan Firebase"><i class="fa-solid fa-database"></i>Storage</a>
  </nav>
- <button type="button" class="theme-switch" id="themeToggle" onclick="toggleTheme()" aria-label="Ganti tema" title="Ganti tema" aria-pressed="false"><span class="ts-knob"><svg class="ts-moon" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ts-sun" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span></button>
+ <button type="button" class="theme-switch" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle Theme" title="Toggle Theme" aria-pressed="false"><span class="ts-knob"><svg class="ts-moon" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ts-sun" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span></button>
 
  <div class="side-status">
   <b>SYSTEM</b>
@@ -1742,6 +1714,7 @@ function evaluateTemperatureTrend(rackId, currentTemp) {
 }
 
 function sendBrowserNotification(rackId, temp, alertLevel) {
+    return; // notifikasi browser dimatikan atas permintaan; hapus baris ini untuk menyalakan lagi
     if (!('Notification' in window)) return;
     if (Notification.permission === 'granted') triggerNotificationDisplay(rackId, temp, alertLevel);
     else if (Notification.permission !== 'denied') {
@@ -2429,6 +2402,7 @@ function applyPipOrientation() {
 function setPipOrientation(ori) { pipOrientation = ori; applyPipOrientation(); }
 
 function notifyThermal(rackId, temp, status) {
+    return; // notifikasi browser dimatikan atas permintaan; hapus baris ini untuk menyalakan lagi
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     if (!document.hidden && document.hasFocus()) return;
     try {
@@ -2575,6 +2549,7 @@ async function togglePiPWidget() {
 
         ['resize','mousemove','pointerdown','pointerup'].forEach(ev => pipWindow.addEventListener(ev, enforcePipMinSize));
         pipWindow.addEventListener('pagehide', () => {
+            document.dispatchEvent(new CustomEvent('dcsdi-overlay', { detail: false }));
             if (pipClockInterval) { clearInterval(pipClockInterval); pipClockInterval = null; }
             pipWindow = null;
             const s = document.getElementById('pipStatusText');
@@ -2586,12 +2561,13 @@ async function togglePiPWidget() {
         });
         const s = document.getElementById('pipStatusText');
         if (s) { s.innerText = 'ON'; s.style.color = 'var(--accent-green)'; }
+        document.dispatchEvent(new CustomEvent('dcsdi-overlay', { detail: true }));
         const btn = document.getElementById('pipToggleBtn');
         if (btn) { btn.style.borderColor = 'rgba(16,185,129,0.5)'; btn.style.borderTopColor = 'rgba(16,185,129,0.8)'; }
         const icon = document.getElementById('pipIcon');
         if (icon) icon.style.color = 'var(--accent-green)';
 
-        if ('Notification' in window && Notification.permission === 'default') {
+        if (false) { // izin notifikasi tidak diminta lagi
             try { Notification.requestPermission(); } catch(e) {}
         }
         applyPipMode();
@@ -2986,7 +2962,7 @@ db.ref('.info/connected').on('value', s => {
 
 checkDeviceStatus();
 updateTabTitle();
-if ('Notification' in window && Notification.permission === 'default') {
+if (false) { // izin notifikasi tidak diminta lagi
     try { Notification.requestPermission(); } catch(e) {}
 }
 window.addEventListener('resize', () => syncPiPWidget());
@@ -4388,7 +4364,7 @@ document.addEventListener('click', function(e){
   ['Navigasi','Tren suhu','fa-chart-line',function(){go('trends')}],
   ['Navigasi','Insiden','fa-bell',function(){go('incidents')}],
   ['Navigasi','Log aktivitas','fa-list',function(){go('activity')}],
-  ['Aksi','Ganti tema gelap / terang','fa-circle-half-stroke',function(){window.toggleTheme&&toggleTheme()}],
+  ['Aksi','Toggle Theme (Dark / Light)','fa-circle-half-stroke',function(){window.toggleTheme&&toggleTheme()}],
   ['Aksi','Nyalakan / matikan suara alarm','fa-volume-high',function(){window.toggleAudio&&toggleAudio()}],
   ['Aksi','Widget mengambang (PiP)','fa-window-restore',function(){window.togglePiPWidget&&togglePiPWidget()}],
   ['Aksi','Skin (ganti tampilan)','fa-palette',function(){window.openSkins&&openSkins()}],
@@ -4400,7 +4376,7 @@ document.addEventListener('click', function(e){
   ['Riwayat','Riwayat Rack 139','fa-clock-rotate-left',function(){window.openModal&&openModal('rack_139')}]
  ];
  function go(id){var e=$(id); if(e) e.scrollIntoView({behavior:'smooth',block:'start'});}
- var pal=document.createElement('div'); pal.className='fx-pal'; pal.setAttribute('role','dialog'); pal.setAttribute('aria-label','Palet perintah');
+ var pal=document.createElement('div'); pal.className='fx-pal'; pal.setAttribute('role','dialog'); pal.setAttribute('aria-label','Command Palette');
  pal.innerHTML='<div class="fx-pal-box"><div class="fx-pal-in"><i class="fa-solid fa-magnifying-glass"></i><input type="text" placeholder="Ketik perintah atau tujuan…" aria-label="Cari perintah" autocomplete="off" spellcheck="false"><kbd>ESC</kbd></div><div class="fx-pal-list"></div><div class="fx-pal-ft"><span>↑↓ pilih</span><span>↵ jalankan</span><span>/ atau Ctrl+K buka</span></div></div>';
  document.body.appendChild(pal);
  var inp=pal.querySelector('input'), list=pal.querySelector('.fx-pal-list'), sel=0, vis=[];
@@ -4436,7 +4412,7 @@ document.addEventListener('click', function(e){
  /* tombol pembuka di dock */
  if(dock){
   var sep=document.createElement('i'); sep.className='fx-dock-sep';
-  var b=document.createElement('button'); b.type='button'; b.className='fx-dock-btn'; b.title='Palet perintah (/ atau Ctrl+K)'; b.setAttribute('aria-label','Buka palet perintah'); b.innerHTML='<i class="fa-solid fa-terminal"></i>';
+  var b=document.createElement('button'); b.type='button'; b.className='fx-dock-btn'; b.title='Command Palette (/ or Ctrl+K)'; b.setAttribute('aria-label','Open Command Palette'); b.innerHTML='<i class="fa-solid fa-terminal"></i>';
   b.addEventListener('click',open);
   var nav=dock.querySelector('.side-nav'); if(nav){ nav.insertAdjacentElement('afterend',sep); sep.insertAdjacentElement('afterend',b); }
  }
@@ -4809,7 +4785,7 @@ document.addEventListener('click', function(e){
     curItems=items;
     items.forEach(function(i){
       var o=i.o, on=o.status==='on', old=Date.now()-o.ts>STALE;
-      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name; var hz=(on&&!old&&o.temp!=null)?zoneOf(o.temp):''; if(on&&(hz==='warn'||hz==='crit')) g.classList.add('pulse','hot-'+hz); if(on&&!old) g.dataset.z=(hz==='warn'||hz==='crit')?hz:'ok';
+      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name; var hz=(!old&&o.temp!=null)?zoneOf(o.temp):''; if(hz==='warn'||hz==='crit') g.classList.add('pulse','hot-'+hz); if(!old) g.dataset.z=(hz==='warn'||hz==='crit')?hz:(on?'ok':'');
       var l1=mk('line',{},'arh'), l2=mk('line',{},'arl'), poly=mk('polygon',{},'arp'), cb=mk('g',{},'cb'), rc=mk('rect',{rx:18},'cob');
       g.appendChild(l1); g.appendChild(l2); g.appendChild(poly); cb.appendChild(rc);
       var t1=mk('text',{},'cot'); t1.textContent=i.name.toUpperCase(); cb.appendChild(t1);
@@ -6015,26 +5991,20 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
 /* kartu suhu HVAC di peta: warna zona saat suhu di atas 25 derajat */
 .map-svg .hvco.hot-warn{--zc:var(--z-warn,#EAB308)}
 .map-svg .hvco.hot-crit{--zc:var(--z-crit,#ef4444)}
-/* kedip kartu peta: biru/hijau lembut, kuning sedang, merah tegas */
-.map-svg .co[data-z="ok"] .cob{animation:mapSoft 3.2s ease-in-out infinite}
-.map-svg .co[data-z="ok"] .cov{animation:tempSoft 3.2s ease-in-out infinite}
-.map-svg .co[data-z="cool"] .cob{animation:mapSoft 3.2s ease-in-out infinite}
-.map-svg .co[data-z="cool"] .cov{animation:tempSoft 3.2s ease-in-out infinite}
-.map-svg .co[data-z="warn"] .cob{animation:mapMid 1.8s ease-in-out infinite}
-.map-svg .co[data-z="warn"] .cov{animation:tempMid 1.8s ease-in-out infinite}
-.map-svg .co[data-z="crit"] .cob{animation:mapHard 0.9s ease-in-out infinite}
-.map-svg .co[data-z="crit"] .cov{animation:tempHard 0.9s ease-in-out infinite}
-@keyframes mapSoft{0%,100%{stroke-opacity:1}50%{stroke-opacity:0.55}}
-@keyframes tempSoft{0%,100%{opacity:1}50%{opacity:0.75}}
-@keyframes mapMid{0%,100%{stroke-opacity:1}50%{stroke-opacity:0.35}}
-@keyframes tempMid{0%,100%{opacity:1}50%{opacity:0.5}}
-@keyframes mapHard{0%,100%{stroke-opacity:1}50%{stroke-opacity:0.1}}
+/* kedip kartu peta: hanya angka & huruf; biru/hijau lembut, kuning sedang, merah tegas */
+.map-svg .co[data-z] .cob{animation:none}
+.map-svg .co[data-z="ok"] .cb text{animation:tempSoft 3.2s ease-in-out infinite}
+.map-svg .co[data-z="cool"] .cb text{animation:tempSoft 3.2s ease-in-out infinite}
+.map-svg .co[data-z="warn"] .cb text{animation:tempMid 1.8s ease-in-out infinite}
+.map-svg .co[data-z="crit"] .cb text{animation:tempHard 0.9s ease-in-out infinite}
+@keyframes tempSoft{0%,100%{opacity:1}50%{opacity:0.65}}
+@keyframes tempMid{0%,100%{opacity:1}50%{opacity:0.4}}
 @keyframes tempHard{0%,100%{opacity:1}50%{opacity:0.15}}
 @media (prefers-reduced-motion:reduce){
- html:not(.lite) .map-svg .co[data-z="ok"] .cob,html:not(.lite) .map-svg .co[data-z="ok"] .cov{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
- html:not(.lite) .map-svg .co[data-z="cool"] .cob,html:not(.lite) .map-svg .co[data-z="cool"] .cov{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
- html:not(.lite) .map-svg .co[data-z="warn"] .cob,html:not(.lite) .map-svg .co[data-z="warn"] .cov{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
- html:not(.lite) .map-svg .co[data-z="crit"] .cob,html:not(.lite) .map-svg .co[data-z="crit"] .cov{animation-duration:0.9s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="ok"] .cb text{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="cool"] .cb text{animation-duration:3.2s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="warn"] .cb text{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
+ html:not(.lite) .map-svg .co[data-z="crit"] .cb text{animation-duration:0.9s!important;animation-iteration-count:infinite!important}
 }
 /* menu di HP: panah kecil untuk memunculkan tombol tambahan */
 #dockMore{display:none}
@@ -6060,9 +6030,14 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
  function set(on){
   root.classList.toggle('lite',on); root.classList.remove('lite-blink');
   clearInterval(timer); timer=on?setInterval(blink,800):null;
-  if(btn){ btn.setAttribute('aria-pressed',on?'true':'false'); btn.title=on?'Performance Mode: ON (klik untuk mematikan)':'Performance Mode: OFF (klik untuk menyalakan)'; }
+  if(btn){ btn.setAttribute('aria-pressed',on?'true':'false'); btn.title=on?'Performance Mode: ON (click to disable)':'Performance Mode: OFF (click to enable)'; }
  }
- function toggle(){ set(!root.classList.contains('lite')); }
+ var auto=false; // true = Performance Mode dinyalakan oleh Telemetry Overlay
+ function toggle(){ auto=false; set(!root.classList.contains('lite')); }
+ document.addEventListener('dcsdi-overlay',function(e){
+  if(e.detail){ if(!root.classList.contains('lite')){ set(true); auto=true; } }
+  else if(auto){ auto=false; set(false); }
+ });
  var theme=document.getElementById('themeToggle');
  if(theme){
   btn=document.createElement('button'); btn.type='button'; btn.id='liteToggle'; btn.className='fx-dock-btn';
@@ -6074,7 +6049,7 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
  var dock=document.querySelector('.sidebar');
  if(dock){
   var more=document.createElement('button'); more.type='button'; more.id='dockMore';
-  more.setAttribute('aria-label','Menu tambahan'); more.setAttribute('aria-expanded','false'); more.innerHTML='<i class="fa-solid fa-chevron-up"></i>';
+  more.setAttribute('aria-label','More Options'); more.setAttribute('aria-expanded','false'); more.innerHTML='<i class="fa-solid fa-chevron-up"></i>';
   dock.appendChild(more);
   var openMore=function(on){ dock.classList.toggle('dock-open',on); more.setAttribute('aria-expanded',on?'true':'false'); };
   more.addEventListener('click',function(){ openMore(!dock.classList.contains('dock-open')); });
@@ -6082,44 +6057,5 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
  }
 })();
 </script>
-<style id="hvac-map-text-blink-only-v2">
-/* HVAC map: bingkai tetap stabil; hanya tulisan/angka yang berkedip */
-.map-svg .hvco .cob{animation:none!important;}
-.map-svg .hvco[data-z] .cot,
-.map-svg .hvco[data-z] .cov,
-.map-svg .hvco[data-z] .cos{animation:hvacTextBlink 1.8s ease-in-out infinite!important;}
-/* Status OFF selalu abu-abu, tidak mengikuti zona suhu terakhir */
-.map-svg .hvco.off{--zc:#64748B!important;}
-.map-svg .hvco.off .cob{fill:color-mix(in srgb,#64748B 13%,var(--map-bg));stroke:#64748B;}
-.map-svg .hvco.off .arl{stroke:#64748B;}
-.map-svg .hvco.off .arp{fill:#64748B;}
-.map-svg .hvco.off .cos{fill:#94A3B8;}
-@keyframes hvacTextBlink{0%,100%{opacity:1}50%{opacity:.48}}
-</style>
-
-<style id="hvac-lite-performance-fix">
-/* PERFORMANCE MODE: hentikan seluruh gerakan/efek pada callout suhu rack dan HVAC.
-   Berlaku hanya saat Performance Mode (html.lite) aktif. */
-html.lite .map-svg g.co,
-html.lite .map-svg g.co .cob,
-html.lite .map-svg g.co .cot,
-html.lite .map-svg g.co .cov,
-html.lite .map-svg g.co .cos,
-html.lite .map-svg g.co .arh,
-html.lite .map-svg g.co .arl,
-html.lite .map-svg g.co .arp,
-html.lite .map-svg g.co *::before,
-html.lite .map-svg g.co *::after {
-  animation: none !important;
-  transition: none !important;
-  filter: none !important;
-  will-change: auto !important;
-}
-/* Ikon pada tombol LOG HVAC tidak berputar lagi, termasuk saat unit sedang ON. */
-#hvacBtn .hv-spin,
-#hvFan.hv-spin {
-  animation: none !important;
-}
-</style>
 </body>
 </html>
