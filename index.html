@@ -921,6 +921,28 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 <div class="fx-bg" aria-hidden="true"><i class="fx-grid"></i><i class="fx-glow"></i><i class="fx-scan"></i></div>
 <div class="app">
 
+<style id="menu-css">
+.side-nav a.nav-lite{cursor:pointer}
+.side-nav a.nav-lite i{color:var(--lg3,#B15CF0)}
+.side-nav a.nav-lite[aria-pressed="true"],.side-nav a.nav-lite[aria-pressed="true"] i{color:var(--z-ok,#22C55E)}
+.side-nav a.nav-lite[aria-pressed="true"]{border-color:color-mix(in srgb,var(--z-ok,#22C55E) 55%,transparent);background:color-mix(in srgb,var(--z-ok,#22C55E) 16%,transparent)}
+/* menu di HP: panah kecil untuk memunculkan tombol tambahan */
+#dockMore{display:none}
+@media (max-width:480px){
+ .sidebar{width:max-content}
+ #dockMore{display:grid;place-items:center;flex:none;width:22px;height:42px;padding:0;border:0;background:none;color:var(--text-main);font-size:13px;cursor:pointer}
+ #dockMore i{transition:transform .2s}
+ .sidebar.dock-open #dockMore i{transform:rotate(180deg)}
+ .sidebar.dock-open .fx-dock-btn{display:grid;position:absolute;bottom:calc(100% + 10px);right:56px;background:var(--fx-solid)}
+ .sidebar.dock-open .fx-dock-btn.nav-storage{right:6px}
+}
+@media (max-width:400px){.side-nav a{width:32px!important}.theme-switch{width:36px!important;height:36px!important}}
+/* layar sentuh: efek "terangkat" tidak boleh tertinggal setelah diketuk */
+@media (hover:none){
+ .sidebar .side-nav a:hover,.sidebar .fx-dock-btn:hover,.sidebar .theme-switch:hover{transform:none}
+ .sidebar .side-nav a:hover:not(.active):not([aria-pressed="true"]){background:transparent;border-color:transparent}
+}
+</style>
 <aside class="sidebar">
  
  <nav class="side-nav" aria-label="Primary">
@@ -931,8 +953,9 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <a href="#incidents"><i class="fa-solid fa-bell"></i>Incidents</a>
   <a href="#activity"><i class="fa-solid fa-list"></i>Activity</a>
   <a href="#hvac" class="nav-hvac" onclick="event.preventDefault();openHvac()" title="HVAC Log"><i class="fa-solid fa-fan"></i>HVAC</a>
-  <a href="#storage" class="nav-storage" onclick="event.preventDefault();stInfoOpen()" title="Penyimpanan Firebase"><i class="fa-solid fa-database"></i>Storage</a>
+  <a id="liteToggle" class="nav-lite" role="button" tabindex="0" aria-label="Performance Mode" aria-pressed="false" title="Performance Mode: OFF (click to enable)"><i class="fa-solid fa-feather"></i>Perf</a>
  </nav>
+ <a href="#storage" class="fx-dock-btn nav-storage" onclick="event.preventDefault();stInfoOpen()" title="Firebase Storage" aria-label="Firebase Storage"><i class="fa-solid fa-database"></i></a>
  <button type="button" class="theme-switch" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle Theme" title="Toggle Theme" aria-pressed="false"><span class="ts-knob"><svg class="ts-moon" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ts-sun" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></span></button>
 
  <div class="side-status">
@@ -941,6 +964,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   <div class="side-row"><span class="side-dot" id="sensorDot"></span><span class="side-txt" id="sensorText">Sensors: waiting</span><span class="side-tag">SENSOR</span></div>
   <div class="side-row"><span class="side-dot" id="dataDot"></span><span class="side-txt" id="dataText">Data: waiting</span><span class="side-tag">DATA</span></div>
  </div>
+ <button type="button" id="dockMore" aria-label="More Options" aria-expanded="false"><i class="fa-solid fa-chevron-up"></i></button>
 </aside>
 
 <main class="main" id="top">
@@ -5981,10 +6005,6 @@ html.sk-trans,html.sk-trans *,html.sk-trans *::before,html.sk-trans *::after{tra
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.lite .fx-glow,html.lite .fx-scan,html.lite .lg-scan{display:none!important}
 html.lite .sidebar,html.lite .fx-pal-box,html.lite .sk-drawer{background:var(--fx-solid,var(--bg-color))!important}
-.side-nav a.nav-lite{cursor:pointer}
-.side-nav a.nav-lite i{color:var(--lg3,#B15CF0)}
-.side-nav a.nav-lite[aria-pressed="true"],.side-nav a.nav-lite[aria-pressed="true"] i{color:var(--z-ok,#22C55E)}
-.side-nav a.nav-lite[aria-pressed="true"]{border-color:color-mix(in srgb,var(--z-ok,#22C55E) 55%,transparent);background:color-mix(in srgb,var(--z-ok,#22C55E) 16%,transparent)}
 html.lite.lite-blink .dot-icon.offline-circle,html.lite.lite-blink .dot-icon.offline-exclaim{box-shadow:0 0 0 4px color-mix(in srgb,var(--z-crit,#ef4444) 45%,transparent)!important}
 html.lite.lite-blink .notification-type.emergency{opacity:.55}
 html.lite #alertPopUpBox[style*="alertPulse"]{outline:6px solid transparent;outline-offset:3px}
@@ -6009,22 +6029,6 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
  html:not(.lite) .map-svg .co[data-z="warn"] .cb text{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
  html:not(.lite) .map-svg .co[data-z="crit"] .cb text{animation-duration:0.9s!important;animation-iteration-count:infinite!important}
 }
-/* menu di HP: panah kecil untuk memunculkan tombol tambahan */
-#dockMore{display:none}
-@media (max-width:480px){
- .sidebar{width:max-content}
- #dockMore{display:grid;place-items:center;flex:none;width:22px;height:42px;padding:0;border:0;background:none;color:var(--text-main);font-size:13px;cursor:pointer}
- #dockMore i{transition:transform .2s}
- .sidebar.dock-open #dockMore i{transform:rotate(180deg)}
- .sidebar.dock-open .fx-dock-btn{display:grid;position:absolute;bottom:calc(100% + 10px);right:56px;background:var(--fx-solid)}
- .sidebar.dock-open .fx-dock-btn.nav-storage{right:6px}
-}
-@media (max-width:400px){.side-nav a{width:32px!important}.theme-switch{width:36px!important;height:36px!important}}
-/* layar sentuh: efek "terangkat" tidak boleh tertinggal setelah diketuk */
-@media (hover:none){
- .sidebar .side-nav a:hover,.sidebar .fx-dock-btn:hover,.sidebar .theme-switch:hover{transform:none}
- .sidebar .side-nav a:hover:not(.active):not([aria-pressed="true"]){background:transparent;border-color:transparent}
-}
 </style>
 <script id="lite-js">
 (function(){
@@ -6046,25 +6050,16 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
   if(e.detail){ if(!root.classList.contains('lite')){ set(true); auto=true; } }
   else if(auto){ auto=false; set(false); }
  });
- // tombol Performance Mode menempati posisi Storage di menu; Storage pindah ke tempat tombol sayap
- var theme=document.getElementById('themeToggle'), sto=document.querySelector('.side-nav a.nav-storage');
- if(theme&&sto){
-  btn=document.createElement('a'); btn.id='liteToggle'; btn.className='nav-lite'; btn.tabIndex=0; btn.setAttribute('role','button');
-  btn.setAttribute('aria-label','Performance Mode'); btn.innerHTML='<i class="fa-solid fa-feather"></i>Perf';
+ // tombol-tombolnya sudah ada di HTML; di sini hanya diberi fungsi
+ btn=document.getElementById('liteToggle');
+ if(btn){
   btn.addEventListener('click',toggle);
   btn.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(); } });
-  sto.replaceWith(btn);
-  sto.className='fx-dock-btn nav-storage'; sto.innerHTML='<i class="fa-solid fa-database"></i>';
-  sto.title='Firebase Storage'; sto.setAttribute('aria-label','Firebase Storage');
-  theme.insertAdjacentElement('beforebegin',sto);
  }
  if(window.__fxCmds) window.__fxCmds.push(['Aksi','Performance Mode (on / off)','fa-feather',toggle]);
  set(false);
- var dock=document.querySelector('.sidebar');
- if(dock){
-  var more=document.createElement('button'); more.type='button'; more.id='dockMore';
-  more.setAttribute('aria-label','More Options'); more.setAttribute('aria-expanded','false'); more.innerHTML='<i class="fa-solid fa-chevron-up"></i>';
-  dock.appendChild(more);
+ var dock=document.querySelector('.sidebar'), more=document.getElementById('dockMore');
+ if(dock&&more){
   var openMore=function(on){ dock.classList.toggle('dock-open',on); more.setAttribute('aria-expanded',on?'true':'false'); };
   more.addEventListener('click',function(){ openMore(!dock.classList.contains('dock-open')); });
   document.addEventListener('click',function(e){ if(!more.contains(e.target)) openMore(false); });
