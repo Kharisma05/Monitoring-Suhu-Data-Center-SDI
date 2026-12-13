@@ -1343,11 +1343,11 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
    <div class="hv-edit" id="hvEditBar" hidden><span id="hvEditTxt"></span><button type="button" onclick="hvEditCancel()">CANCEL EDIT</button></div>
    <div class="hv-shift" id="hvShift"><div class="hs-main"><span class="hs-ic"><i class="fa-solid fa-clock"></i></span><div class="hs-t"><b id="hvShName">SHIFT</b><small id="hvShSub">—</small></div><button type="button" class="hs-b" onclick="hvShCfg()">EDIT</button></div>
     <div class="hs-cfg" id="hvShCfgBox" hidden><div class="hs-g"><label><span>Morning<br>Start</span><input type="time" id="hvShA"></label><label><span>Afternoon<br>Start</span><input type="time" id="hvShB"></label><label><span>Night<br>Start</span><input type="time" id="hvShC"></label></div>
-     <label class="hs-rem"><input type="checkbox" id="hvShRem"> Remind me on this device when the shift log is incomplete</label><button type="button" class="hs-sv" onclick="hvShSave()">SAVE SHIFT SCHEDULE</button></div></div>
+     <label class="hs-rem"><input type="checkbox" id="hvShRem" onchange="hvRemSet(this.checked)"> Shift reminder alarm for all devices (off by default)</label><button type="button" class="hs-sv" onclick="hvShSave()">SAVE SHIFT SCHEDULE</button></div></div>
    <div class="hv-seq-unit"><label>Operating Sequence<select id="hvSequence" class="hv-in"><option value="Standard">Standard</option><option value="1 - 5 - 2 - 4 - 3">1–5–2–4–3</option></select></label><div class="hv-row"><label>HVAC Unit<select id="hvUnit"></select></label><button type="button" class="hv-add" onclick="hvAddUnit()" title="Add HVAC unit">+</button></div></div>
    <div class="hv-round" id="hvRound" hidden></div>
    <div class="hv-2"><label>Temperature (°C)<input class="hv-in" id="hvTemp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label><label>Humidity (%)<input class="hv-in" id="hvHum" type="number" inputmode="decimal" step="0.1" min="0" max="100"></label></div>
-   <div class="hv-2"><label>Setpoint (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label><label>Pressure Status<select id="hvPressure" class="hv-in"><option value="Normal">Normal</option><option value="High Press">High Press</option><option value="Low Press">Low Press</option></select></label></div>
+   <div class="hv-2"><label>Setpoint (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label><label>Pressure Status<select id="hvPressure" class="hv-in" onchange="prPaint()"><option value="Normal">Normal</option><option value="High Press · Com 1">High Press · Com 1</option><option value="High Press · Com 2">High Press · Com 2</option><option value="Low Press · Com 1">Low Press · Com 1</option><option value="Low Press · Com 2">Low Press · Com 2</option><option value="High Press" hidden>High Press</option><option value="Low Press" hidden>Low Press</option></select></label></div>
    <div class="hv-2"><label>Compressor Status<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">COMP 1 · ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)" hidden>COMP 2 · ON</button></div></label><label>Operating Status<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label></div>
    <div class="hv-when"><span>Time: <b id="hvWhen">—</b></span><button type="button" onclick="hvEditTime()">change</button></div>
    <input class="hv-in" id="hvTime" type="datetime-local" style="display:none">
@@ -4469,7 +4469,7 @@ document.addEventListener('click', function(e){
 <script id="hvac-log-js">
 (function(){
   var TZ='Asia/Jakarta', HARI=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], BLN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var $=function(i){return document.getElementById(i)}, units=[], logs={}, status='on', customTs=null, started=false, k1=true, k2=true, pendingUnit=null, editKey=null, round={}, roundList=null, roundOrder=null, roundSequence=null, roundStart=0, editFromRound=false, pickEdit=false, logsReady=false, selMode=false, sel={}, snoozeT=0, remOn=true,
+  var $=function(i){return document.getElementById(i)}, units=[], logs={}, status='on', customTs=null, started=false, k1=true, k2=true, pendingUnit=null, editKey=null, round={}, roundList=null, roundOrder=null, roundSequence=null, roundStart=0, editFromRound=false, pickEdit=false, logsReady=false, selMode=false, sel={}, snoozeT=0, remOn=false,
       shCfg={pagi:'07:00',siang:'15:00',malam:'23:00'}, SH=[['pagi','MORNING'],['siang','AFTERNOON'],['malam','NIGHT']];
   function R(p){ try{ return db.ref(p); }catch(e){ return null; } }
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
@@ -4481,7 +4481,7 @@ document.addEventListener('click', function(e){
   function nat(a,b){ return String(a).localeCompare(String(b),'en',{numeric:true,sensitivity:'base'}); }
   function mins(t){ var m=/^(\d{1,2}):(\d{2})$/.exec(t||''); return m?(+m[1])*60+(+m[2]):null; }
   function okCfg(c){ var a=mins(c&&c.pagi),b=mins(c&&c.siang),d=mins(c&&c.malam); return a!=null&&b!=null&&d!=null&&a<b&&b<d; }
-  try{ var _c=JSON.parse(localStorage.getItem('dcsdi-hvac-shift-v1')||'null'); if(okCfg(_c)) shCfg=_c; remOn=localStorage.getItem('dcsdi-hvac-rem')!=='0'; }catch(e){}
+  try{ var _c=JSON.parse(localStorage.getItem('dcsdi-hvac-shift-v1')||'null'); if(okCfg(_c)) shCfg=_c; remOn=localStorage.getItem('dcsdi-hvac-rem2')==='1'; }catch(e){}
   function shiftOf(ts){
     var p=parts(ts), m=(+p.hour)*60+(+p.minute), a=mins(shCfg.pagi), b=mins(shCfg.siang), c=mins(shCfg.malam), id, d=p.year+'-'+p.month+'-'+p.day;
     if(m>=c) id='malam'; else if(m>=b) id='siang'; else if(m>=a) id='pagi'; else { id='malam'; var q=parts(ts-86400000); d=q.year+'-'+q.month+'-'+q.day; }
@@ -4497,11 +4497,16 @@ document.addEventListener('click', function(e){
     el.textContent=shName(g.id)+' SHIFT'; $('hvShSub').textContent=shRange(g.id)+' · '+got+'/'+units.length+' HVAC logged';
   }
   window.hvShCfg=function(){ var b=$('hvShCfgBox'); b.hidden=!b.hidden; if(!b.hidden){ $('hvShA').value=shCfg.pagi; $('hvShB').value=shCfg.siang; $('hvShC').value=shCfg.malam; $('hvShRem').checked=remOn; } };
+  window.hvRemSet=function(on){
+    remOn=!!on; snoozeT=0; try{ localStorage.setItem('dcsdi-hvac-rem2',remOn?'1':'0'); }catch(e){}
+    var r=R('settings/hvac_shift'); if(r) r.set({pagi:shCfg.pagi,siang:shCfg.siang,malam:shCfg.malam,rem:remOn}).catch(function(){ toast('Failed to sync the reminder setting'); });
+    remind(); toast(remOn?'Shift reminder ON for all devices':'Shift reminder OFF for all devices');
+  };
   window.hvShSave=function(){
     var c={pagi:$('hvShA').value,siang:$('hvShB').value,malam:$('hvShC').value};
     if(!okCfg(c)){ $('hvMsg').textContent='Shift start times must be in chronological order: morning < afternoon < night.'; return; }
-    shCfg=c; remOn=$('hvShRem').checked; try{ localStorage.setItem('dcsdi-hvac-shift-v1',JSON.stringify(c)); localStorage.setItem('dcsdi-hvac-rem',remOn?'1':'0'); }catch(e){}
-    var r=R('settings/hvac_shift'); if(r) r.set(c).catch(function(){});
+    shCfg=c; remOn=$('hvShRem').checked; try{ localStorage.setItem('dcsdi-hvac-shift-v1',JSON.stringify(c)); localStorage.setItem('dcsdi-hvac-rem2',remOn?'1':'0'); }catch(e){}
+    var r=R('settings/hvac_shift'); if(r) r.set({pagi:c.pagi,siang:c.siang,malam:c.malam,rem:remOn}).catch(function(){});
     $('hvShCfgBox').hidden=true; $('hvMsg').textContent=''; snoozeT=0; paintShift(); hvRender(); remind(); toast('Shift schedule saved');
   };
   function remind(){
@@ -4522,7 +4527,7 @@ document.addEventListener('click', function(e){
     if(started) return; started=true;
     var u=R('hvac_units'); if(u) u.on('value',function(s){ var v=s.val(); units=v?Object.keys(v).map(function(k){return v[k]}).sort(nat):[]; fillUnits(); paintShift(); remind(); });
     var l=R('hvac_log'); if(l) l.limitToLast(300).on('value',function(s){ logs=s.val()||{}; logsReady=true; $('hvCount').textContent='('+Object.keys(logs).length+')'; hvRender(); paintShift(); remind(); });
-    var sc=R('settings/hvac_shift'); if(sc) sc.on('value',function(x){ var c=x.val(); if(okCfg(c)){ shCfg=c; try{ localStorage.setItem('dcsdi-hvac-shift-v1',JSON.stringify(c)); }catch(e){} paintShift(); hvRender(); remind(); } });
+    var sc=R('settings/hvac_shift'); if(sc) sc.on('value',function(x){ var c=x.val(); if(okCfg(c)){ shCfg={pagi:c.pagi,siang:c.siang,malam:c.malam}; remOn=c.rem===true; try{ localStorage.setItem('dcsdi-hvac-shift-v1',JSON.stringify(shCfg)); localStorage.setItem('dcsdi-hvac-rem2',remOn?'1':'0'); }catch(e){} var cb=$('hvShRem'); if(cb) cb.checked=remOn; paintShift(); hvRender(); remind(); } });
     var pc=R('settings/hvac_card_pos'); if(pc) pc.on('value',function(x){ if(hvDrag) return; cpos=x.val()||{}; try{ localStorage.setItem(POSK,JSON.stringify(cpos)); }catch(e){} lastSig=''; mapRender(); });
     if(!u&&!l) $('hvMsg').textContent='Database connection unavailable.';
   }
@@ -4573,7 +4578,7 @@ document.addEventListener('click', function(e){
   function roundKeyFor(u){ var best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(o.unit===u&&(o.created||0)>=roundStart-2000&&(!best||(o.created||0)>(logs[best].created||0))) best=k; }); return best; }
   function latestKeyFor(name){ var n=norm(name), best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(norm(o.unit)===n&&(!best||o.ts>logs[best].ts)) best=k; }); return best; }
   function seqLabel(v){ return (v==='Standard'||v==='1 - 5 - 2 - 4 - 3')?v:'Standard'; }
-  function prefillFor(m){ var l=latestFor(m); $('hvSp').value=l&&l.sp!=null?l.sp:''; $('hvPressure').value=l&&l.pressure||'Normal'; $('hvSequence').value=seqLabel(l&&l.sequence); if(l){ hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; k2=l.k2!=null?!!l.k2:true; } else { k1=true; k2=true; } paintK(); }
+  function prefillFor(m){ var l=latestFor(m); $('hvSp').value=l&&l.sp!=null?l.sp:''; $('hvPressure').value=l&&l.pressure||'Normal'; prPaint(); $('hvSequence').value=seqLabel(l&&l.sequence); if(l){ hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; k2=l.k2!=null?!!l.k2:true; } else { k1=true; k2=true; } paintK(); }
   window.hvPick=function(u){ if(round[u]){ var k=roundKeyFor(u); if(k){ pickEdit=true; hvEdit(k); return; } } if(editKey){ editKey=null; editFromRound=false; $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); uiEdit(); } $('hvUnit').value=u; prefillFor(u); if(roundSequence) $('hvSequence').value=roundSequence; paintRound(); try{ $('hvTemp').focus(); }catch(e){} };
   window.hvTryClose=function(){ var n=need().length, d=doneCount(); if(!editKey&&!roundList&&d>0&&d<n&&!confirm('Only '+d+' of '+n+' HVAC units have been logged.\n\nClose without completing the remaining units?')) return; closeHvac(); };
   window.openHvac=function(){ start(); selMode=false; sel={}; $('hvTools2').hidden=false; $('hvSelBar').hidden=true; round={}; roundList=null; roundOrder=null; roundSequence=null; roundStart=Date.now(); editFromRound=false; pickEdit=false; editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvPressure').value='Normal'; $('hvSequence').value='Standard'; k1=true; k2=true; paintK(); $('hvRemind').hidden=true; $('hvShCfgBox').hidden=true; $('hvacModal').style.display='flex'; hvTab('form'); paintShift(); if(units.length){ $('hvUnit').value=units[0]; prefillFor(units[0]); } paintRound(); };
@@ -4604,7 +4609,7 @@ document.addEventListener('click', function(e){
   window.hvEdit=function(k){
     var o=logs[k]; if(!o) return; editKey=k; editFromRound=pickEdit; pickEdit=false;
     var sel=$('hvUnit'); if(![].some.call(sel.options,function(x){return x.value===o.unit})) sel.add(new Option(o.unit,o.unit));
-    sel.value=o.unit; hvStatus(o.status||'on'); if(o.k1!=null) k1=!!o.k1; k2=o.k2!=null?!!o.k2:true; paintK(); $('hvPressure').value=o.pressure||'Normal'; $('hvSequence').value=seqLabel(o.sequence);
+    sel.value=o.unit; hvStatus(o.status||'on'); if(o.k1!=null) k1=!!o.k1; k2=o.k2!=null?!!o.k2:true; paintK(); $('hvPressure').value=o.pressure||'Normal'; prPaint(); $('hvSequence').value=seqLabel(o.sequence);
     $('hvTemp').value=o.temp!=null?o.temp:''; $('hvSp').value=o.sp!=null?o.sp:''; $('hvHum').value=o.hum!=null?o.hum:''; $('hvNote').value=o.note||'';
     customTs=o.ts; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(o.ts); $('hvMsg').textContent='';
     hvTab('form'); uiEdit();
@@ -4641,11 +4646,12 @@ document.addEventListener('click', function(e){
     var on=Object.keys(last).some(function(u){return last[u].status==='on'}), b=$('hvBadge'), f=$('hvFan');
     if(b){ b.hidden=!n; b.textContent=n; } if(f) f.classList.toggle('hv-spin',on);
   }
+  function prCls(v){ return /^(High|Low) Press/.test(String(v||'')); } function prHtml(v){ v=String(v==null?'':v); var e=v.replace(/&/g,'&amp;').replace(/</g,'&lt;'); return prCls(v)?'<b class="pr-red">'+e+'</b>':e; } function prPaint(){ var e=document.getElementById('hvPressure'); if(e) e.classList.toggle('pr-bad',prCls(e.value)); } window.prPaint=prPaint;
   function meta(o){
-    var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(o.pressure); 
+    var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(prHtml(o.pressure)); 
     return a.length?'<div class="n hv-meta">'+a.join(' · ')+'</div>':'';
   }
-  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(o.pressure);  return a.join('  '); }
+  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(prHtml(o.pressure));  return a.join('  '); }
   function ordered(a){
     var m={}, gs=[];
     a.forEach(function(o){ var g=gOf(o), k=g.date+'|'+g.id; if(!m[k]){ m[k]={items:[],max:0}; gs.push(m[k]); } m[k].items.push(o); var c=o.created||o.ts||0; if(c>m[k].max) m[k].max=c; });
@@ -4653,7 +4659,7 @@ document.addEventListener('click', function(e){
     gs.sort(function(x,y){ return y.max-x.max; });
     return gs;
   }
-  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(o.pressure);  return a.join('  '); }
+  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(prHtml(o.pressure));  return a.join('  '); }
   function paintSel(){ var n=Object.keys(sel).length, b=$('hvSelDel'); if(b){ b.textContent='DELETE ('+n+')'; b.disabled=!n; } }
   /* ===== Riwayat per sesi: setiap waktu pencatatan (mis. 08:00 dan 11:00) menjadi satu baris; ketuk untuk melihat data yang diinput saat itu ===== */
   var detailKeys=null, SESS_GAP=30*60000;
@@ -4763,7 +4769,7 @@ document.addEventListener('click', function(e){
       h+='<div class="hc-g"><div><small>TEMP</small><b'+(o.temp!=null?' style="color:'+zc(o.temp)+'"':'')+'>'+(o.temp!=null?Number(o.temp).toFixed(1)+'°':'—')+'</b></div>'
         +'<div><small>HUMIDITY</small><b>'+(o.hum!=null?String(+Number(o.hum).toFixed(1))+'%':'—')+'</b></div>'
         +'<div><small>SET POINT</small><b>'+(o.sp!=null?Number(o.sp).toFixed(1)+'°':'—')+'</b>'+(d!=null?'<em>'+(d>0?'+':'')+d.toFixed(1)+'°</em>':'')+'</div></div>';
-      h+='<div class="hc-k"><span>Compressor 1 <i class="hv-pill '+(o.k1==null?'off':o.k1?'on':'off')+'">'+(o.k1==null?'–':o.k1?'ON':'OFF')+'</i></span>'+(o.k2!=null?'<span>Compressor 2 <i class="hv-pill '+(o.k2?'on':'off')+'">'+(o.k2?'ON':'OFF')+'</i></span>':'')+'</div><div class="hc-m">Pressure: '+esc(o.pressure||'Normal')+' · Sequence: '+esc(seqLabel(o.sequence)||'Standard')+'</div>';
+      h+='<div class="hc-k"><span>Compressor 1 <i class="hv-pill '+(o.k1==null?'off':o.k1?'on':'off')+'">'+(o.k1==null?'–':o.k1?'ON':'OFF')+'</i></span>'+(o.k2!=null?'<span>Compressor 2 <i class="hv-pill '+(o.k2?'on':'off')+'">'+(o.k2?'ON':'OFF')+'</i></span>':'')+'</div><div class="hc-m hc-pr"><span class="nw">Pressure: '+prHtml(o.pressure||'Normal')+'</span><span class="nw">Sequence: '+esc(seqLabel(o.sequence)||'Standard')+'</span></div>';
       h+='<div class="hc-m">'+fmt(o.ts)+' · '+ago(o.ts)+'</div>';
       if(o.note) h+='<div class="hc-n">'+esc(o.note)+'</div>';
     }
@@ -6023,6 +6029,13 @@ html.sk-trans,html.sk-trans *,html.sk-trans *::before,html.sk-trans *::after{tra
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
+<style id="press-css">
+#hvPressure option:not([value="Normal"]){color:#E5322D;font-weight:700}
+#hvPressure.pr-bad{color:#E5322D;font-weight:700;border-color:#E5322D}
+.pr-red{color:#E5322D;font-weight:700}
+.hc-pr{display:flex;flex-wrap:wrap;column-gap:14px}
+.hc-pr .nw{white-space:nowrap}
+</style>
 <style id="lite-css">
 /* ===== PERFORMANCE MODE: animasi & efek kaca dimatikan; tanda alarm tetap berkedip pelan ===== */
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
