@@ -4763,17 +4763,16 @@ document.addEventListener('click', function(e){
     cardRect=rect; var o=latestFor(name), h='<div class="hc-h"><b>'+esc(name)+'</b>';
     if(o){ h+='<span class="hv-pill '+(o.status==='on'?'on':'off')+'">'+(o.status==='on'?'ON':'OFF')+'</span>'; }
     h+='<button type="button" class="hc-x" onclick="hvCardClose()" aria-label="Close">✕</button></div>';
-    if(!o){ h+='<div class="hv-empty" style="padding:14px 4px">No records available for this unit yet.</div>'; }
-    else{
+    { if(!o) o={_none:1,ts:0};
       var d=(o.temp!=null&&o.sp!=null)?(o.temp-o.sp):null, old=Date.now()-o.ts>STALE;
       h+='<div class="hc-g"><div><small>TEMP</small><b'+(o.temp!=null?' style="color:'+zc(o.temp)+'"':'')+'>'+(o.temp!=null?Number(o.temp).toFixed(1)+'°':'—')+'</b></div>'
         +'<div><small>HUMIDITY</small><b>'+(o.hum!=null?String(+Number(o.hum).toFixed(1))+'%':'—')+'</b></div>'
         +'<div><small>SET POINT</small><b>'+(o.sp!=null?Number(o.sp).toFixed(1)+'°':'—')+'</b>'+(d!=null?'<em>'+(d>0?'+':'')+d.toFixed(1)+'°</em>':'')+'</div></div>';
-      h+='<div class="hc-k"><span>Compressor 1 <i class="hv-pill '+(o.k1==null?'off':o.k1?'on':'off')+'">'+(o.k1==null?'–':o.k1?'ON':'OFF')+'</i></span>'+(o.k2!=null?'<span>Compressor 2 <i class="hv-pill '+(o.k2?'on':'off')+'">'+(o.k2?'ON':'OFF')+'</i></span>':'')+'</div><div class="hc-m hc-pr"><span class="nw">Pressure: '+prHtml(o.pressure||'Normal')+'</span><span class="nw">Sequence: '+esc(seqLabel(o.sequence)||'Standard')+'</span></div>';
-      h+='<div class="hc-m">'+fmt(o.ts)+' · '+ago(o.ts)+'</div>';
+      h+='<div class="hc-k"><span>Compressor 1 <i class="hv-pill '+(o.k1==null?'off':o.k1?'on':'off')+'">'+(o.k1==null?'–':o.k1?'ON':'OFF')+'</i></span>'+(compressorCount(name)===2?'<span>Compressor 2 <i class="hv-pill '+(o.k2==null?'off':o.k2?'on':'off')+'">'+(o.k2==null?'–':o.k2?'ON':'OFF')+'</i></span>':'')+'</div><div class="hc-m hc-pr"><span class="nw">Pressure: '+(o._none?'—':prHtml(o.pressure||'Normal'))+'</span><span class="nw">Sequence: '+(o._none?'—':esc(seqLabel(o.sequence)||'Standard'))+'</span></div>';
+      h+='<div class="hc-m">'+(o._none?'No records yet for this unit':fmt(o.ts)+' · '+ago(o.ts))+'</div>';
       if(o.note) h+='<div class="hc-n">'+esc(o.note)+'</div>';
     }
-    h+='<div class="hc-b"><button type="button" class="hv-save" data-a="new">NEW ENTRY</button>'+(o?'<button type="button" data-a="edit">EDIT ENTRY</button>':'')+'<button type="button" data-a="hist">VIEW HISTORY</button><button type="button" data-a="ren">RENAME UNIT</button></div>';
+    h+='<div class="hc-b"><button type="button" class="hv-save" data-a="new">NEW ENTRY</button>'+(!o._none?'<button type="button" data-a="edit">EDIT ENTRY</button>':'')+'<button type="button" data-a="hist">VIEW HISTORY</button><button type="button" data-a="ren">RENAME UNIT</button></div>';
     card.innerHTML=h; card.dataset.name=name; card.hidden=false; openedAt=Date.now();
     if(window.innerWidth<=640){ card.style.left='12px'; card.style.right='12px'; card.style.top='auto'; card.style.bottom='84px'; card.style.width='auto'; }
     else{ card.style.right='auto'; card.style.bottom='auto'; card.style.width='290px';
@@ -6033,7 +6032,7 @@ html.sk-trans,html.sk-trans *,html.sk-trans *::before,html.sk-trans *::after{tra
 #hvPressure option:not([value="Normal"]){color:#E5322D;font-weight:700}
 #hvPressure.pr-bad{color:#E5322D;font-weight:700;border-color:#E5322D}
 .pr-red{color:#E5322D;font-weight:700}
-.hc-pr{display:flex;flex-wrap:wrap;column-gap:14px}
+.hc-pr{display:flex;flex-direction:column;gap:2px}
 .hc-pr .nw{white-space:nowrap}
 </style>
 <style id="lite-css">
