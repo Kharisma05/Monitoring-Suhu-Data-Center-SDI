@@ -4578,7 +4578,7 @@ document.addEventListener('click', function(e){
   function roundKeyFor(u){ var best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(o.unit===u&&(o.created||0)>=roundStart-2000&&(!best||(o.created||0)>(logs[best].created||0))) best=k; }); return best; }
   function latestKeyFor(name){ var n=norm(name), best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(norm(o.unit)===n&&(!best||o.ts>logs[best].ts)) best=k; }); return best; }
   function seqLabel(v){ return (v==='Standard'||v==='1 - 5 - 2 - 4 - 3')?v:'Standard'; }
-  function prefillFor(m){ var l=latestFor(m); $('hvSp').value=l&&l.sp!=null?l.sp:''; $('hvPressure').value=l&&l.pressure||'Normal'; prPaint(); $('hvSequence').value=seqLabel(l&&l.sequence); if(l){ hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; k2=l.k2!=null?!!l.k2:true; } else { k1=true; k2=true; } paintK(); }
+  function prefillFor(m){ var l=latestFor(m); $('hvSp').value=l&&l.sp!=null?l.sp:''; $('hvPressure').value=l&&l.pressure||'Normal'; prPaint(); $('hvSequence').value=seqLabel(l&&l.sequence); hvStatus('on'); k1=true; k2=true; paintK(); }
   window.hvPick=function(u){ if(round[u]){ var k=roundKeyFor(u); if(k){ pickEdit=true; hvEdit(k); return; } } if(editKey){ editKey=null; editFromRound=false; $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); uiEdit(); } $('hvUnit').value=u; prefillFor(u); if(roundSequence) $('hvSequence').value=roundSequence; paintRound(); try{ $('hvTemp').focus(); }catch(e){} };
   window.hvTryClose=function(){ var n=need().length, d=doneCount(); if(!editKey&&!roundList&&d>0&&d<n&&!confirm('Only '+d+' of '+n+' HVAC units have been logged.\n\nClose without completing the remaining units?')) return; closeHvac(); };
   window.openHvac=function(){ start(); selMode=false; sel={}; $('hvTools2').hidden=false; $('hvSelBar').hidden=true; round={}; roundList=null; roundOrder=null; roundSequence=null; roundStart=Date.now(); editFromRound=false; pickEdit=false; editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvPressure').value='Normal'; $('hvSequence').value='Standard'; k1=true; k2=true; paintK(); $('hvRemind').hidden=true; $('hvShCfgBox').hidden=true; $('hvacModal').style.display='flex'; hvTab('form'); paintShift(); if(units.length){ $('hvUnit').value=units[0]; prefillFor(units[0]); } paintRound(); };
@@ -4592,7 +4592,7 @@ document.addEventListener('click', function(e){
   function compressorCount(unit){ var m=String(unit||'').match(/(?:^|\D)([1-5])$/); return m&&(+m[1] <= 3)?2:1; }
   function paintK(){ var b1=$('hvK1'), b2=$('hvK2'), dual=compressorCount($('hvUnit').value)===2; if(b1){ b1.classList.toggle('on',k1); b1.textContent='COMP 1 · '+(k1?'ON':'OFF'); } if(b2){ b2.hidden=!dual; b2.classList.toggle('on',k2); b2.textContent='COMP 2 · '+(k2?'ON':'OFF'); } }
   window.hvK=function(n){ if(n===2){ k2=!k2; } else { k1=!k1; } paintK(); };
-  $('hvUnit').addEventListener('change',function(){ var l=latestFor(this.value); k1=l&&l.k1!=null?!!l.k1:true; k2=l&&l.k2!=null?!!l.k2:true; paintK(); });
+  $('hvUnit').addEventListener('change',function(){ if(!editKey){ k1=true; k2=true; paintK(); } });
   window.hvEditTime=function(){ var i=$('hvTime'); i.style.display=i.style.display==='none'?'block':'none'; if(i.style.display==='block'){ i.value=toInput(nowTs()); i.onchange=function(){ if(i.value){ customTs=new Date(i.value+':00+07:00').getTime(); $('hvWhen').textContent=fmt(customTs); paintShift(); } }; } else { customTs=null; $('hvWhen').textContent=fmt(Date.now()); paintShift(); } };
   window.hvAddUnit=function(){
     var n=(prompt('Enter the new HVAC unit name:')||'').trim().slice(0,30); if(!n) return;
@@ -4651,7 +4651,7 @@ document.addEventListener('click', function(e){
     var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(prHtml(o.pressure)); 
     return a.length?'<div class="n hv-meta">'+a.join(' · ')+'</div>':'';
   }
-  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(prHtml(o.pressure));  return a.join('  '); }
+  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push('('+prHtml(o.pressure)+')');  return a.join('  '); }
   function ordered(a){
     var m={}, gs=[];
     a.forEach(function(o){ var g=gOf(o), k=g.date+'|'+g.id; if(!m[k]){ m[k]={items:[],max:0}; gs.push(m[k]); } m[k].items.push(o); var c=o.created||o.ts||0; if(c>m[k].max) m[k].max=c; });
@@ -4659,7 +4659,7 @@ document.addEventListener('click', function(e){
     gs.sort(function(x,y){ return y.max-x.max; });
     return gs;
   }
-  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push(prHtml(o.pressure));  return a.join('  '); }
+  function metaTxt(o){ var a=[]; if(o.sp!=null) a.push('SP '+o.sp+'°'); if(o.k1!=null) a.push('C1 '+(o.k1?'ON':'OFF')); if(o.k2!=null) a.push('C2 '+(o.k2?'ON':'OFF')); if(o.pressure) a.push('('+prHtml(o.pressure)+')');  return a.join('  '); }
   function paintSel(){ var n=Object.keys(sel).length, b=$('hvSelDel'); if(b){ b.textContent='DELETE ('+n+')'; b.disabled=!n; } }
   /* ===== Riwayat per sesi: setiap waktu pencatatan (mis. 08:00 dan 11:00) menjadi satu baris; ketuk untuk melihat data yang diinput saat itu ===== */
   var detailKeys=null, SESS_GAP=30*60000;
@@ -4678,7 +4678,7 @@ document.addEventListener('click', function(e){
     var h='<div class="hv-dh"><button type="button" class="hv-back" data-back="1"><i class="fa-solid fa-chevron-left"></i> HISTORY</button><div class="dt"><b>'+p.hour+':'+p.minute+'</b><small>'+dateLbl(g.d)+' · '+shn+' · '+g.items.length+' HVAC</small></div></div>';
     g.items.forEach(function(o){
       var on=o.status==='on', q=parts(o.ts), mt=metaTxt(o);
-      h+='<div class="hv-it" data-k="'+o._k+'"><div class="u">'+esc(o.unit)+'<span class="hv-pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span></div><div class="t">'+(o.temp!=null?Number(o.temp).toFixed(1)+' °C':'—')+(o.hum!=null?'<small> · '+String(+Number(o.hum).toFixed(1))+' %</small>':'')+'</div><div class="w">'+q.hour+':'+q.minute+(mt?' · '+mt:'')+(o.edited?' · edited':'')+'</div><div class="ac"><button type="button" class="d" title="Edit log" onclick="hvEdit(\''+o._k+'\')"><i class="fa-solid fa-pen"></i></button><button type="button" class="d" title="Delete log" onclick="hvDel(\''+o._k+'\')"><i class="fa-solid fa-trash"></i></button></div>'+(o.note?'<div class="n">'+esc(o.note)+'</div>':'')+'</div>';
+      h+='<div class="hv-it" data-k="'+o._k+'"><div class="u">'+esc(o.unit)+'<span class="hv-pill '+(on?'on':'off')+'">'+(on?'ON':'OFF')+'</span></div><div class="t">'+(o.temp!=null?Number(o.temp).toFixed(1)+' °C':'—')+'</div><div class="hu">'+(o.hum!=null?'· '+String(+Number(o.hum).toFixed(1))+'%':'')+'</div><div class="w">'+q.hour+':'+q.minute+(mt?' · '+mt:'')+(o.edited?' · edited':'')+'</div><div class="ac"><button type="button" class="d" title="Edit log" onclick="hvEdit(\''+o._k+'\')"><i class="fa-solid fa-pen"></i></button><button type="button" class="d" title="Delete log" onclick="hvDel(\''+o._k+'\')"><i class="fa-solid fa-trash"></i></button></div>'+(o.note?'<div class="n">'+esc(o.note)+'</div>':'')+'</div>';
     });
     return h;
   }
@@ -4746,7 +4746,7 @@ document.addEventListener('click', function(e){
   function applyPending(){
     if(!pendingUnit) return; var m=units.filter(function(u){return norm(u)===norm(pendingUnit)})[0]; if(!m) return;
     $('hvUnit').value=m; pendingUnit=null; paintRound(); var l=latestFor(m);
-    if(l){ $('hvSp').value=l.sp!=null?l.sp:''; hvStatus(l.status||'on'); if(l.k1!=null) k1=!!l.k1; k2=l&&l.k2!=null?!!l.k2:true; paintK(); }
+    if(l){ $('hvSp').value=l.sp!=null?l.sp:''; } hvStatus('on'); k1=true; k2=true; paintK();
   }
   window.hvacOpenFor=function(name){
     start(); openHvac(); pendingUnit=name;
@@ -6033,6 +6033,15 @@ html.sk-trans,html.sk-trans *,html.sk-trans *::before,html.sk-trans *::after{tra
 #hvPressure.pr-bad{color:#E5322D;font-weight:700;border-color:#E5322D}
 .pr-red{color:#E5322D;font-weight:700}
 .hc-pr{display:flex;flex-direction:column;gap:2px}
+div.hv-it{grid-template-columns:minmax(0,1fr) auto auto;column-gap:8px}
+div.hv-it>.u{grid-column:1;grid-row:1}
+div.hv-it>.w{grid-column:1/3;grid-row:2;min-width:0;padding-right:54px;white-space:normal;overflow-wrap:anywhere}
+div.hv-it>.t{grid-column:2;grid-row:1;text-align:right;white-space:nowrap}
+div.hv-it>.hu{grid-column:2;grid-row:2;text-align:right;white-space:nowrap;font:600 11px var(--fx-mono);color:var(--text-dim)}
+div.hv-it>.ac{grid-column:3;grid-row:1/3;display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center}
+div.hv-it>.ac .d{padding:0}
+div.hv-it>.n{grid-row:3}
+@media(max-width:340px){div.hv-it>.w{font-size:8.5px;letter-spacing:-.4px;padding-right:50px}}
 .hc-pr .nw{white-space:nowrap}
 </style>
 <style id="lite-css">
