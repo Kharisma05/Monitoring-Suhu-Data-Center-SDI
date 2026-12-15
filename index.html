@@ -4837,7 +4837,7 @@ document.addEventListener('click', function(e){
     curItems=items;
     items.forEach(function(i){
       var o=i.o, on=o.status==='on', old=Date.now()-o.ts>STALE;
-      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name; var hz=(!old&&o.temp!=null)?zoneOf(o.temp):''; if(hz==='warn'||hz==='crit') g.classList.add('pulse','hot-'+hz); if(!old) g.dataset.z=(hz==='warn'||hz==='crit')?hz:(on?'ok':'');
+      var g=mk('g',{id:'hvco-'+norm(i.name)},'co hvco'+(on?'':' off')); g.dataset.name=i.name; var hz=(!old&&on&&o.temp!=null)?zoneOf(o.temp):''; if(hz==='warn'||hz==='crit') g.classList.add('pulse','hot-'+hz); if(!old) g.dataset.z=(hz==='warn'||hz==='crit')?hz:(on?'ok':'');
       var l1=mk('line',{},'arh'), l2=mk('line',{},'arl'), poly=mk('polygon',{},'arp'), cb=mk('g',{},'cb'), rc=mk('rect',{rx:18},'cob');
       g.appendChild(l1); g.appendChild(l2); g.appendChild(poly); cb.appendChild(rc);
       var t1=mk('text',{},'cot'); t1.textContent=i.name.toUpperCase(); cb.appendChild(t1);
@@ -6043,6 +6043,8 @@ div.hv-it>.ac .d{padding:0}
 div.hv-it>.n{grid-row:3}
 @media(max-width:340px){div.hv-it>.w{font-size:8.5px;letter-spacing:-.4px;padding-right:50px}}
 .hc-pr .nw{white-space:nowrap}
+.map-svg .hvco.off,.map-svg .hvco.off.hot-warn,.map-svg .hvco.off.hot-crit{--zc:#64748B}
+.map-svg .hvco.off .cov,.map-svg .hvco.off .cov tspan{fill:#64748B}
 </style>
 <style id="lite-css">
 /* ===== PERFORMANCE MODE: animasi & efek kaca dimatikan; tanda alarm tetap berkedip pelan ===== */
