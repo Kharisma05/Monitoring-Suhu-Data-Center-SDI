@@ -4581,8 +4581,8 @@ document.addEventListener('click', function(e){
   function prefillFor(m){ var l=latestFor(m); $('hvSp').value=l&&l.sp!=null?l.sp:''; $('hvPressure').value=l&&l.pressure||'Normal'; prPaint(); $('hvSequence').value=seqLabel(l&&l.sequence); hvStatus('on'); k1=true; k2=true; paintK(); }
   window.hvPick=function(u){ if(round[u]){ var k=roundKeyFor(u); if(k){ pickEdit=true; hvEdit(k); return; } } if(editKey){ editKey=null; editFromRound=false; $('hvTemp').value=''; $('hvHum').value=''; $('hvNote').value=''; customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); uiEdit(); } $('hvUnit').value=u; prefillFor(u); if(roundSequence) $('hvSequence').value=roundSequence; paintRound(); try{ $('hvTemp').focus(); }catch(e){} };
   window.hvTryClose=function(){ var n=need().length, d=doneCount(); if(!editKey&&!roundList&&d>0&&d<n&&!confirm('Only '+d+' of '+n+' HVAC units have been logged.\n\nClose without completing the remaining units?')) return; closeHvac(); };
-  window.openHvac=function(){ start(); selMode=false; sel={}; $('hvTools2').hidden=false; $('hvSelBar').hidden=true; round={}; roundList=null; roundOrder=null; roundSequence=null; roundStart=Date.now(); editFromRound=false; pickEdit=false; editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvPressure').value='Normal'; $('hvSequence').value='Standard'; k1=true; k2=true; paintK(); $('hvRemind').hidden=true; $('hvShCfgBox').hidden=true; $('hvacModal').style.display='flex'; hvTab('form'); paintShift(); if(units.length){ $('hvUnit').value=units[0]; prefillFor(units[0]); } paintRound(); };
-  window.closeHvac=function(){ $('hvacModal').style.display='none'; setTimeout(remind,300); editKey=null; editFromRound=false; uiEdit(); };
+  window.openHvac=function(){ start(); selMode=false; sel={}; $('hvTools2').hidden=false; $('hvSelBar').hidden=true; round={}; roundList=null; roundOrder=null; roundSequence=null; roundStart=Date.now(); editFromRound=false; pickEdit=false; editKey=null; uiEdit(); customTs=null; $('hvTime').style.display='none'; $('hvWhen').textContent=fmt(Date.now()); $('hvMsg').textContent=''; $('hvPressure').value='Normal'; $('hvSequence').value='Standard'; k1=true; k2=true; paintK(); $('hvRemind').hidden=true; $('hvShCfgBox').hidden=true; $('hvacModal').style.display='flex'; document.dispatchEvent(new CustomEvent('dcsdi-hvac',{detail:true})); hvTab('form'); paintShift(); if(units.length){ $('hvUnit').value=units[0]; prefillFor(units[0]); } paintRound(); };
+  window.closeHvac=function(){ $('hvacModal').style.display='none'; document.dispatchEvent(new CustomEvent('dcsdi-hvac',{detail:false})); setTimeout(remind,300); editKey=null; editFromRound=false; uiEdit(); };
   window.hvTab=function(t){ var f=t==='form'; $('hvForm').style.display=f?'grid':'none'; $('hvListWrap').style.display=f?'none':'block'; $('hvTabForm').classList.toggle('on',f); $('hvTabList').classList.toggle('on',!f); if(!f) hvRender(); paintRound(); };
   window.hvStatus=function(v){ status=v; k1=(v==='on'); k2=(v==='on'); paintK(); [].forEach.call(document.querySelectorAll('.hv-seg button'),function(b){ b.classList.toggle('on',b.dataset.v===v); });  };
   function toast(t){
@@ -6095,10 +6095,16 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  }
  var auto=false; // true = Performance Mode dinyalakan oleh Telemetry Overlay
  function toggle(){ auto=false; set(!root.classList.contains('lite')); }
- document.addEventListener('dcsdi-overlay',function(e){
-  if(e.detail){ if(!root.classList.contains('lite')){ set(true); auto=true; } }
+ // Performance Mode otomatis selama Telemetry Overlay atau form HVAC Log terbuka;
+ // dimatikan lagi hanya kalau dinyalakan otomatis dan tidak ada yang masih terbuka
+ var why={};
+ function need(k,on){
+  why[k]=!!on;
+  if(why.overlay||why.hvac){ if(!root.classList.contains('lite')){ set(true); auto=true; } }
   else if(auto){ auto=false; set(false); }
- });
+ }
+ document.addEventListener('dcsdi-overlay',function(e){ need('overlay',e.detail); });
+ document.addEventListener('dcsdi-hvac',function(e){ need('hvac',e.detail); });
  // tombol-tombolnya sudah ada di HTML; di sini hanya diberi fungsi
  btn=document.getElementById('liteToggle');
  if(btn){
