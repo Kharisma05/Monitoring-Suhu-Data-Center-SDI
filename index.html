@@ -6135,6 +6135,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  var on=false, timer=null, reg=null, posted=false, lastSig='', failed=false; var quietStart=false;
  function T(m){ try{ if(window.dcToast) window.dcToast(m); }catch(e){} }
  function hhmm(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n}; return p(d.getHours())+':'+p(d.getMinutes()); }
+ function hms(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n}; return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
  function num(id){ var e=document.getElementById(id), v=e?parseFloat(e.textContent):NaN; return isNaN(v)?null:v; }
  function paint(){
   if(btn) btn.setAttribute('aria-pressed',on?'true':'false');
@@ -6177,13 +6178,44 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
    return c.toDataURL('image/png');
   }catch(e){ return ''; }
  }
+
+ /* Gambar banner: meniru widget PiP (mode gelap). Dipasang sebagai gambar besar notifikasi, muncul saat notifikasi diperluas. */
+ function pipCol(t){ return t<17?'#7DD3FC':(t<25?'#34D399':(t<=26?'#FBBF24':'#F87171')); }
+ function banner(rs){
+  try{
+   var W=880,H=220, c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d');
+   var lvl=0; rs.forEach(function(r){ if(!r.off){ if(r.t>26) lvl=2; else if(r.t>=25&&lvl<1) lvl=1; } });
+   function txt(t,x,y,align,maxW,size,color,glow){
+    var s=size; g.font='bold '+s+'px sans-serif';
+    while(maxW&&g.measureText(t).width>maxW&&s>16){ s-=2; g.font='bold '+s+'px sans-serif'; }
+    g.textAlign=align; g.fillStyle=color; g.shadowColor=glow||'rgba(0,0,0,0)'; g.shadowBlur=glow?14:0;
+    g.fillText(t,x,y); g.shadowBlur=0;
+   }
+   g.fillStyle='#050A10'; g.fillRect(0,0,W,H);
+   g.textBaseline='middle';
+   var t1='DC-SDI · LIVE THERMAL TELEMETRY', t2=hms();
+   g.font='bold 30px sans-serif'; var w1=g.measureText(t1).width, w2=g.measureText(t2).width, x0=(W-w1-18-w2)/2;
+   txt(t1,x0,36,'left',0,30,'#FFFFFF','rgba(255,255,255,0.5)');
+   txt(t2,x0+w1+18,36,'left',0,30,'#FFFFFF','rgba(255,255,255,0.7)');
+   var colW=W/3;
+   rs.forEach(function(r,i){
+    var cx=colW*(i+0.5);
+    txt('RACK '+r.n.slice(1),cx,100,'center',colW-30,38,'#F1F5F9');
+    if(r.off) txt('OFF',cx,166,'center',colW-30,56,'#E2E8F0');
+    else txt(r.t.toFixed(1)+'°',cx,166,'center',colW-30,92,pipCol(r.t),pipCol(r.t));
+   });
+   if(lvl===2){ g.strokeStyle='#EF4444'; g.lineWidth=8; g.strokeRect(4,4,W-8,H-8); }
+   else if(lvl===1){ g.strokeStyle='rgba(245,158,11,0.95)'; g.lineWidth=5; g.strokeRect(3,3,W-6,H-6); }
+   return c.toDataURL('image/png');
+  }catch(e){ return ''; }
+ }
  function show(force){
-  var c=compose(); if(!force&&posted&&c.sig===lastSig) return;
+  var c=compose(), key=c.sig+'|'+hms(); if(!force&&posted&&key===lastSig) return;
   var loud=!posted&&!quietStart;
-  var opt={body:c.body,tag:TAG,renotify:false,silent:!loud,requireInteraction:true,data:{tn:1}};
-  var bd=artwork(), ic=dataIcon(c.rs,c.crit); if(ic) opt.icon=ic; if(bd) opt.badge=bd;
+  var opt={tag:TAG,renotify:false,silent:!loud,requireInteraction:true,data:{tn:1},timestamp:Date.now()};
+  var bd=artwork(), ic=dataIcon(c.rs,c.crit), bn=banner(c.rs); if(ic) opt.icon=ic; if(bd) opt.badge=bd; if(bn) opt.image=bn;
   if(loud) opt.vibrate=[200,100,200];
-  lastSig=c.sig;
+  lastSig=key;
   if(reg){ reg.showNotification(c.short,opt).then(function(){ posted=true; }).catch(function(){}); return; }
   try{ new Notification(c.short,opt); posted=true; }
   catch(e){ if(!failed){ failed=true; T('Notification failed. On phones, upload sw.js next to the HTML file.'); } stop(); }
