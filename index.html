@@ -6223,6 +6223,23 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   }catch(e){ art=''; }
   return art;
  }
+
+ /* panel diagnosis kecil (muncul 30 detik setelah Media Notification dinyalakan atau gagal), supaya penyebab "tidak muncul" bisa dilihat */
+ function showDiag(extra){
+  var d=document.getElementById('tnDiag');
+  if(!d){ d=document.createElement('div'); d.id='tnDiag';
+   d.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#0B1220;color:#E2E8F0;border:1px solid #38BDF8;border-radius:10px;padding:10px 12px;font:11px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word';
+   d.addEventListener('click',function(){ d.remove(); }); document.body.appendChild(d); }
+  var ms=('mediaSession' in navigator)?navigator.mediaSession:null, md=ms&&ms.metadata;
+  d.textContent='MEDIA NOTIFICATION STATUS (tap to close)\n'
+   +'page: '+location.protocol+'//'+location.host+'  secure='+window.isSecureContext+'\n'
+   +'mediaSession='+!!ms+'  MediaMetadata='+(typeof MediaMetadata!=='undefined')+'\n'
+   +'on='+mOn+'  playbackState='+(ms?ms.playbackState:'-')+'\n'
+   +'title='+(md?md.title:'(none)')+'\n'
+   +(au?'audio: paused='+au.paused+' t='+au.currentTime.toFixed(1)+'s dur='+(isFinite(au.duration)?au.duration.toFixed(0):au.duration)+'s ready='+au.readyState+' err='+(au.error?au.error.code:'none')+'\n':'audio: (not created)\n')
+   +(extra?extra+'\n':'');
+  clearTimeout(showDiag.t); showDiag.t=setTimeout(function(){ if(d.parentNode) d.remove(); },30000);
+ }
  function mPush(force){
   var c=compose(); if(!force&&c.sig===mSig) return; mSig=c.sig;
   try{
@@ -6258,7 +6275,8 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   };
   au.volume=1; var pr=au.play();
   setTimeout(function(){ if(mOn&&au&&au.currentTime===0) T('Audio did not start. Allow sound for this site in the browser settings.'); },2500);
-  if(pr&&pr.then) pr.then(ok).catch(function(){ T('Could not start. Run the command again.'); }); else ok();
+  if(pr&&pr.then) pr.then(ok).catch(function(e){ T('Could not start. Run the command again.'); showDiag('play() failed: '+(e&&e.name)+' - '+(e&&e.message)); }); else ok();
+  setTimeout(function(){ showDiag(''); },3000);
  }
  window.dcsdiMediaToggle=function(){ if(mOn) mStop('Telemetry media notification OFF'); else mStart(); };
  window.dcsdiMediaTick=function(){ if(mOn) mPush(false); };
