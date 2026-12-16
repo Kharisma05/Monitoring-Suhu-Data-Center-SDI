@@ -6149,20 +6149,39 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
    return {n:r[0],t:v};
   });
  }
+ function zoneCol(v){ return v>26?'#F87171':(v>25?'#FBBF24':(v<17?'#60A5FA':'#34D399')); }
  function compose(){
   var rs=racks(), crit=rs.some(function(r){ return r.t!=null&&r.t>26; });
   var title=(crit?'⚠ ':'')+rs.map(function(r){ return r.off?r.n+' OFF':r.n+' '+r.t.toFixed(1)+'°'; }).join(' · ');
-  return {title:title,sig:title};
+  var short=rs.map(function(r){ return r.off?'OFF':r.t.toFixed(1); }).join('  ');
+  var body=rs.map(function(r){ return 'Rack '+r.n.slice(1)+': '+(r.off?'OFF':r.t.toFixed(1)+'°'); }).join('\n')+(crit?'\n⚠ Above 26°':'');
+  return {title:title,short:short,body:body,rs:rs,crit:crit,sig:title};
+ }
+ /* ikon kartu: tiga baris berlabel (61 / 77 / 139) dengan angka berwarna sesuai zona, dibuat presisi dengan kanvas */
+ function dataIcon(rs,crit){
+  try{
+   var c=document.createElement('canvas'); c.width=c.height=192; var g=c.getContext('2d');
+   g.fillStyle='#0B1220'; g.fillRect(0,0,192,192);
+   var worst=rs.some(function(r){ return r.t!=null&&r.t>26; })?'#F87171':(rs.some(function(r){ return r.t!=null&&r.t>25; })?'#FBBF24':'#38BDF8');
+   g.strokeStyle=worst; g.lineWidth=8; g.strokeRect(4,4,184,184);
+   g.textBaseline='middle';
+   rs.forEach(function(r,i){
+    var y=36+i*60, lab=r.n.slice(1);
+    g.textAlign='left'; g.fillStyle='#94A3B8'; g.font='bold 26px monospace'; g.fillText(lab,14,y);
+    g.textAlign='right'; g.fillStyle=r.off?'#64748B':zoneCol(r.t); g.font='bold 42px monospace'; g.fillText(r.off?'OFF':r.t.toFixed(1),178,y);
+   });
+   return c.toDataURL('image/png');
+  }catch(e){ return ''; }
  }
  function show(force){
   var c=compose(); if(!force&&posted&&c.sig===lastSig) return;
   var loud=!posted&&!quietStart;
-  var opt={tag:TAG,renotify:false,silent:!loud,requireInteraction:true,data:{tn:1}};
-  var ic=artwork(); if(ic){ opt.icon=ic; opt.badge=ic; }
+  var opt={body:c.body,tag:TAG,renotify:false,silent:!loud,requireInteraction:true,data:{tn:1}};
+  var bd=artwork(), ic=dataIcon(c.rs,c.crit); if(ic) opt.icon=ic; if(bd) opt.badge=bd;
   if(loud) opt.vibrate=[200,100,200];
   lastSig=c.sig;
-  if(reg){ reg.showNotification(c.title,opt).then(function(){ posted=true; }).catch(function(){}); return; }
-  try{ new Notification(c.title,opt); posted=true; }
+  if(reg){ reg.showNotification(c.short,opt).then(function(){ posted=true; }).catch(function(){}); return; }
+  try{ new Notification(c.short,opt); posted=true; }
   catch(e){ if(!failed){ failed=true; T('Notification failed. On phones, upload sw.js next to the HTML file.'); } stop(); }
  }
  function check(){
