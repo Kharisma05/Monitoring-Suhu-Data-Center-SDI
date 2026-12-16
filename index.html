@@ -6206,11 +6206,11 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  /* ===== Media Notification (gaya YouTube): notifikasi media yang menetap di area notifikasi HP, judulnya = suhu rack ===== */
  var mOn=false, au=null, mTimer=null, mSig='', mUri=null, art=null;
  function wavUri(){
-  var n=8000, b=new Uint8Array(44+n), dv=new DataView(b.buffer), i;
+  var n=8000*30, b=new Uint8Array(44+n), dv=new DataView(b.buffer), i;   /* 30 detik: audio yang terlalu pendek tidak dibuatkan kotak media */
   function s(o,x){ for(var k=0;k<x.length;k++) b[o+k]=x.charCodeAt(k); }
   s(0,'RIFF'); dv.setUint32(4,36+n,true); s(8,'WAVE'); s(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
   dv.setUint32(24,8000,true); dv.setUint32(28,8000,true); dv.setUint16(32,1,true); dv.setUint16(34,8,true); s(36,'data'); dv.setUint32(40,n,true);
-  for(i=44;i<44+n;i++) b[i]=128;
+  for(i=44;i<44+n;i++) b[i]=(Math.floor((i-44)/50)%2)?129:127;   /* sangat pelan (-42 dBFS, 80 Hz): tidak terdengar, tapi bukan 'diam total' */
   return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
  }
  function artwork(){
@@ -6256,7 +6256,8 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
    mPush(true); mTimer=setInterval(function(){ mPush(false); },INTERVAL);
    T('Telemetry media notification ON'); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:true}));
   };
-  var pr=au.play();
+  au.volume=1; var pr=au.play();
+  setTimeout(function(){ if(mOn&&au&&au.currentTime===0) T('Audio did not start. Allow sound for this site in the browser settings.'); },2500);
   if(pr&&pr.then) pr.then(ok).catch(function(){ T('Could not start. Run the command again.'); }); else ok();
  }
  window.dcsdiMediaToggle=function(){ if(mOn) mStop('Telemetry media notification OFF'); else mStart(); };
