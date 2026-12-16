@@ -4415,6 +4415,7 @@ document.addEventListener('click', function(e){
   ['Aksi','Nyalakan / matikan suara alarm','fa-volume-high',function(){window.toggleAudio&&toggleAudio()}],
   ['Aksi','Widget mengambang (PiP)','fa-window-restore',function(){window.togglePiPWidget&&togglePiPWidget()}],
   ['Aksi','Telemetry Notification (ON / OFF)','fa-bell',function(){window.dcsdiTelemetryToggle&&dcsdiTelemetryToggle()}],
+  ['Aksi','Telemetry Media Notification (ON / OFF)','fa-photo-film',function(){window.dcsdiMediaToggle&&dcsdiMediaToggle()}],
   ['Aksi','Skin (ganti tampilan)','fa-palette',function(){window.openSkins&&openSkins()}],
   ['Aksi','Skin acak','fa-shuffle',function(){window.skinShuffle&&skinShuffle()}],
   ['Aksi','Layout Studio (edit layout, simulasi)','fa-ruler-combined',function(){window.openLayoutStudio&&openLayoutStudio()}],
@@ -6191,6 +6192,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   });
  }
  function start(){
+  if(mOn) mStop();
   if(!('Notification' in window)){ T('This browser does not support notifications'); return; }
   if(Notification.permission==='granted') go();
   else if(Notification.permission==='denied') T('Notifications are blocked for this site. Allow them in the browser site settings.');
@@ -6200,6 +6202,65 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  window.dcsdiTelemetryToggle=toggle;
  if(btn) btn.addEventListener('click',toggle);
  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+
+ /* ===== Media Notification (gaya YouTube): notifikasi media yang menetap di area notifikasi HP, judulnya = suhu rack ===== */
+ var mOn=false, au=null, mTimer=null, mSig='', mUri=null, art=null;
+ function wavUri(){
+  var n=8000, b=new Uint8Array(44+n), dv=new DataView(b.buffer), i;
+  function s(o,x){ for(var k=0;k<x.length;k++) b[o+k]=x.charCodeAt(k); }
+  s(0,'RIFF'); dv.setUint32(4,36+n,true); s(8,'WAVE'); s(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,8000,true); dv.setUint32(28,8000,true); dv.setUint16(32,1,true); dv.setUint16(34,8,true); s(36,'data'); dv.setUint32(40,n,true);
+  for(i=44;i<44+n;i++) b[i]=128;
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+ }
+ function artwork(){
+  if(art!==null) return art;
+  try{
+   var c=document.createElement('canvas'); c.width=c.height=192; var g=c.getContext('2d');
+   g.fillStyle='#0B1220'; g.fillRect(0,0,192,192); g.strokeStyle='#38BDF8'; g.lineWidth=10; g.strokeRect(14,14,164,164);
+   g.fillStyle='#38BDF8'; g.font='bold 84px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('°C',96,100);
+   art=c.toDataURL('image/png');
+  }catch(e){ art=''; }
+  return art;
+ }
+ function mPush(force){
+  var c=compose(); if(!force&&c.sig===mSig) return; mSig=c.sig;
+  try{
+   var md={title:c.title,artist:'DC-SDI Telemetry',album:'Rack temperature'}, a=artwork();
+   if(a) md.artwork=[{src:a,sizes:'192x192',type:'image/png'}];
+   navigator.mediaSession.metadata=new MediaMetadata(md);
+  }catch(e){}
+ }
+ function mStop(msg){
+  if(!mOn) return;
+  mOn=false; mSig=''; if(mTimer){ clearInterval(mTimer); mTimer=null; }
+  try{ if(au){ au.pause(); au.removeAttribute('src'); au.load(); } }catch(e){}
+  try{ navigator.mediaSession.playbackState='none'; navigator.mediaSession.metadata=null;
+   ['pause','stop','play'].forEach(function(a){ try{ navigator.mediaSession.setActionHandler(a,null); }catch(e){} }); }catch(e){}
+  document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:false}));
+  if(msg) T(msg);
+ }
+ function mStart(){
+  if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined'){ T('This browser does not support media notifications'); return; }
+  if(on) stop();
+  try{
+   if(!au){ au=new Audio(); au.loop=true; au.addEventListener('pause',function(){ if(mOn) mStop('Telemetry media notification stopped'); }); }
+   if(!mUri) mUri=wavUri(); au.src=mUri;
+  }catch(e){ T('Could not start the media notification'); return; }
+  var ok=function(){
+   mOn=true; navigator.mediaSession.playbackState='playing';
+   try{
+    navigator.mediaSession.setActionHandler('pause',function(){ mStop('Telemetry media notification OFF'); });
+    navigator.mediaSession.setActionHandler('stop',function(){ mStop('Telemetry media notification OFF'); });
+   }catch(e){}
+   mPush(true); mTimer=setInterval(function(){ mPush(false); },INTERVAL);
+   T('Telemetry media notification ON'); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:true}));
+  };
+  var pr=au.play();
+  if(pr&&pr.then) pr.then(ok).catch(function(){ T('Could not start. Run the command again.'); }); else ok();
+ }
+ window.dcsdiMediaToggle=function(){ if(mOn) mStop('Telemetry media notification OFF'); else mStart(); };
+ window.dcsdiMediaTick=function(){ if(mOn) mPush(false); };
  window.dcsdiTelemetryTick=check;
  paint();
  // dilanjutkan otomatis hanya kalau sebelumnya dinyalakan di perangkat ini dan izinnya masih ada
