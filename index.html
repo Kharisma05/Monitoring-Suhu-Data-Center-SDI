@@ -6152,10 +6152,14 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  function zoneCol(v){ return v>26?'#F87171':(v>25?'#FBBF24':(v<17?'#60A5FA':'#34D399')); }
  function compose(){
   var rs=racks(), crit=rs.some(function(r){ return r.t!=null&&r.t>26; });
-  var title=(crit?'⚠ ':'')+rs.map(function(r){ return r.off?r.n+' OFF':r.n+' '+r.t.toFixed(1)+'°'; }).join(' · ');
+  /* Media notification: judul = label rack (baris 1), artis = nilai suhu (baris 2) supaya semua data tampil utuh */
+  var parts=rs.map(function(r){ return 'RACK '+r.n.slice(1); });
+  var labels=parts.join(' · ');
+  var vals=rs.map(function(r,i){ var v=r.off?'OFF':r.t.toFixed(1)+'°C', w=parts[i].length, p=Math.max(0,w-v.length), l=Math.floor(p/2); return ' '.repeat(l)+v+' '.repeat(p-l); }).join('   ').replace(/\s+$/,'');
+  var title=(crit?'⚠ ':'')+labels;
   var short=rs.map(function(r){ return r.off?'OFF':r.t.toFixed(1); }).join('  ');
   var body=rs.map(function(r){ return 'Rack '+r.n.slice(1)+': '+(r.off?'OFF':r.t.toFixed(1)+'°'); }).join('\n')+(crit?'\n⚠ Above 26°':'');
-  return {title:title,short:short,body:body,rs:rs,crit:crit,sig:title};
+  return {title:title,short:short,body:body,vals:vals,rs:rs,crit:crit,sig:title+'|'+vals};
  }
  /* ikon kartu: tiga baris berlabel (61 / 77 / 139) dengan angka berwarna sesuai zona, dibuat presisi dengan kanvas */
  function dataIcon(rs,crit){
@@ -6266,7 +6270,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  function mPush(force){
   var c=compose(); if(!force&&c.sig===mSig) return; mSig=c.sig;
   try{
-   var md={title:c.title,artist:'DC-SDI Telemetry',album:'Rack temperature'}, a=artwork();
+   var md={title:c.title,artist:c.vals,album:'DC-SDI Telemetry'}, a=artwork();
    if(a) md.artwork=[{src:a,sizes:'192x192',type:'image/png'}];
    navigator.mediaSession.metadata=new MediaMetadata(md);
   }catch(e){}
