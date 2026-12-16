@@ -4414,6 +4414,7 @@ document.addEventListener('click', function(e){
   ['Aksi','Toggle Theme (Dark / Light)','fa-circle-half-stroke',function(){window.toggleTheme&&toggleTheme()}],
   ['Aksi','Nyalakan / matikan suara alarm','fa-volume-high',function(){window.toggleAudio&&toggleAudio()}],
   ['Aksi','Widget mengambang (PiP)','fa-window-restore',function(){window.togglePiPWidget&&togglePiPWidget()}],
+  ['Aksi','Telemetry Notification (ON / OFF)','fa-bell',function(){window.dcsdiTelemetryToggle&&dcsdiTelemetryToggle()}],
   ['Aksi','Skin (ganti tampilan)','fa-palette',function(){window.openSkins&&openSkins()}],
   ['Aksi','Skin acak','fa-shuffle',function(){window.skinShuffle&&skinShuffle()}],
   ['Aksi','Layout Studio (edit layout, simulasi)','fa-ruler-combined',function(){window.openLayoutStudio&&openLayoutStudio()}],
@@ -4738,7 +4739,7 @@ document.addEventListener('click', function(e){
 
   /* ===== Peta: kartu HVAC saat kotak ber-nama HVAC diklik + penanda ON/OFF ===== */
   var norm=function(x){ return String(x||'').toLowerCase().replace(/\s+/g,''); };
-  function latestFor(name){ var n=norm(name), best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(norm(o.unit)===n&&(!best||o.ts>best.ts)) best=o; }); return best; }
+  window.hvSnap=function(){ return units.map(function(u){ var l=latestFor(u); return l?{n:u,on:l.status==='on',t:l.temp,ts:l.ts}:null; }).filter(Boolean); }; function latestFor(name){ var n=norm(name), best=null; Object.keys(logs).forEach(function(k){ var o=logs[k]; if(norm(o.unit)===n&&(!best||o.ts>best.ts)) best=o; }); return best; }
   function isHvacName(name){ name=String(name||'').trim(); return !!name&&(units.some(function(u){return norm(u)===norm(name)})||/^(hvac|crac|ac)(?![a-z])/i.test(name)); }
   function boxNameOf(key){ try{ return (JSON.parse(localStorage.getItem('dcsdi-box-names-v3')||'{}')||{})[key]||''; }catch(e){ return ''; } }
   function ago(ts){ var m=Math.round((Date.now()-ts)/60000); if(m<1) return 'just now'; if(m<60) return m+' min ago'; var h=Math.floor(m/60); if(h<24) return h+' h ago'; return Math.floor(h/24)+' d ago'; }
@@ -4903,7 +4904,7 @@ document.addEventListener('click', function(e){
   function retEnd(m){ var o=parts(), t=(+o.year)*12+(+o.month-1)-m; return Math.floor(t/12)+'-'+pad(t%12+1); }
   function thinEnd(d){ var o=parts(new Date(Date.now()-d*86400000)); return o.year+'-'+o.month+'-'+o.day; }
   function racks(){ try{ return RACK_IDS.map(function(i){return 'rack_'+i}); }catch(e){ return ['rack_61','rack_77','rack_139']; } }
-  function toast(t){ var e=$('hvToast'); if(!e){ e=document.createElement('div'); e.id='hvToast'; e.setAttribute('role','status'); document.body.appendChild(e); } e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },4500); }
+  window.dcToast=function(t){ return toast(t); }; function toast(t){ var e=$('hvToast'); if(!e){ e=document.createElement('div'); e.id='hvToast'; e.setAttribute('role','status'); document.body.appendChild(e); } e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },4500); }
 
   /* ---- pilih periode dari jendela CSV / History Chart ---- */
   function fillSel(id){
@@ -6043,6 +6044,7 @@ div.hv-it>.ac .d{padding:0}
 div.hv-it>.n{grid-row:3}
 @media(max-width:340px){div.hv-it>.w{font-size:8.5px;letter-spacing:-.4px;padding-right:50px}}
 .hc-pr .nw{white-space:nowrap}
+@media(max-width:700px){#tnToggle{flex:1 1 100%}}
 .map-svg .hvco.off,.map-svg .hvco.off.hot-warn,.map-svg .hvco.off.hot-crit{--zc:#64748B}
 .map-svg .hvco.off .cov,.map-svg .hvco.off .cov tspan{fill:#64748B}
 </style>
@@ -6102,11 +6104,12 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  var why={};
  function need(k,on){
   why[k]=!!on;
-  if(why.overlay||why.hvac){ if(!root.classList.contains('lite')){ set(true); auto=true; } }
+  if(why.overlay||why.hvac||why.tn){ if(!root.classList.contains('lite')){ set(true); auto=true; } }
   else if(auto){ auto=false; set(false); }
  }
  document.addEventListener('dcsdi-overlay',function(e){ need('overlay',e.detail); });
  document.addEventListener('dcsdi-hvac',function(e){ need('hvac',e.detail); });
+ document.addEventListener('dcsdi-tn',function(e){ need('tn',e.detail); });
  // tombol-tombolnya sudah ada di HTML; di sini hanya diberi fungsi
  btn=document.getElementById('liteToggle');
  if(btn){
@@ -6122,6 +6125,87 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   document.addEventListener('click',function(e){ if(!more.contains(e.target)) openMore(false); });
  }
 })();
+</script>
+<script id="tn-js">
+/* Telemetry Notification: satu notifikasi senyap yang diperbarui di tempat. Default MATI; hanya aktif kalau tombolnya ditekan. */
+(function(){
+ var KEY='dcsdi-tnotif', TAG='dcsdi-telemetry', INTERVAL=20000;
+ var btn=document.getElementById('tnToggle'), st=document.getElementById('tnStatusText');
+ var on=false, timer=null, reg=null, posted=false, lastSig='', failed=false;
+ function T(m){ try{ if(window.dcToast) window.dcToast(m); }catch(e){} }
+ function hhmm(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n}; return p(d.getHours())+':'+p(d.getMinutes()); }
+ function num(id){ var e=document.getElementById(id), v=e?parseFloat(e.textContent):NaN; return isNaN(v)?null:v; }
+ function paint(){
+  if(btn) btn.setAttribute('aria-pressed',on?'true':'false');
+  if(st){ st.textContent=on?'ON':'OFF'; st.style.color=on?'var(--accent-green)':'var(--text-dim)'; }
+  var ic=document.getElementById('tnIcon'); if(ic) ic.style.color=on?'var(--accent-green)':'var(--accent-blue)';
+ }
+ function racks(){
+  var now=Date.now(), lim=(typeof OFFLINE_TIMEOUT==='number')?OFFLINE_TIMEOUT:300000;
+  var u61=(typeof lastUpdateR61==='number')?lastUpdateR61:0, u77=(typeof lastUpdateR77==='number')?lastUpdateR77:0, u139=(typeof lastUpdateR139==='number')?lastUpdateR139:0;
+  return [['R61','val1',u61],['R77','val77',u77],['R139','val2',u139]].map(function(r){
+   var v=num(r[1]); if(v==null||!r[2]||now-r[2]>lim) return {n:r[0],off:true};
+   return {n:r[0],t:v};
+  });
+ }
+ function compose(){
+  var rs=racks(), crit=rs.some(function(r){ return r.t!=null&&r.t>26; });
+  var title=(crit?'⚠ ':'')+rs.map(function(r){ return r.off?r.n+' OFF':r.n+' '+r.t.toFixed(1)+'°'; }).join(' · ');
+  return {title:title,sig:title};
+ }
+ function show(force){
+  var c=compose(); if(!force&&posted&&c.sig===lastSig) return;
+  var opt={tag:TAG,renotify:false,silent:true,requireInteraction:true,data:{tn:1}};
+  lastSig=c.sig;
+  if(reg){ reg.showNotification(c.title,opt).then(function(){ posted=true; }).catch(function(){}); return; }
+  try{ new Notification(c.title,opt); posted=true; }
+  catch(e){ if(!failed){ failed=true; T('Notification failed. On phones, upload sw.js next to the HTML file.'); } stop(); }
+ }
+ function check(){
+  if(!on) return;
+  if(reg&&posted){
+   reg.getNotifications({tag:TAG}).then(function(l){
+    if(l.length){ show(false); return; }
+    setTimeout(function(){ reg.getNotifications({tag:TAG}).then(function(l2){
+     if(!l2.length&&on) stop('Telemetry notification dismissed - turned OFF'); else show(false);
+    }); },3000);
+   }).catch(function(){});
+  } else show(false);
+ }
+ function stop(msg){
+  on=false; posted=false; lastSig=''; if(timer){ clearInterval(timer); timer=null; }
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  try{ if(reg) reg.getNotifications({tag:TAG}).then(function(l){ l.forEach(function(n){ n.close(); }); }); }catch(e){}
+  paint(); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:false})); if(msg) T(msg);
+ }
+ function getReg(){
+  if(reg) return Promise.resolve(reg);
+  if(!('serviceWorker' in navigator)) return Promise.resolve(null);
+  return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; })
+   .then(function(r){ reg=r; return r; }).catch(function(){ return null; });
+ }
+ function go(quiet){
+  getReg().then(function(){
+   on=true; failed=false; try{ localStorage.setItem(KEY,'1'); }catch(e){}
+   paint(); show(true); timer=setInterval(check,INTERVAL); if(!quiet){ T('Telemetry notification ON'); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:true})); }
+  });
+ }
+ function start(){
+  if(!('Notification' in window)){ T('This browser does not support notifications'); return; }
+  if(Notification.permission==='granted') go();
+  else if(Notification.permission==='denied') T('Notifications are blocked for this site. Allow them in the browser site settings.');
+  else Notification.requestPermission().then(function(p){ if(p==='granted') go(); else T('Notification permission not granted'); });
+ }
+ function toggle(){ if(on) stop('Telemetry notification OFF'); else start(); }
+ window.dcsdiTelemetryToggle=toggle;
+ if(btn) btn.addEventListener('click',toggle);
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+ window.dcsdiTelemetryTick=check;
+ paint();
+ // dilanjutkan otomatis hanya kalau sebelumnya dinyalakan di perangkat ini dan izinnya masih ada
+ try{ if(localStorage.getItem(KEY)==='1'&&'Notification' in window&&Notification.permission==='granted') setTimeout(function(){ go(true); },3000); }catch(e){}
+})();
+
 </script>
 </body>
 </html>
