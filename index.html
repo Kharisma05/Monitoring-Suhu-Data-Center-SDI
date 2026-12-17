@@ -6131,7 +6131,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
 /* Telemetry Notification: satu notifikasi senyap yang diperbarui di tempat. Default MATI; hanya aktif kalau tombolnya ditekan. */
 (function(){
  var KEY='dcsdi-tnotif', TAG='dcsdi-telemetry', INTERVAL=20000;
- /* Tampilan notifikasi: ikon kanan = suhu tertinggi (besar), judul = 3 suhu + titik warna, isi = label rack. NOTIF_BANNER=true menambah gambar lebar (memunculkan panah bawah). NOTIF_TEXT=false mengosongkan teks. */
+ /* Tampilan notifikasi: ikon kanan = favicon situs, judul = judul tab web (status + DC-SDI, tanpa angka), isi = suhu tiap rack. NOTIF_BANNER=true menambah gambar lebar (memunculkan panah bawah). NOTIF_TEXT=false mengosongkan judul & isi. */
  var NOTIF_BANNER=false, NOTIF_TEXT=true;
  var btn=document.getElementById('tnToggle'), st=document.getElementById('tnStatusText');
  var on=false, timer=null, reg=null, posted=false, lastSig='', failed=false; var quietStart=false;
@@ -6162,30 +6162,20 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   var title=(crit?'⚠ ':'')+labels;
   var short=rs.map(function(r){ return r.off?'OFF':r.t.toFixed(1); }).join('  ');
   var body=rs.map(function(r){ return 'Rack '+r.n.slice(1)+': '+(r.off?'OFF':r.t.toFixed(1)+'°'); }).join('\n')+(crit?'\n⚠ Above 26°':'');
-  var dots=rs.map(function(r){ return r.off?'\u26AA OFF':(r.t>26?'\uD83D\uDD34':(r.t>25?'\uD83D\uDFE1':(r.t<17?'\uD83D\uDD35':'\uD83D\uDFE2')))+' '+r.t.toFixed(1)+'\u00B0'; });
-  var ntitle=dots.join('  \u00B7  '), nbody=parts.join(' \u00B7 ');
+  var ntitle=document.title||'DC-SDI', nbody=rs.map(function(r){ return r.n+' '+(r.off?'OFF':r.t.toFixed(1)+'\u00B0'); }).join(' \u00B7 ');
   return {title:title,short:short,body:body,vals:vals,ntitle:ntitle,nbody:nbody,rs:rs,crit:crit,sig:title+'|'+vals};
  }
- /* ikon kanan notifikasi: suhu TERTINGGI dibuat besar (mudah dibaca di slot kecil); ketiga suhu ada di judul notifikasi */
- function dataIcon(rs,crit){
+ /* ikon kanan notifikasi = favicon situs (diubah jadi PNG lewat canvas supaya bisa dipakai Android) */
+ var SITE_ICON='';
+ function loadSiteIcon(){
   try{
-   var S=256, c=document.createElement('canvas'); c.width=c.height=S; var g=c.getContext('2d');
-   var best=null; rs.forEach(function(r){ if(!r.off&&(best===null||r.t>best.t)) best=r; });
-   g.fillStyle='#050A10'; g.fillRect(0,0,S,S);
-   g.textBaseline='middle'; g.textAlign='center';
-   function fit(t,maxW,size){ var z=size; g.font='bold '+z+'px sans-serif'; while(g.measureText(t).width>maxW&&z>14){ z-=2; g.font='bold '+z+'px sans-serif'; } }
-   if(!best){ fit('OFF',216,120); g.fillStyle='#94A3B8'; g.fillText('OFF',S/2,S/2); }
-   else{
-    var col=pipCol(best.t), lab='MAX R'+best.n.slice(1), v=best.t.toFixed(1);
-    fit(lab,216,44); g.fillStyle='#94A3B8'; g.fillText(lab,S/2,48);
-    fit(v,226,140); g.fillStyle=col; g.shadowColor=col; g.shadowBlur=12; g.fillText(v,S/2,140); g.shadowBlur=0;
-    fit('\u00B0C',120,44); g.fillStyle='#94A3B8'; g.fillText('\u00B0C',S/2,224);
-    if(best.t>26){ g.strokeStyle='#EF4444'; g.lineWidth=12; g.strokeRect(6,6,S-12,S-12); }
-    else if(best.t>=25){ g.strokeStyle='rgba(245,158,11,0.95)'; g.lineWidth=8; g.strokeRect(4,4,S-8,S-8); }
-   }
-   return c.toDataURL('image/png');
-  }catch(e){ return ''; }
+   var lk=document.querySelector('link[rel~="icon"]'); if(!lk) return;
+   var src=lk.href, im=new Image();
+   im.onload=function(){ try{ var c=document.createElement('canvas'); c.width=c.height=256; c.getContext('2d').drawImage(im,0,0,256,256); SITE_ICON=c.toDataURL('image/png'); }catch(e){ SITE_ICON=src; } };
+   im.src=src;
+  }catch(e){}
  }
+ loadSiteIcon();
 
  /* Gambar banner: meniru widget PiP (mode gelap). Dipasang sebagai gambar besar notifikasi, muncul saat notifikasi diperluas. */
  function pipCol(t){ return t<17?'#7DD3FC':(t<25?'#34D399':(t<=26?'#FBBF24':'#F87171')); }
@@ -6221,7 +6211,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   var c=compose(), key=c.sig+'|'+hms(); if(!force&&posted&&key===lastSig) return;
   var loud=!posted&&!quietStart;
   var opt={tag:TAG,renotify:false,silent:!loud,requireInteraction:true,data:{tn:1},timestamp:Date.now()};
-  var bd=artwork(), ic=dataIcon(c.rs,c.crit); if(ic) opt.icon=ic; if(bd) opt.badge=bd;
+  var bd=artwork(); if(SITE_ICON) opt.icon=SITE_ICON; if(bd) opt.badge=bd;
   if(NOTIF_BANNER){ var bn=banner(c.rs); if(bn) opt.image=bn; }
   var ttl=' '; if(NOTIF_TEXT){ ttl=c.ntitle; opt.body=c.nbody; }
   if(loud) opt.vibrate=[200,100,200];
