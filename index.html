@@ -2461,7 +2461,7 @@ async function togglePiPWidget() {
         pipWindow.close();
         return;
     }
-    if (!('documentPictureInPicture' in window)) { if (window.dcsdiTelemetryToggle) { window.dcsdiTelemetryToggle(); return; }
+    if (!('documentPictureInPicture' in window)) { if (window.dcsdiTelemetryOn) { window.dcsdiTelemetryOn(); return; }
         alert('⚠️ Floating Monitoring butuh Chrome / Edge / Brave versi 116+ di komputer (desktop).');
         return;
     }
@@ -6258,6 +6258,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  var DESKTOP_PIP=('documentPictureInPicture' in window);
  function toggle(){ if(DESKTOP_PIP){ if(on) stop(); if(typeof togglePiPWidget==='function') togglePiPWidget(); else T('Floating monitoring tidak tersedia'); return; } if(on) stop('Telemetry notification OFF'); else start(); }
  window.dcsdiTelemetryToggle=toggle;
+ window.dcsdiTelemetryOn=function(){ if(on){ T('Telemetry notification sudah ON'); return; } start(); };
  if(btn) btn.addEventListener('click',toggle);
  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
 
