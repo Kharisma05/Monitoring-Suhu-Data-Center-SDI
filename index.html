@@ -4415,7 +4415,6 @@ document.addEventListener('click', function(e){
   ['Aksi','Nyalakan / matikan suara alarm','fa-volume-high',function(){window.toggleAudio&&toggleAudio()}],
   ['Aksi','Widget mengambang (PiP)','fa-window-restore',function(){window.togglePiPWidget&&togglePiPWidget()}],
   ['Aksi','Telemetry Notification (ON / OFF)','fa-bell',function(){window.dcsdiTelemetryToggle&&dcsdiTelemetryToggle()}],
-  ['Aksi','Telemetry Media Notification (ON / OFF)','fa-photo-film',function(){window.dcsdiMediaToggle&&dcsdiMediaToggle()}],
   ['Aksi','Skin (ganti tampilan)','fa-palette',function(){window.openSkins&&openSkins()}],
   ['Aksi','Skin acak','fa-shuffle',function(){window.skinShuffle&&skinShuffle()}],
   ['Aksi','Layout Studio (edit layout, simulasi)','fa-ruler-combined',function(){window.openLayoutStudio&&openLayoutStudio()}],
@@ -6251,27 +6250,17 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   });
  }
  function start(){
-  if(mOn) mStop();
   if(!('Notification' in window)){ T('This browser does not support notifications'); return; }
   if(Notification.permission==='granted') go();
   else if(Notification.permission==='denied') T('Notifications are blocked for this site. Allow them in the browser site settings.');
   else Notification.requestPermission().then(function(p){ if(p==='granted') go(); else T('Notification permission not granted'); });
  }
- function toggle(){ if(on) stop('Telemetry notification OFF'); else start(); }
+ var DESKTOP_PIP=('documentPictureInPicture' in window);
+ function toggle(){ if(DESKTOP_PIP){ if(on) stop(); if(typeof togglePiPWidget==='function') togglePiPWidget(); else T('Floating monitoring tidak tersedia'); return; } if(on) stop('Telemetry notification OFF'); else start(); }
  window.dcsdiTelemetryToggle=toggle;
  if(btn) btn.addEventListener('click',toggle);
  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
 
- /* ===== Media Notification (gaya YouTube): notifikasi media yang menetap di area notifikasi HP, judulnya = suhu rack ===== */
- var mOn=false, au=null, mTimer=null, mSig='', mUri=null, art=null;
- function wavUri(){
-  var n=8000*30, b=new Uint8Array(44+n), dv=new DataView(b.buffer), i;   /* 30 detik: audio yang terlalu pendek tidak dibuatkan kotak media */
-  function s(o,x){ for(var k=0;k<x.length;k++) b[o+k]=x.charCodeAt(k); }
-  s(0,'RIFF'); dv.setUint32(4,36+n,true); s(8,'WAVE'); s(12,'fmt '); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
-  dv.setUint32(24,8000,true); dv.setUint32(28,8000,true); dv.setUint16(32,1,true); dv.setUint16(34,8,true); s(36,'data'); dv.setUint32(40,n,true);
-  for(i=44;i<44+n;i++) b[i]=(Math.floor((i-44)/50)%2)?129:127;   /* sangat pelan (-42 dBFS, 80 Hz): tidak terdengar, tapi bukan 'diam total' */
-  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
- }
  function artwork(){
   if(art!==null) return art;
   try{
@@ -6282,67 +6271,10 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   }catch(e){ art=''; }
   return art;
  }
-
- /* panel diagnosis kecil (muncul 30 detik setelah Media Notification dinyalakan atau gagal), supaya penyebab "tidak muncul" bisa dilihat */
- function showDiag(extra){
-  var d=document.getElementById('tnDiag');
-  if(!d){ d=document.createElement('div'); d.id='tnDiag';
-   d.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#0B1220;color:#E2E8F0;border:1px solid #38BDF8;border-radius:10px;padding:10px 12px;font:11px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word';
-   d.addEventListener('click',function(){ d.remove(); }); document.body.appendChild(d); }
-  var ms=('mediaSession' in navigator)?navigator.mediaSession:null, md=ms&&ms.metadata;
-  d.textContent='MEDIA NOTIFICATION STATUS (tap to close)\n'
-   +'page: '+location.protocol+'//'+location.host+'  secure='+window.isSecureContext+'\n'
-   +'mediaSession='+!!ms+'  MediaMetadata='+(typeof MediaMetadata!=='undefined')+'\n'
-   +'on='+mOn+'  playbackState='+(ms?ms.playbackState:'-')+'\n'
-   +'title='+(md?md.title:'(none)')+'\n'
-   +(au?'audio: paused='+au.paused+' t='+au.currentTime.toFixed(1)+'s dur='+(isFinite(au.duration)?au.duration.toFixed(0):au.duration)+'s ready='+au.readyState+' err='+(au.error?au.error.code:'none')+'\n':'audio: (not created)\n')
-   +(extra?extra+'\n':'');
-  clearTimeout(showDiag.t); showDiag.t=setTimeout(function(){ if(d.parentNode) d.remove(); },30000);
- }
- function mPush(force){
-  var c=compose(); if(!force&&c.sig===mSig) return; mSig=c.sig;
-  try{
-   var md={title:c.title,artist:c.vals,album:'DC-SDI Telemetry'}, a=artwork();
-   if(a) md.artwork=[{src:a,sizes:'192x192',type:'image/png'}];
-   navigator.mediaSession.metadata=new MediaMetadata(md);
-  }catch(e){}
- }
- function mStop(msg){
-  if(!mOn) return;
-  mOn=false; mSig=''; if(mTimer){ clearInterval(mTimer); mTimer=null; }
-  try{ if(au){ au.pause(); au.removeAttribute('src'); au.load(); } }catch(e){}
-  try{ navigator.mediaSession.playbackState='none'; navigator.mediaSession.metadata=null;
-   ['pause','stop','play'].forEach(function(a){ try{ navigator.mediaSession.setActionHandler(a,null); }catch(e){} }); }catch(e){}
-  document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:false}));
-  if(msg) T(msg);
- }
- function mStart(){
-  if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined'){ T('This browser does not support media notifications'); return; }
-  if(on) stop();
-  try{
-   if(!au){ au=new Audio(); au.loop=true; au.addEventListener('pause',function(){ if(mOn) mStop('Telemetry media notification stopped'); }); }
-   if(!mUri) mUri=wavUri(); au.src=mUri;
-  }catch(e){ T('Could not start the media notification'); return; }
-  var ok=function(){
-   mOn=true; navigator.mediaSession.playbackState='playing';
-   try{
-    navigator.mediaSession.setActionHandler('pause',function(){ mStop('Telemetry media notification OFF'); });
-    navigator.mediaSession.setActionHandler('stop',function(){ mStop('Telemetry media notification OFF'); });
-   }catch(e){}
-   mPush(true); mTimer=setInterval(function(){ mPush(false); },INTERVAL);
-   T('Telemetry media notification ON'); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:true}));
-  };
-  au.volume=1; var pr=au.play();
-  setTimeout(function(){ if(mOn&&au&&au.currentTime===0){ T('Audio did not start. Allow sound for this site in the browser settings.'); showDiag('Audio did not start'); } },2500);
-  if(pr&&pr.then) pr.then(ok).catch(function(e){ T('Could not start. Run the command again.'); showDiag('play() failed: '+(e&&e.name)+' - '+(e&&e.message)); }); else ok();
-
- }
- window.dcsdiMediaToggle=function(){ if(mOn) mStop('Telemetry media notification OFF'); else mStart(); };
- window.dcsdiMediaTick=function(){ if(mOn) mPush(false); };
  window.dcsdiTelemetryTick=check;
  paint();
  // dilanjutkan otomatis hanya kalau sebelumnya dinyalakan di perangkat ini dan izinnya masih ada
- try{ if(localStorage.getItem(KEY)==='1'&&'Notification' in window&&Notification.permission==='granted') setTimeout(function(){ go(true); },3000); }catch(e){}
+ try{ if(localStorage.getItem(KEY)==='1'&&!DESKTOP_PIP&&'Notification' in window&&Notification.permission==='granted') setTimeout(function(){ go(true); },3000); }catch(e){}
 })();
 
 </script>
