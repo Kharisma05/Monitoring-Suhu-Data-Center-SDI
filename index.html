@@ -2461,7 +2461,7 @@ async function togglePiPWidget() {
         pipWindow.close();
         return;
     }
-    if (!('documentPictureInPicture' in window)) {
+    if (!('documentPictureInPicture' in window)) { if (window.dcsdiTelemetryToggle) { window.dcsdiTelemetryToggle(); return; }
         alert('⚠️ Floating Monitoring butuh Chrome / Edge / Brave versi 116+ di komputer (desktop).');
         return;
     }
