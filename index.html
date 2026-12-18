@@ -2461,7 +2461,7 @@ async function togglePiPWidget() {
         pipWindow.close();
         return;
     }
-    if (!('documentPictureInPicture' in window)) { if (window.dcsdiTelemetryOn) { window.dcsdiTelemetryOn(); return; }
+    if (!('documentPictureInPicture' in window)) { if (window.dcsdiTnOverlayToggle) { window.dcsdiTnOverlayToggle(); return; }
         alert('⚠️ Floating Monitoring butuh Chrome / Edge / Brave versi 116+ di komputer (desktop).');
         return;
     }
@@ -6255,12 +6255,55 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   else if(Notification.permission==='denied') T('Notifications are blocked for this site. Allow them in the browser site settings.');
   else Notification.requestPermission().then(function(p){ if(p==='granted') go(); else T('Notification permission not granted'); });
  }
- var DESKTOP_PIP=('documentPictureInPicture' in window);
- function toggle(){ if(DESKTOP_PIP){ if(on) stop(); if(typeof togglePiPWidget==='function') togglePiPWidget(); else T('Floating monitoring tidak tersedia'); return; } if(on) stop('Telemetry notification OFF'); else start(); }
+ 
+ function toggle(){ if(on) stop('Telemetry notification OFF'); else start(); }
  window.dcsdiTelemetryToggle=toggle;
- window.dcsdiTelemetryOn=function(){ if(on){ T('Telemetry notification sudah ON'); return; } start(); };
+ 
  if(btn) btn.addEventListener('click',toggle);
  document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+ /* Telemetry Overlay di HP (Floating Monitoring tidak ada di Android): suhu rack, panah atas ke Telemetry Notification */
+ var ov=null, ovTimer=null;
+ function ovRows(){
+  return racks().map(function(r){
+   var col=r.off?'#94A3B8':pipCol(r.t), val=r.off?'OFF':r.t.toFixed(1)+' \u00B0C';
+   return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1E293B"><span>'+r.n+'</span><b style="color:'+col+'">'+val+'</b></div>';
+  }).join('');
+ }
+ function ovRender(){
+  if(!ov) return;
+  document.getElementById('tnOvRows').innerHTML=ovRows();
+  document.getElementById('tnOvNow').textContent=hms();
+ }
+ function ovShow(v){
+  document.getElementById('tnOvV1').hidden=(v!==1);
+  document.getElementById('tnOvV2').hidden=(v!==2);
+ }
+ function ovBuild(){
+  ov=document.createElement('div'); ov.id='tnOverlay'; ov.hidden=true;
+  ov.setAttribute('style','position:fixed;left:0;right:0;bottom:0;z-index:100000;background:#0B1220;color:#E2E8F0;border-top:1px solid #38BDF8;border-radius:16px 16px 0 0;padding:14px 16px 18px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 -8px 24px rgba(0,0,0,.45);max-height:70vh;overflow:auto');
+  ov.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b>TELEMETRY OVERLAY</b><span><span id="tnOvNow" style="margin-right:12px;opacity:.7"></span><button type="button" id="tnOvClose" style="background:none;border:0;color:#E2E8F0;font-size:18px;cursor:pointer">\u2715</button></span></div>'
+   +'<div id="tnOvV1"><div id="tnOvRows"></div><button type="button" id="tnOvUp" style="margin-top:10px;width:100%;padding:8px;border-radius:10px;border:1px solid #38BDF8;background:#0B1220;color:#E2E8F0;cursor:pointer">\u25B2 Telemetry Notification</button></div>'
+   +'<div id="tnOvV2" hidden><div style="margin-bottom:10px">Telemetry Notification: <b id="tnStatusText">OFF</b></div><button type="button" id="tnToggle" style="width:100%;padding:10px;border-radius:10px;border:1px solid #38BDF8;background:#0284c7;color:#fff;cursor:pointer;font:inherit">Nyalakan / Matikan</button><button type="button" id="tnOvDown" style="margin-top:10px;width:100%;padding:8px;border-radius:10px;border:1px solid #334155;background:none;color:#E2E8F0;cursor:pointer">\u25BC Kembali</button></div>';
+  document.body.appendChild(ov);
+  document.getElementById('tnOvClose').addEventListener('click',ovClose);
+  document.getElementById('tnOvUp').addEventListener('click',function(){ ovShow(2); });
+  document.getElementById('tnOvDown').addEventListener('click',function(){ ovShow(1); });
+  btn=document.getElementById('tnToggle'); st=document.getElementById('tnStatusText');
+  if(btn) btn.addEventListener('click',toggle);
+  paint();
+ }
+ function ovOpen(){
+  if(!ov) ovBuild();
+  ov.hidden=false; ovShow(1); ovRender();
+  clearInterval(ovTimer); ovTimer=setInterval(ovRender,1000);
+  document.dispatchEvent(new CustomEvent('dcsdi-overlay',{detail:true}));
+ }
+ function ovClose(){
+  if(ov) ov.hidden=true;
+  clearInterval(ovTimer); ovTimer=null;
+  document.dispatchEvent(new CustomEvent('dcsdi-overlay',{detail:false}));
+ }
+ window.dcsdiTnOverlayToggle=function(){ if(ov&&!ov.hidden) ovClose(); else ovOpen(); };
 
  function artwork(){
   if(art!==null) return art;
@@ -6275,7 +6318,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  window.dcsdiTelemetryTick=check;
  paint();
  // dilanjutkan otomatis hanya kalau sebelumnya dinyalakan di perangkat ini dan izinnya masih ada
- try{ if(localStorage.getItem(KEY)==='1'&&!DESKTOP_PIP&&'Notification' in window&&Notification.permission==='granted') setTimeout(function(){ go(true); },3000); }catch(e){}
+ try{ if(localStorage.getItem(KEY)==='1'&&'Notification' in window&&Notification.permission==='granted') setTimeout(function(){ go(true); },3000); }catch(e){}
 })();
 
 </script>
