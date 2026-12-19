@@ -2852,11 +2852,15 @@ function downloadGraphImage() {
     link.click();
 }
 
+/* live_data = satu node: listener ini jalan setiap ada rack mana pun yang berubah.
+   Jadi tiap rack hanya diproses (waktu update, grafik, log) kalau nilainya sendiri berubah. */
+var rackSig = {};
+function rackChanged(k, v){ var s = JSON.stringify(v === undefined ? null : v); if (rackSig[k] === s) return false; rackSig[k] = s; return true; }
 db.ref('live_data').on('value', (snap) => {
     const d = snap.val();
     if (!d) return;
 
-    if (d.ruangan !== undefined && d.ruangan !== null) {
+    if (d.ruangan !== undefined && d.ruangan !== null && rackChanged('61', d.ruangan)) {
         lastUpdateR61 = Date.now();
         const t = Number(d.ruangan);
         if (!isNaN(t)) {
@@ -2875,7 +2879,7 @@ db.ref('live_data').on('value', (snap) => {
     }
 
     const rack77Data = d.rack_77;
-    if (rack77Data !== undefined && rack77Data !== null) {
+    if (rack77Data !== undefined && rack77Data !== null && rackChanged('77', rack77Data)) {
         const t = typeof rack77Data === 'number' ? rack77Data : Number(rack77Data.suhu);
         const h = typeof rack77Data === 'number' ? 0 : Number(rack77Data.kelembaban || 0);
         if (!isNaN(t)) {
@@ -2890,7 +2894,7 @@ db.ref('live_data').on('value', (snap) => {
         }
     }
 
-    if (d.pac !== undefined && d.pac !== null) {
+    if (d.pac !== undefined && d.pac !== null && rackChanged('139', [d.pac, d.kelembaban])) {
         lastUpdateR139 = Date.now();
         const t = Number(d.pac);
         if (!isNaN(t)) {
@@ -6208,8 +6212,9 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  }
  function show(force){
   var c=compose(), key=c.sig+'|'+hms(); if(!force&&posted&&key===lastSig) return;
-  var loud=!posted&&!quietStart;
-  var opt={tag:TAG,renotify:false,silent:!loud,requireInteraction:true,data:{tn:1},timestamp:Date.now()};
+  var alarm=alarmNow; alarmNow=false; /* rack baru OFF: bunyi sekali lewat renotify */
+  var loud=(!posted&&!quietStart)||alarm;
+  var opt={tag:TAG,renotify:alarm,silent:!loud,requireInteraction:true,data:{tn:1},timestamp:Date.now()};
   var bd=artwork(); if(SITE_ICON) opt.icon=SITE_ICON; if(bd) opt.badge=bd;
   if(NOTIF_BANNER){ var bn=banner(c.rs); if(bn) opt.image=bn; }
   var ttl=' '; if(NOTIF_TEXT){ ttl=c.ntitle; opt.body=c.nbody; }
@@ -6219,8 +6224,12 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   try{ new Notification(ttl,opt); posted=true; }
   catch(e){ if(!failed){ failed=true; T('Notification failed. On phones, upload sw.js next to the HTML file.'); } stop(); }
  }
+ /* alarm: rack yang tadinya ON lalu OFF (tanpa data baru 5 menit) → bunyi sekali */
+ var alarmOff={}, alarmNow=false;
+ function watchOff(rs){ rs.forEach(function(r){ var off=!!r.off; if(off&&!alarmOff[r.n]) alarmNow=true; alarmOff[r.n]=off; }); }
  function check(){
   if(!on) return;
+  watchOff(racks());
   if(reg&&posted){
    reg.getNotifications({tag:TAG}).then(function(l){
     if(l.length){ show(false); return; }
@@ -6246,7 +6255,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   quietStart=!!quiet;
   getReg().then(function(){
    on=true; failed=false; try{ localStorage.setItem(KEY,'1'); }catch(e){}
-   paint(); show(true); timer=setInterval(check,INTERVAL); if(!quiet){ T('Telemetry notification ON'); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:true})); }
+   racks().forEach(function(r){ alarmOff[r.n]=!!r.off; }); paint(); show(true); timer=setInterval(check,INTERVAL); if(!quiet){ T('Telemetry notification ON'); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:true})); }
   });
  }
  function start(){
