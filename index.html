@@ -916,6 +916,23 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 .si-foot{margin-top:10px;font:500 10px/1.6 var(--fx-mono);color:var(--text-dim)}.si-foot a{color:var(--lg3,#B15CF0)}
 .si-load{padding:26px 10px;text-align:center;font:500 12px var(--fx-mono);color:var(--text-dim)}
 </style>
+<style id="ind-restart">
+/* Tombol restart: ikon ⟳ kecil di pojok kanan atas pill, menempel ke sudut */
+.indicator{position:relative;align-items:center;gap:1px;padding:6px 8px 6px 10px}
+.indicator .ind-label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;letter-spacing:.07em}
+.indicator .ind-label i,.indicator .ind-label svg,.indicator .ind-label::before,.indicator .ind-label::after,.indicator::before,.indicator::after{display:none!important;content:none!important}
+.ind-restart{position:absolute;top:-6px;right:-6px;display:inline-grid;place-items:center;width:16px;height:16px;margin:0;padding:0;border:0;border-radius:50%;background:inherit;color:inherit;font-size:13px;line-height:1;cursor:pointer;opacity:.95;transition:opacity .15s,transform .15s}
+.ind-restart::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+.ind-restart i{pointer-events:none}
+.ind-restart:hover,.ind-restart:focus-visible{opacity:1}
+.ind-restart:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.ind-restart:active{transform:scale(.9)}
+@media (max-width:640px){
+ .indicator{padding:6px 8px 6px 4px;gap:1px;font-size:8px;letter-spacing:.01em}
+ .indicator .ind-label{gap:4px;letter-spacing:.01em;white-space:normal}
+ .ind-restart{top:-5px;right:-5px;width:14px;height:14px;font-size:11px}
+}
+</style>
 </head>
 <body>
 <div class="fx-bg" aria-hidden="true"><i class="fx-grid"></i><i class="fx-glow"></i><i class="fx-scan"></i></div>
@@ -976,9 +993,9 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
   </div>
   <div class="head-actions">
    <div class="indicators">
-    <div id="ind1" class="indicator"><span class="dot-icon">●</span> RACK 61 CONNECTING…</div>
-    <div id="ind77" class="indicator"><span class="dot-icon">●</span> RACK 77 CONNECTING…</div>
-    <div id="ind2" class="indicator"><span class="dot-icon">●</span> RACK 139 CONNECTING…</div>
+    <div id="ind1" class="indicator"><span class="ind-label"><span class="dot-icon">●</span> RACK 61 CONNECTING…</span><button type="button" class="ind-restart" onclick="restartEsp('61')" title="Restart ESP Rack 61" aria-label="Restart ESP Rack 61"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></button></div>
+    <div id="ind77" class="indicator"><span class="ind-label"><span class="dot-icon">●</span> RACK 77 CONNECTING…</span><button type="button" class="ind-restart" onclick="restartEsp('77')" title="Restart ESP Rack 77" aria-label="Restart ESP Rack 77"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></button></div>
+    <div id="ind2" class="indicator"><span class="ind-label"><span class="dot-icon">●</span> RACK 139 CONNECTING…</span><button type="button" class="ind-restart" onclick="restartEsp('139')" title="Restart ESP Rack 139" aria-label="Restart ESP Rack 139"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></button></div>
    </div>
    <button type="button" class="audio-btn active" id="audioToggle" onclick="toggleAudio()"><div><i class="fa-solid fa-volume-high" id="audioIcon" style="color:var(--accent-green);"></i><b>THERMAL ALARM:</b><span id="audioStatusText" style="color:var(--accent-green);font-weight:800;">ACTIVE</span></div></button>
    <button type="button" class="audio-btn" id="pipToggleBtn" onclick="togglePiPWidget()"><div><i class="fa-solid fa-window-restore" id="pipIcon" style="color:var(--accent-blue);"></i><b>TELEMETRY OVERLAY:</b><span id="pipStatusText" style="color:var(--text-dim);font-weight:800;">OFF</span></div></button>
@@ -1381,7 +1398,7 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
 let lastUpdateR61 = 0, lastUpdateR77 = 0, lastUpdateR139 = 0;
-const OFFLINE_TIMEOUT = 300000;
+const OFFLINE_TIMEOUT = 1800000; /* 30 menit tanpa kiriman data = OFFLINE */
 let targetRackExport = "";
 let currentSelectedYear = new Date().getFullYear();
 let currentSelectedMonthNum = "";
@@ -1543,6 +1560,45 @@ function toggleNotificationHistory() {
 
 const RECORD_TZ = 'Asia/Jakarta';
 const RACK_IDS = ['61', '77', '139'];
+
+/* ---------- UNDER MAINTENANCE: ESP sengaja dimatikan, alarm OFFLINE dan peringatan suhu dilewati ---------- */
+const MAINT_MAX_MS = 6 * 3600000; /* otomatis dianggap selesai setelah 6 jam */
+window.maintState = {};
+function isMaint(id) {
+    const m = (window.maintState || {})['rack_' + id];
+    if (!m || !m.aktif) return false;
+    if (m.batas && Date.now() > m.batas * 1000) return false;
+    return true;
+}
+function applyMaintVisual(id) {
+    const card = document.getElementById(`card-temp-${id}`);
+    const st = document.getElementById(`status-${id}`);
+    if (!card || !st) return;
+    const on = isMaint(id);
+    card.classList.toggle('maint', on);
+    if (on) {
+        st.innerText = 'UNDER MAINTENANCE';
+        st.style.color = 'var(--accent-blue)';
+        st.style.background = '#E3F2FB';
+        card.classList.remove('glow-blue', 'glow-green', 'glow-yellow', 'glow-red');
+    } else if (st.innerText === 'UNDER MAINTENANCE') {
+        st.innerText = 'WAITING';
+        st.style.color = '';
+        st.style.background = '';
+    }
+}
+function toggleMaint(id) {
+    const now = Math.floor(Date.now() / 1000);
+    const sudahOn = isMaint(id);
+    if (!sudahOn && !confirm(`Tandai RACK ${id} UNDER MAINTENANCE?\n\nAlarm OFFLINE dan peringatan suhu rack ini dilewati. Otomatis berakhir setelah 6 jam.`)) return;
+    const data = sudahOn
+        ? { aktif: false, sejak: now, batas: null }
+        : { aktif: true, sejak: now, batas: Math.floor((Date.now() + MAINT_MAX_MS) / 1000) };
+    db.ref('maintenance/rack_' + id).set(data)
+        .then(() => toast(sudahOn ? `RACK ${id} kembali normal` : `RACK ${id} UNDER MAINTENANCE`))
+        .catch(e => toast('Gagal simpan maintenance: ' + ((e && e.message) || e)));
+}
+window.toggleMaint = toggleMaint;
 const HISTORY_TZ_OFFSET_H = 7;
 const RECORD_VALID_MIN = 5;
 const RECORD_VALID_MAX = 60;
@@ -1848,17 +1904,25 @@ function checkDeviceStatus() {
     const allOffline = (onlineCount === 0);
     racks.forEach(r => {
         const ind = document.getElementById(r.indId);
+        const lbl = ind.querySelector('.ind-label');
         const cards = document.querySelectorAll(r.group);
         const isOnline = (now - r.last) < OFFLINE_TIMEOUT;
         setChartOnline(r.label, isOnline);
+        if (isMaint(r.label)) {
+            lbl.innerHTML = `<span class='dot-icon'>🔧</span> RACK ${r.label} UNDER MAINTENANCE`;
+            ind.classList.remove('offline');
+            ind.style.color = ''; ind.style.borderColor = ''; ind.style.borderTopColor = ''; ind.style.background = ''; ind.style.boxShadow = '';
+            cards.forEach(c => { c.classList.remove('device-offline', 'glow-red'); c.classList.add('maint'); });
+            return;
+        }
         if (!isOnline) {
-            if (allOffline) ind.innerHTML = `<span class='dot-icon offline-exclaim'>!</span> RACK ${r.label} OFFLINE`;
-            else ind.innerHTML = `<span class='dot-icon offline-circle'>${r.num}</span> RACK ${r.label} OFFLINE`;
+            if (allOffline) lbl.innerHTML = `<span class='dot-icon offline-exclaim'>!</span> RACK ${r.label} OFFLINE`;
+            else lbl.innerHTML = `<span class='dot-icon offline-circle'>${r.num}</span> RACK ${r.label} OFFLINE`;
             ind.classList.add('offline');
             ind.style.color = ''; ind.style.borderColor = ''; ind.style.borderTopColor = ''; ind.style.background = ''; ind.style.boxShadow = '';
             cards.forEach(c => { c.classList.add('device-offline'); c.classList.remove('glow-blue','glow-green','glow-yellow','glow-red'); c.classList.add('glow-red'); });
         } else {
-            ind.innerHTML = `<span class='dot-icon'>●</span> RACK ${r.label} ONLINE`;
+            lbl.innerHTML = `<span class='dot-icon'>●</span> RACK ${r.label} ONLINE`;
             ind.classList.remove('offline');
             ind.style.color = ''; ind.style.borderColor = ''; ind.style.borderTopColor = ''; ind.style.background = ''; ind.style.boxShadow = '';
             cards.forEach(c => { c.classList.remove('device-offline'); const st = document.getElementById(`status-${r.label}`); c.classList.toggle('glow-red', !!st && st.textContent === 'CRITICAL'); });
@@ -1937,6 +2001,7 @@ function pushLog(id, temp, humi) {
 }
 function updateAnalytic(rackId, temp, historyArr) {
     historyArr.push(temp); historyArr.shift();
+    if (isMaint(rackId)) { applyMaintVisual(rackId); return; }
     evaluateTemperatureTrend(rackId, temp);
     const cardEl = document.getElementById(`card-temp-${rackId}`);
     const statusEl = document.getElementById(`status-${rackId}`);
@@ -2856,34 +2921,39 @@ function downloadGraphImage() {
    Jadi tiap rack hanya diproses (waktu update, grafik, log) kalau nilainya sendiri berubah. */
 var rackSig = {};
 function rackChanged(k, v){ var s = JSON.stringify(v === undefined ? null : v); if (rackSig[k] === s) return false; rackSig[k] = s; return true; }
+/* waktu data valid terakhir dari ESP (detik Unix) → milidetik; 0 jika tidak masuk akal */
+function liveMs(v){ var n = Number(v); if (!isFinite(n) || n < 1600000000) return 0; var ms = n * 1000; return ms > Date.now() + 300000 ? 0 : ms; }
+db.ref('maintenance').on('value', (snap) => {
+    window.maintState = snap.val() || {};
+    RACK_IDS.forEach(id => applyMaintVisual(id));
+    checkDeviceStatus();
+});
+
 db.ref('live_data').on('value', (snap) => {
     const d = snap.val();
     if (!d) return;
 
-    if (d.ruangan !== undefined && d.ruangan !== null && rackChanged('61', d.ruangan)) {
-        lastUpdateR61 = Date.now();
+    if (d.ruangan !== undefined && d.ruangan !== null && rackChanged('61', [d.ruangan, d.ts_61])) {
+        lastUpdateR61 = liveMs(d.ts_61) || Date.now();
         const t = Number(d.ruangan);
         if (!isNaN(t)) {
             document.getElementById('val1').innerText = t.toFixed(1);
-            if (Date.now() - lastFakeHumiUpdate > FAKE_HUMI_INTERVAL) {
-                lastFakeHumi61 = 51.0 + (Math.random() * 8);
-                lastFakeHumiUpdate = Date.now();
-            }
-            document.getElementById('hum1').innerText = lastFakeHumi61.toFixed(1);
+            const hk = (d.humi === undefined || d.humi === null) ? NaN : Number(d.humi);
+            document.getElementById('hum1').innerText = Number.isFinite(hk) ? hk.toFixed(1) : '--';
             updateAnalytic('61', t, history61);
             updateRecordIfNeeded('61', t);
             pushChartPoint('61', t);
             saveHist('hist61', history61);
-            pushLog('logList1', t, lastFakeHumi61);
+            pushLog('logList1', t, Number.isFinite(hk) ? hk : 0);
         }
     }
 
     const rack77Data = d.rack_77;
-    if (rack77Data !== undefined && rack77Data !== null && rackChanged('77', rack77Data)) {
+    if (rack77Data !== undefined && rack77Data !== null && rackChanged('77', [rack77Data, d.ts_77])) {
         const t = typeof rack77Data === 'number' ? rack77Data : Number(rack77Data.suhu);
         const h = typeof rack77Data === 'number' ? 0 : Number(rack77Data.kelembaban || 0);
         if (!isNaN(t)) {
-            lastUpdateR77 = Date.now();
+            lastUpdateR77 = liveMs(d.ts_77) || Date.now();
             document.getElementById('val77').innerText = t.toFixed(1);
             document.getElementById('hum77').innerText = h.toFixed(1);
             updateAnalytic('77', t, history77);
@@ -2894,8 +2964,8 @@ db.ref('live_data').on('value', (snap) => {
         }
     }
 
-    if (d.pac !== undefined && d.pac !== null && rackChanged('139', [d.pac, d.kelembaban])) {
-        lastUpdateR139 = Date.now();
+    if (d.pac !== undefined && d.pac !== null && rackChanged('139', [d.pac, d.kelembaban, d.ts_139])) {
+        lastUpdateR139 = liveMs(d.ts_139) || Date.now();
         const t = Number(d.pac);
         if (!isNaN(t)) {
             document.getElementById('val2').innerText = t.toFixed(1);
@@ -3104,7 +3174,7 @@ function selectLogTab(rack) {
     });
     var u=document.getElementById('mapUpd');
     if(u) u.textContent = newest ? 'Last synced '+hms(newest) : 'menunggu data…';
-    /* status DATA di kotak SYSTEM: hijau <1 menit, kuning 1-5 menit, merah >5 menit */
+    /* status DATA di kotak SYSTEM: hijau <1 menit, kuning 1-30 menit, merah >30 menit */
     var dd=document.getElementById('dataDot'), dt=document.getElementById('dataText');
     if(dd && dt){
       if(!newest){ dd.className='side-dot'; dt.textContent='Data: waiting'; }
@@ -4419,6 +4489,9 @@ document.addEventListener('click', function(e){
   ['Aksi','Nyalakan / matikan suara alarm','fa-volume-high',function(){window.toggleAudio&&toggleAudio()}],
   ['Aksi','Widget mengambang (PiP)','fa-window-restore',function(){window.togglePiPWidget&&togglePiPWidget()}],
   ['Aksi','Telemetry Notification (ON / OFF)','fa-bell',function(){window.dcsdiTelemetryToggle&&dcsdiTelemetryToggle()}],
+  ['Maintenance','RACK 61: UNDER MAINTENANCE (ON / OFF)','fa-wrench',function(){window.toggleMaint&&toggleMaint('61')}],
+  ['Maintenance','RACK 77: UNDER MAINTENANCE (ON / OFF)','fa-wrench',function(){window.toggleMaint&&toggleMaint('77')}],
+  ['Maintenance','RACK 139: UNDER MAINTENANCE (ON / OFF)','fa-wrench',function(){window.toggleMaint&&toggleMaint('139')}],
   ['Aksi','Skin (ganti tampilan)','fa-palette',function(){window.openSkins&&openSkins()}],
   ['Aksi','Skin acak','fa-shuffle',function(){window.skinShuffle&&skinShuffle()}],
   ['Aksi','Layout Studio (edit layout, simulasi)','fa-ruler-combined',function(){window.openLayoutStudio&&openLayoutStudio()}],
@@ -4908,7 +4981,17 @@ document.addEventListener('click', function(e){
   function retEnd(m){ var o=parts(), t=(+o.year)*12+(+o.month-1)-m; return Math.floor(t/12)+'-'+pad(t%12+1); }
   function thinEnd(d){ var o=parts(new Date(Date.now()-d*86400000)); return o.year+'-'+o.month+'-'+o.day; }
   function racks(){ try{ return RACK_IDS.map(function(i){return 'rack_'+i}); }catch(e){ return ['rack_61','rack_77','rack_139']; } }
-  window.dcToast=function(t){ return toast(t); }; function toast(t){ var e=$('hvToast'); if(!e){ e=document.createElement('div'); e.id='hvToast'; e.setAttribute('role','status'); document.body.appendChild(e); } e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },4500); }
+  window.dcToast=function(t){ return toast(t); };
+  /* Restart ESP dari situs: tulis waktu Unix (detik) ke perintah/rack_XX/restart */
+  window.restartEsp=function(id){
+    var nama='Rack '+id;
+    if(!confirm('Restart ESP '+nama+' sekarang?')) return;
+    try{
+      db.ref('perintah/rack_'+id+'/restart').set(Math.floor(Date.now()/1000))
+        .then(function(){ toast('Perintah restart dikirim ke '+nama+'. ESP restart dalam beberapa detik.'); })
+        .catch(function(e){ toast('Gagal kirim perintah restart: '+((e&&e.message)||e)); });
+    }catch(e){ toast('Gagal kirim perintah restart: '+e.message); }
+  }; function toast(t){ var e=$('hvToast'); if(!e){ e=document.createElement('div'); e.id='hvToast'; e.setAttribute('role','status'); document.body.appendChild(e); } e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },4500); }
 
   /* ---- pilih periode dari jendela CSV / History Chart ---- */
   function fillSel(id){
@@ -6081,6 +6164,7 @@ html.lite .head-logo::after{border-color:var(--lg1) var(--lg3) var(--lg3) var(--
  html:not(.lite) .map-svg .co[data-z="warn"] .cb text{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
  html:not(.lite) .map-svg .co[data-z="crit"] .cb text{animation-duration:0.9s!important;animation-iteration-count:infinite!important}
 }
+.card.maint{outline:2px dashed var(--accent-blue);outline-offset:-4px}
 /* ikon >_ disamakan warnanya dengan kipas */
 .sidebar .fx-dock-btn .fa-terminal{color:var(--lg3,#B15CF0)}
 /* basement: kotak tidak transparan */
@@ -6148,10 +6232,10 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   var ic=document.getElementById('tnIcon'); if(ic) ic.style.color=on?'var(--accent-green)':'var(--accent-blue)';
  }
  function racks(){
-  var now=Date.now(), lim=(typeof OFFLINE_TIMEOUT==='number')?OFFLINE_TIMEOUT:300000;
+  var now=Date.now(), lim=(typeof OFFLINE_TIMEOUT==='number')?OFFLINE_TIMEOUT:1800000;
   var u61=(typeof lastUpdateR61==='number')?lastUpdateR61:0, u77=(typeof lastUpdateR77==='number')?lastUpdateR77:0, u139=(typeof lastUpdateR139==='number')?lastUpdateR139:0;
   return [['R61','val1',u61],['R77','val77',u77],['R139','val2',u139]].map(function(r){
-   var v=num(r[1]); if(v==null||!r[2]||now-r[2]>lim) return {n:r[0],off:true};
+   var v=num(r[1]); if(v==null||!r[2]||now-r[2]>lim||isMaint(r[0].slice(1))) return {n:r[0],off:true};
    return {n:r[0],t:v};
   });
  }
@@ -6224,7 +6308,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   try{ new Notification(ttl,opt); posted=true; }
   catch(e){ if(!failed){ failed=true; T('Notification failed. On phones, upload sw.js next to the HTML file.'); } stop(); }
  }
- /* alarm: rack yang tadinya ON lalu OFF (tanpa data baru 5 menit) → bunyi sekali */
+ /* alarm: rack yang tadinya ON lalu OFF (tanpa data baru 30 menit) → bunyi sekali */
  var alarmOff={}, alarmNow=false;
  function watchOff(rs){ rs.forEach(function(r){ var off=!!r.off; if(off&&!alarmOff[r.n]) alarmNow=true; alarmOff[r.n]=off; }); }
  function check(){
