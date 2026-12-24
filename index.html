@@ -939,12 +939,9 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 .head-logo .lg-hi.hi-2{animation-delay:2.4s}
 .head-logo .lg-hi.hi-3{animation-delay:0s}
 @keyframes lgHiCycle{0%{opacity:0}8%,25%{opacity:1}33%,100%{opacity:0}}
-/* tetap jalan walau "reduce motion" atau Performance Mode (lite) menyala, seperti animasi logo lain */
+/* reduce motion: tetap jalan. Performance Mode (lite): berhenti di posisi awal (slot 3 menyala) */
 @media (prefers-reduced-motion:reduce){.head-logo .lg-hi{animation-duration:3.6s!important;animation-iteration-count:infinite!important}}
-html.lite .head-logo .lg-hi{animation-name:lgHiCycle!important;animation-duration:3.6s!important;animation-iteration-count:infinite!important;animation-timing-function:linear!important}
-html.lite .head-logo .lg-hi.hi-1{animation-delay:1.2s!important}
-html.lite .head-logo .lg-hi.hi-2{animation-delay:2.4s!important}
-html.lite .head-logo .lg-hi.hi-3{animation-delay:0s!important}
+html.lite .head-logo .lg-hi.hi-3{opacity:1}
 </style>
 </head>
 <body>
