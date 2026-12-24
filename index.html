@@ -933,6 +933,19 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
  .ind-restart{top:-5px;right:-5px;width:14px;height:14px;font-size:11px}
 }
 </style>
+<style id="logo-cycle-css">
+.head-logo .lg-hi{opacity:0;animation:lgHiCycle 3.6s linear infinite}
+.head-logo .lg-hi.hi-1{animation-delay:1.2s}
+.head-logo .lg-hi.hi-2{animation-delay:2.4s}
+.head-logo .lg-hi.hi-3{animation-delay:0s}
+@keyframes lgHiCycle{0%{opacity:0}8%,25%{opacity:1}33%,100%{opacity:0}}
+/* tetap jalan walau "reduce motion" atau Performance Mode (lite) menyala, seperti animasi logo lain */
+@media (prefers-reduced-motion:reduce){.head-logo .lg-hi{animation-duration:3.6s!important;animation-iteration-count:infinite!important}}
+html.lite .head-logo .lg-hi{animation-name:lgHiCycle!important;animation-duration:3.6s!important;animation-iteration-count:infinite!important;animation-timing-function:linear!important}
+html.lite .head-logo .lg-hi.hi-1{animation-delay:1.2s!important}
+html.lite .head-logo .lg-hi.hi-2{animation-delay:2.4s!important}
+html.lite .head-logo .lg-hi.hi-3{animation-delay:0s!important}
+</style>
 </head>
 <body>
 <div class="fx-bg" aria-hidden="true"><i class="fx-grid"></i><i class="fx-glow"></i><i class="fx-scan"></i></div>
@@ -987,7 +1000,7 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
 <main class="main" id="top">
  <header class="page-head head-center">
   <div class="head-brand">
-   <div class="head-logo"><svg class="head-logo-svg" width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DC-SDI chip, server and thermometer logo"><defs><linearGradient id="lgEH" gradientUnits="userSpaceOnUse" x1="6" y1="58" x2="58" y2="6"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset=".55" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="lgHH" gradientUnits="userSpaceOnUse" x1="19" y1="0" x2="34" y2="0"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="lgVH" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="22"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset=".55" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient></defs><path class="lg-pin" style="--d:0.00s;stroke:var(--lg1)" d="M6 23h8M50 23h8M23 6v8M23 50v8" stroke-width="2.4" stroke-linecap="round"/><path class="lg-pin" style="--d:0.35s;stroke:var(--lg2)" d="M6 32h8M50 32h8M32 6v8M32 50v8" stroke-width="2.4" stroke-linecap="round"/><path class="lg-pin" style="--d:0.70s;stroke:var(--lg3)" d="M6 41h8M50 41h8M41 6v8M41 50v8" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="14" width="36" height="36" rx="9" style="fill:var(--lg-body)" stroke="url(#lgEH)" stroke-width="2.4"/><rect class="lg-scan" x="18" y="18" width="19" height="1.4" rx=".7" style="fill:var(--lg1)"/><rect x="19" y="21" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><circle class="logo-led" cx="23.4" cy="24" r="1.4" style="fill:var(--lg1)"/><rect x="19" y="29" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><circle class="logo-led" style="animation-delay:.5s;fill:var(--lg1)" cx="23.4" cy="32" r="1.4"/><rect x="19" y="37" width="15" height="6" rx="3" fill="url(#lgHH)"/><circle class="logo-led" style="animation-delay:1s;fill:var(--lg-ink)" cx="23.4" cy="40" r="1.4"/><path d="M40 22A2 2 0 0 1 44 22V36H40Z" style="fill:var(--lg-body)" stroke="url(#lgEH)" stroke-width="2" stroke-linejoin="round"/><rect class="lg-merc" x="40.9" y="24" width="2.2" height="13" rx="1.1" fill="url(#lgVH)"/><circle class="lg-ring" cx="42" cy="39" r="4" fill="none" style="stroke:var(--lg1)" stroke-width="1.4"/><circle cx="42" cy="39" r="4" style="fill:var(--lg1)" stroke="url(#lgEH)" stroke-width="2"/><circle cx="42" cy="39" r="1.5" style="fill:var(--lg-ink)"/></svg></div>
+   <div class="head-logo"><svg class="head-logo-svg" width="72" height="72" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DC-SDI chip, server and thermometer logo"><defs><linearGradient id="lgEH" gradientUnits="userSpaceOnUse" x1="6" y1="58" x2="58" y2="6"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset=".55" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="lgHH" gradientUnits="userSpaceOnUse" x1="19" y1="0" x2="34" y2="0"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient><linearGradient id="lgVH" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="22"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset=".55" style="stop-color:var(--lg2)"/><stop offset="1" style="stop-color:var(--lg3)"/></linearGradient></defs><path class="lg-pin" style="--d:0.00s;stroke:var(--lg1)" d="M6 23h8M50 23h8M23 6v8M23 50v8" stroke-width="2.4" stroke-linecap="round"/><path class="lg-pin" style="--d:0.35s;stroke:var(--lg2)" d="M6 32h8M50 32h8M32 6v8M32 50v8" stroke-width="2.4" stroke-linecap="round"/><path class="lg-pin" style="--d:0.70s;stroke:var(--lg3)" d="M6 41h8M50 41h8M41 6v8M41 50v8" stroke-width="2.4" stroke-linecap="round"/><rect x="14" y="14" width="36" height="36" rx="9" style="fill:var(--lg-body)" stroke="url(#lgEH)" stroke-width="2.4"/><rect class="lg-scan" x="18" y="18" width="19" height="1.4" rx=".7" style="fill:var(--lg1)"/><rect x="19" y="21" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><rect class="lg-hi hi-1" x="19" y="21" width="15" height="6" rx="3" fill="url(#lgHH)"/><circle class="logo-led" cx="23.4" cy="24" r="1.4" style="fill:var(--lg1)"/><circle class="lg-hi hi-1" cx="23.4" cy="24" r="1.4" style="fill:var(--lg-ink)"/><rect x="19" y="29" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><rect class="lg-hi hi-2" x="19" y="29" width="15" height="6" rx="3" fill="url(#lgHH)"/><circle class="logo-led" style="animation-delay:.5s;fill:var(--lg1)" cx="23.4" cy="32" r="1.4"/><circle class="lg-hi hi-2" cx="23.4" cy="32" r="1.4" style="fill:var(--lg-ink)"/><rect x="19" y="37" width="15" height="6" rx="3" style="fill:var(--lg-slot);stroke:var(--lg-slot-s)" stroke-width="1"/><rect class="lg-hi hi-3" x="19" y="37" width="15" height="6" rx="3" fill="url(#lgHH)"/><circle class="logo-led" style="animation-delay:1s;fill:var(--lg1)" cx="23.4" cy="40" r="1.4"/><circle class="lg-hi hi-3" cx="23.4" cy="40" r="1.4" style="fill:var(--lg-ink)"/><path d="M40 22A2 2 0 0 1 44 22V36H40Z" style="fill:var(--lg-body)" stroke="url(#lgEH)" stroke-width="2" stroke-linejoin="round"/><rect class="lg-merc" x="40.9" y="24" width="2.2" height="13" rx="1.1" fill="url(#lgVH)"/><circle class="lg-ring" cx="42" cy="39" r="4" fill="none" style="stroke:var(--lg1)" stroke-width="1.4"/><circle cx="42" cy="39" r="4" style="fill:var(--lg1)" stroke="url(#lgEH)" stroke-width="2"/><circle cx="42" cy="39" r="1.5" style="fill:var(--lg-ink)"/></svg></div>
    <h1>DC-SDI <span>REAL-TIME</span></h1>
    <span class="sub-line">Thermal monitoring system &bull; Infrastructure</span>
   </div>
@@ -6419,6 +6432,68 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
  try{ if(localStorage.getItem(KEY)==='1'&&'Notification' in window&&Notification.permission==='granted') setTimeout(function(){ go(true); },3000); }catch(e){}
 })();
 
+</script>
+<style id="hvac-autoswap-css">
+#hvacModal .hv-2 > label{will-change:transform}
+</style>
+<script id="hvac-autoswap-js">
+/* Otomatis bergantian: Pressure Status <-> Compressor Status dengan animasi (Web Animations API,
+   jadi tetap jalan walau Performance Mode aktif). Berhenti sebentar saat kolom isian sedang
+   diketik/dipilih, atau saat tombol mouse/jari ditekan di form. */
+(function(){
+  var SWAP_MS = 5000;   // jeda antar pertukaran (ms)
+  var ANIM_MS = 600;    // durasi animasi geser (ms)
+  var FIELD = 'input,select,textarea';
+  var pLab = null, cLab = null, form = null, pressed = false, typing = false;
+
+  function init(){
+    var p = document.getElementById('hvPressure'), k = document.getElementById('hvK1');
+    if (!p || !k) return false;
+    pLab = p.closest('label'); cLab = k.closest('label');
+    if (!pLab || !cLab) return false;
+    var row = pLab.closest('.hv-2');
+    form = row && row.parentElement;
+    if (!form || !form.contains(cLab)) return false;
+    form.addEventListener('pointerdown', function(){ pressed = true; });
+    var release = function(){ setTimeout(function(){ pressed = false; }, 250); };
+    document.addEventListener('pointerup', release);
+    document.addEventListener('pointercancel', release);
+    form.addEventListener('focusin', function(e){ if (e.target.matches && e.target.matches(FIELD)) typing = true; });
+    form.addEventListener('focusout', function(){
+      setTimeout(function(){
+        var a = document.activeElement;
+        typing = !!(a && form.contains(a) && a.matches && a.matches(FIELD));
+      }, 0);
+    });
+    return true;
+  }
+
+  function glide(el, from){
+    var to = el.getBoundingClientRect();
+    var dx = from.left - to.left, dy = from.top - to.top;
+    if (!dx && !dy) return;
+    el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'translate(0,0)' }],
+               { duration: ANIM_MS, easing: 'ease' });
+  }
+
+  function swap(){
+    if (pressed || typing || document.hidden) return;
+    if (form.getClientRects().length === 0) return;   // modal tertutup
+    var a = pLab, b = cLab;
+    var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    var pa = document.createComment(''), pb = document.createComment('');
+    a.before(pa); b.before(pb);
+    pa.replaceWith(b); pb.replaceWith(a);
+    glide(a, ra); glide(b, rb);
+  }
+
+  function start(){
+    if (!init()) return;
+    setInterval(swap, SWAP_MS);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
 </script>
 </body>
 </html>
