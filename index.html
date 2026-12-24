@@ -1364,8 +1364,8 @@ html[data-theme="dark"] .map-edit-info{color:#CBD5E1}
    <div class="hv-seq-unit"><label>Operating Sequence<select id="hvSequence" class="hv-in"><option value="Standard">Standard</option><option value="1 - 5 - 2 - 4 - 3">1–5–2–4–3</option></select></label><div class="hv-row"><label>HVAC Unit<select id="hvUnit"></select></label><button type="button" class="hv-add" onclick="hvAddUnit()" title="Add HVAC unit">+</button></div></div>
    <div class="hv-round" id="hvRound" hidden></div>
    <div class="hv-2"><label>Temperature (°C)<input class="hv-in" id="hvTemp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label><label>Humidity (%)<input class="hv-in" id="hvHum" type="number" inputmode="decimal" step="0.1" min="0" max="100"></label></div>
-   <div class="hv-2"><label>Setpoint (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label><label>Pressure Status<select id="hvPressure" class="hv-in" onchange="prPaint()"><option value="Normal">Normal</option><option value="High Press · Com 1">High Press · Com 1</option><option value="High Press · Com 2">High Press · Com 2</option><option value="Low Press · Com 1">Low Press · Com 1</option><option value="Low Press · Com 2">Low Press · Com 2</option><option value="High Press" hidden>High Press</option><option value="Low Press" hidden>Low Press</option></select></label></div>
-   <div class="hv-2"><label>Compressor Status<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">COMP 1 · ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)" hidden>COMP 2 · ON</button></div></label><label>Operating Status<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label></div>
+   <div class="hv-2"><label>Setpoint (°C)<input class="hv-in" id="hvSp" type="number" inputmode="decimal" step="0.1" min="-10" max="80"></label><label>Compressor Status<div class="hv-cmp"><button type="button" id="hvK1" class="on" onclick="hvK(1)">COMP 1 · ON</button><button type="button" id="hvK2" class="on" onclick="hvK(2)" hidden>COMP 2 · ON</button></div></label></div>
+   <div class="hv-2"><label>Pressure Status<select id="hvPressure" class="hv-in" onchange="prPaint()"><option value="Normal">Normal</option><option value="High Press · Com 1">High Press · Com 1</option><option value="High Press · Com 2">High Press · Com 2</option><option value="Low Press · Com 1">Low Press · Com 1</option><option value="Low Press · Com 2">Low Press · Com 2</option><option value="High Press" hidden>High Press</option><option value="Low Press" hidden>Low Press</option></select></label><label>Operating Status<div class="hv-seg"><button type="button" data-v="on" class="on" onclick="hvStatus('on')">ON</button><button type="button" data-v="off" onclick="hvStatus('off')">OFF</button></div></label></div>
    <div class="hv-when"><span>Time: <b id="hvWhen">—</b></span><button type="button" onclick="hvEditTime()">change</button></div>
    <input class="hv-in" id="hvTime" type="datetime-local" style="display:none">
    <button type="button" class="hv-save" id="hvSave" onclick="hvSubmit()">SAVE ENTRY</button>
@@ -1560,6 +1560,7 @@ function toggleNotificationHistory() {
 
 const RECORD_TZ = 'Asia/Jakarta';
 const RACK_IDS = ['61', '77', '139'];
+const WEB_OFFSET = 1.0; /* koreksi tampilan web: tambahan di atas KALIBRASI_SUHU firmware (total +2 °C) */
 
 /* ---------- UNDER MAINTENANCE: ESP sengaja dimatikan, alarm OFFLINE dan peringatan suhu dilewati ---------- */
 const MAINT_MAX_MS = 6 * 3600000; /* otomatis dianggap selesai setelah 6 jam */
@@ -1590,10 +1591,10 @@ function applyMaintVisual(id) {
 function toggleMaint(id) {
     const now = Math.floor(Date.now() / 1000);
     const sudahOn = isMaint(id);
-    if (!sudahOn && !confirm(`Tandai RACK ${id} UNDER MAINTENANCE?\n\nAlarm OFFLINE dan peringatan suhu rack ini dilewati. Otomatis berakhir setelah 6 jam.`)) return;
+    if (!sudahOn && !confirm(`Tandai RACK ${id} UNDER MAINTENANCE?\n\nAlarm OFFLINE dan peringatan suhu rack ini dilewati. Tetap aktif sampai dimatikan manual.`)) return;
     const data = sudahOn
         ? { aktif: false, sejak: now, batas: null }
-        : { aktif: true, sejak: now, batas: Math.floor((Date.now() + MAINT_MAX_MS) / 1000) };
+        : { aktif: true, sejak: now, batas: null };
     db.ref('maintenance/rack_' + id).set(data)
         .then(() => toast(sudahOn ? `RACK ${id} kembali normal` : `RACK ${id} UNDER MAINTENANCE`))
         .catch(e => toast('Gagal simpan maintenance: ' + ((e && e.message) || e)));
@@ -2935,7 +2936,7 @@ db.ref('live_data').on('value', (snap) => {
 
     if (d.ruangan !== undefined && d.ruangan !== null && rackChanged('61', [d.ruangan, d.ts_61])) {
         lastUpdateR61 = liveMs(d.ts_61) || Date.now();
-        const t = Number(d.ruangan);
+        const t = Number(d.ruangan) + WEB_OFFSET;
         if (!isNaN(t)) {
             document.getElementById('val1').innerText = t.toFixed(1);
             const hk = (d.humi === undefined || d.humi === null) ? NaN : Number(d.humi);
@@ -2950,7 +2951,7 @@ db.ref('live_data').on('value', (snap) => {
 
     const rack77Data = d.rack_77;
     if (rack77Data !== undefined && rack77Data !== null && rackChanged('77', [rack77Data, d.ts_77])) {
-        const t = typeof rack77Data === 'number' ? rack77Data : Number(rack77Data.suhu);
+        const t = (typeof rack77Data === 'number' ? rack77Data : Number(rack77Data.suhu)) + WEB_OFFSET;
         const h = typeof rack77Data === 'number' ? 0 : Number(rack77Data.kelembaban || 0);
         if (!isNaN(t)) {
             lastUpdateR77 = liveMs(d.ts_77) || Date.now();
@@ -2966,7 +2967,7 @@ db.ref('live_data').on('value', (snap) => {
 
     if (d.pac !== undefined && d.pac !== null && rackChanged('139', [d.pac, d.kelembaban, d.ts_139])) {
         lastUpdateR139 = liveMs(d.ts_139) || Date.now();
-        const t = Number(d.pac);
+        const t = Number(d.pac) + WEB_OFFSET;
         if (!isNaN(t)) {
             document.getElementById('val2').innerText = t.toFixed(1);
             document.getElementById('hum2').innerText = Number(d.kelembaban || 0).toFixed(1);
@@ -6217,11 +6218,11 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
 <script id="tn-js">
 /* Telemetry Notification: satu notifikasi senyap yang diperbarui di tempat. Default MATI; hanya aktif kalau tombolnya ditekan. */
 (function(){
- var KEY='dcsdi-tnotif', TAG='dcsdi-telemetry', INTERVAL=20000;
+ var KEY='dcsdi-tnotif', TAG='dcsdi-telemetry', INTERVAL=20000, REMIND_MS=10*60000;
  /* Tampilan notifikasi: ikon kanan = favicon situs, judul = judul tab web (status + DC-SDI, tanpa angka), isi = suhu tiap rack. NOTIF_BANNER=true menambah gambar lebar (memunculkan panah bawah). NOTIF_TEXT=false mengosongkan judul & isi. */
  var NOTIF_BANNER=false, NOTIF_TEXT=true;
  var btn=document.getElementById('tnToggle'), st=document.getElementById('tnStatusText');
- var on=false, timer=null, reg=null, posted=false, lastSig='', failed=false; var quietStart=false;
+ var on=false, timer=null, remindTimer=null, reg=null, posted=false, lastSig='', failed=false; var quietStart=false;
  function T(m){ try{ if(window.dcToast) window.dcToast(m); }catch(e){} }
  function hhmm(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n}; return p(d.getHours())+':'+p(d.getMinutes()); }
  function hms(){ var d=new Date(), p=function(n){return (n<10?'0':'')+n}; return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
@@ -6294,8 +6295,11 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
    return c.toDataURL('image/png');
   }catch(e){ return ''; }
  }
- function show(force){
-  var c=compose(), key=c.sig+'|'+hms(); if(!force&&posted&&key===lastSig) return;
+ function show(force, repost){
+  /* isi notifikasi diperbarui tiap 15 menit (diam), atau langsung kalau ada rack baru OFF; repost = notifikasi hilang, kirim ulang isi terakhir */
+  var due=alarmNow;
+  if(!force&&!repost&&posted&&!due) return;
+  var c=compose(), key=c.sig+'|'+hms(); if(!force&&!repost&&posted&&!due&&key===lastSig) return;
   var alarm=alarmNow; alarmNow=false; /* rack baru OFF: bunyi sekali lewat renotify */
   var loud=(!posted&&!quietStart)||alarm;
   var opt={tag:TAG,renotify:alarm,silent:!loud,requireInteraction:true,data:{tn:1},timestamp:Date.now()};
@@ -6316,15 +6320,15 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   watchOff(racks());
   if(reg&&posted){
    reg.getNotifications({tag:TAG}).then(function(l){
-    if(l.length){ show(false); return; }
+    if(l.length){ if(alarmNow) show(false); return; }
     setTimeout(function(){ reg.getNotifications({tag:TAG}).then(function(l2){
-     if(!l2.length&&on) stop('Telemetry notification dismissed - turned OFF'); else show(false);
+     show(false,true); /* notifikasi tertutup: kirim ulang sekarang (tidak menunggu 15 menit) */
     }); },3000);
    }).catch(function(){});
   } else show(false);
  }
  function stop(msg){
-  on=false; posted=false; lastSig=''; if(timer){ clearInterval(timer); timer=null; }
+  on=false; posted=false; lastSig=''; if(timer){ clearInterval(timer); timer=null; } if(remindTimer){ clearInterval(remindTimer); remindTimer=null; }
   try{ localStorage.removeItem(KEY); }catch(e){}
   try{ if(reg) reg.getNotifications({tag:TAG}).then(function(l){ l.forEach(function(n){ n.close(); }); }); }catch(e){}
   paint(); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:false})); if(msg) T(msg);
@@ -6339,7 +6343,7 @@ html .map-panel.floor-basement .map-svg rect.cg{fill-opacity:1!important;stroke-
   quietStart=!!quiet;
   getReg().then(function(){
    on=true; failed=false; try{ localStorage.setItem(KEY,'1'); }catch(e){}
-   racks().forEach(function(r){ alarmOff[r.n]=!!r.off; }); paint(); show(true); timer=setInterval(check,INTERVAL); if(!quiet){ T('Telemetry notification ON'); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:true})); }
+   racks().forEach(function(r){ alarmOff[r.n]=!!r.off; }); paint(); show(true); timer=setInterval(check,INTERVAL); if(remindTimer) clearInterval(remindTimer); remindTimer=setInterval(function(){ show(true); },REMIND_MS); if(!quiet){ T('Telemetry notification ON'); document.dispatchEvent(new CustomEvent('dcsdi-tn',{detail:true})); }
   });
  }
  function start(){
