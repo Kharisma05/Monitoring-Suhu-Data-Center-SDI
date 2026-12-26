@@ -227,7 +227,8 @@ html.fx-js .panel.fx-in:not(.map-panel){opacity:1;transform:none;transition:opac
 @keyframes fxAlert{0%,100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--z-crit) 30%,transparent),0 0 40px -8px color-mix(in srgb,var(--z-crit) 55%,transparent),var(--fx-shadow)}50%{box-shadow:0 0 0 1px color-mix(in srgb,var(--z-crit) 55%,transparent),0 0 70px -2px color-mix(in srgb,var(--z-crit) 80%,transparent),var(--fx-shadow)}}
 .rack-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:4px}
 .rack-name{display:flex;align-items:center;gap:10px}
-.rack-name h2{font-size:17px;font-weight:600}
+.rack-name h2{font-size:19px;font-weight:600}
+.rack-head{min-width:0}.rack-name{min-width:0}.rack-name h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.status-wrapper{flex-shrink:0}
 .chip-dev{font:600 10px var(--fx-mono);letter-spacing:.06em;color:var(--text-dim);border:1px solid var(--fx-border);background:var(--fx-sunken);border-radius:7px;padding:2px 8px}
 .status-wrapper{display:flex;align-items:center;gap:6px}
 .status-tag{display:inline-block;padding:5px 11px;border-radius:999px;font:700 10px var(--fx-mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;background:var(--fx-sunken)!important;border:1px solid var(--fx-border);color:var(--text-dim)}
@@ -242,6 +243,9 @@ html.fx-js .panel.fx-in:not(.map-panel){opacity:1;transform:none;transition:opac
  background:linear-gradient(180deg,var(--text-main) 40%,color-mix(in srgb,var(--gc) 80%,var(--text-main)) 140%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .unit{font:500 20px var(--fx-mono);letter-spacing:0;margin-left:5px;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim)}
 .rack-hum{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.temp-col{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.chip-row{display:flex;justify-content:flex-end;margin-top:-16px}
+.rack-grid>.card:not(.kpi-panel)>.rack-main{margin-top:auto}
 .v{font:600 19px var(--fx-mono)}.v small{font-size:11px;color:var(--text-dim);font-weight:500;margin-left:2px}
 .records-info{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--fx-border);padding:12px 10px 10px;cursor:pointer;border-radius:14px;user-select:none;transition:background .2s}
 .records-info:hover{background:var(--fx-sunken)}
@@ -280,11 +284,11 @@ html.fx-js .panel.fx-in:not(.map-panel){opacity:1;transform:none;transition:opac
 @media (min-width:1024px) and (max-width:1279px){
  .rack-grid>.card:not(.kpi-panel){padding:18px 16px}
  .card-value{font-size:44px}.unit{font-size:15px}
- .rack-head{flex-wrap:nowrap}.rack-name{gap:7px}.rack-name h2{font-size:15px;white-space:nowrap}
+ .rack-head{flex-wrap:nowrap}.rack-name{gap:7px}.rack-name h2{font-size:16px;white-space:nowrap}
  .chip-dev{font-size:9px;padding:2px 6px}.status-tag{letter-spacing:.04em;padding:4px 8px;font-size:9.5px}.status-tag::before{margin-right:5px}
 }
 @media (min-width:641px) and (max-width:1023px){
- .rack-head{flex-wrap:nowrap}.rack-name{gap:7px}.rack-name h2{font-size:15px;white-space:nowrap}
+ .rack-head{flex-wrap:nowrap}.rack-name{gap:7px}.rack-name h2{font-size:16px;white-space:nowrap}
  .chip-dev{font-size:9px;padding:2px 6px}.status-tag{letter-spacing:.04em;padding:4px 8px;font-size:9.5px}.status-tag::before{margin-right:5px}
 }
 @media (max-width:640px){.card-value{font-size:56px}}
@@ -1015,13 +1019,14 @@ html.lite .head-logo .lg-hi.hi-3{opacity:1}
  <section class="rack-grid" id="racks" aria-label="Racks">
   <article class="card r61-group" id="card-temp-61">
    <div class="rack-head">
-    <div class="rack-name"><h2>Rack 61</h2><span class="chip-dev">ESP8266</span></div>
+    <div class="rack-name"><h2>RACK 61</h2></div>
     <div class="status-wrapper"><span id="trend-61" class="trend-icon">—</span><span id="status-61" class="status-tag">WAITING</span></div>
    </div>
    <div class="rack-main">
-    <div class="card-value"><span id="val1">--</span><span class="unit">°C</span></div>
+    <div class="temp-col"><span class="k">Temperature</span><div class="card-value"><span id="val1">--</span><span class="unit">°C</span></div></div>
     <div class="rack-hum"><span class="k">Humidity</span><span class="v"><span id="hum1">--</span><small>%</small></span></div>
    </div>
+   <div class="chip-row"><span class="chip-dev">ESP8266</span></div>
    <div class="records-info" onclick="resetRekor('61')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();resetRekor('61');}" title="Click to reset today's daily range for Rack 61" role="button" tabindex="0">
     <div class="rec-head"><span class="rec-title">RECORDS 61<span>↺</span></span><span id="dateRekor61" class="rec-date">--/--/--</span></div>
     <div class="rec-grid">
@@ -1032,13 +1037,14 @@ html.lite .head-logo .lg-hi.hi-3{opacity:1}
   </article>
   <article class="card r77-group" id="card-temp-77">
    <div class="rack-head">
-    <div class="rack-name"><h2>Rack 77</h2><span class="chip-dev">ESP32</span></div>
+    <div class="rack-name"><h2>RACK 77</h2></div>
     <div class="status-wrapper"><span id="trend-77" class="trend-icon">—</span><span id="status-77" class="status-tag">WAITING</span></div>
    </div>
    <div class="rack-main">
-    <div class="card-value"><span id="val77">--</span><span class="unit">°C</span></div>
+    <div class="temp-col"><span class="k">Temperature</span><div class="card-value"><span id="val77">--</span><span class="unit">°C</span></div></div>
     <div class="rack-hum"><span class="k">Humidity</span><span class="v"><span id="hum77">--</span><small>%</small></span></div>
    </div>
+   <div class="chip-row"><span class="chip-dev">ESP32</span></div>
    <div class="records-info" onclick="resetRekor('77')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();resetRekor('77');}" title="Click to reset today's daily range for Rack 77" role="button" tabindex="0">
     <div class="rec-head"><span class="rec-title">RECORDS 77<span>↺</span></span><span id="dateRekor77" class="rec-date">--/--/--</span></div>
     <div class="rec-grid">
@@ -1049,13 +1055,14 @@ html.lite .head-logo .lg-hi.hi-3{opacity:1}
   </article>
   <article class="card r139-group" id="card-temp-139">
    <div class="rack-head">
-    <div class="rack-name"><h2>Rack 139</h2><span class="chip-dev">ESP32</span></div>
+    <div class="rack-name"><h2>RACK 139</h2></div>
     <div class="status-wrapper"><span id="trend-139" class="trend-icon">—</span><span id="status-139" class="status-tag">WAITING</span></div>
    </div>
    <div class="rack-main">
-    <div class="card-value"><span id="val2">--</span><span class="unit">°C</span></div>
+    <div class="temp-col"><span class="k">Temperature</span><div class="card-value"><span id="val2">--</span><span class="unit">°C</span></div></div>
     <div class="rack-hum"><span class="k">Humidity</span><span class="v"><span id="hum2">--</span><small>%</small></span></div>
    </div>
+   <div class="chip-row"><span class="chip-dev">ESP32</span></div>
    <div class="records-info" onclick="resetRekor('139')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();resetRekor('139');}" title="Click to reset today's daily range for Rack 139" role="button" tabindex="0">
     <div class="rec-head"><span class="rec-title">RECORDS 139<span>↺</span></span><span id="dateRekor139" class="rec-date">--/--/--</span></div>
     <div class="rec-grid">
